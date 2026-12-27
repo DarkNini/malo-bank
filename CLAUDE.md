@@ -57,7 +57,7 @@
   - Un botón más grande, **Ofertar**, envía la oferta. Otro, **Borrar**, vuelve la suma a cero.
   - Si nadie oferta, se repite hasta completar 3 rondas. Si sigue sin ofertas, la propiedad queda en el banco hasta que alguien vuelva a caer en ella.
 - **Casas escasas:** cuando alguien compra casas, los demás tienen 10 segundos para avisar que también quieren. Si no alcanzan para todos, se subastan al mejor postor.
-- **Salas:** se entra con un código de 5 letras o con el enlace `?sala=CODIGO`. Organiza quien llegó primero y sigue conectado: elige la configuración, empieza y puede iniciar otra partida.
+- **Salas:** se entra con un código de 5 letras o con el enlace `?sala=CODIGO`. Organiza quien llegó primero y sigue conectado: elige la configuración, empieza y puede iniciar otra partida. En la sala de espera cada uno elige su ficha, sin repetir.
 - **Turno:** 60 segundos como máximo. Un doble renueva el tiempo, y las subastas y deudas lo pausan. Si se acaba, el juego sigue solo: tira los dados, no compra (la propiedad va a subasta), paga en vez de sacar carta o termina el turno.
 - **Deudas:** 60 segundos para juntar el dinero. Si se acaban, el juego vende e hipoteca lo necesario, o declara la quiebra si no alcanza.
 - **Desconexión:** se puede volver al mismo lugar durante 3 minutos; después, el jugador queda en quiebra. En la sala de espera, el lugar se guarda 30 segundos. Una sala sin nadie conectado se borra a los 10 minutos.

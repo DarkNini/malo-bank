@@ -2,7 +2,7 @@ import { MAX_JUGADORES, MIN_JUGADORES, type VistaSala } from '@malo-bank/shared'
 import { useState } from 'react';
 import type { Mesa } from './conexion';
 import { Opciones } from './Opciones';
-import { Nanduti } from './piezas';
+import { Ficha, Nanduti, NOMBRES_FICHAS } from './piezas';
 
 export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo: string }) {
   const [copiado, setCopiado] = useState(false);
@@ -36,13 +36,16 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
               return (
                 <li
                   key={m?.id ?? i}
-                  className={`min-h-14 rounded-lg px-3 py-2 leading-tight ${m ? 'bg-white text-tinta' : 'border-2 border-dashed border-bosque/45 text-bosque-hondo'} ${m && !m.conectado ? 'opacity-60' : ''}`}
+                  className={`flex min-h-14 items-center gap-2 rounded-lg px-3 py-2 leading-tight ${m ? 'bg-white text-tinta' : 'border-2 border-dashed border-bosque/45 text-bosque-hondo'} ${m && !m.conectado ? 'opacity-60' : ''}`}
                 >
                   {m ? (
                     <>
-                      <b className="block truncate">{m.nombre}</b>
-                      <span className="text-sm text-gris">
-                        {!m.conectado ? 'Se desconectó' : m.id === sala.anfitrion ? 'Organiza' : m.id === yo ? 'Vos' : 'Listo'}
+                      <Ficha indice={m.ficha} className="size-9" />
+                      <span className="min-w-0">
+                        <b className="block truncate">{m.nombre}</b>
+                        <span className="text-sm text-gris">
+                          {!m.conectado ? 'Se desconectó' : m.id === sala.anfitrion ? 'Organiza' : m.id === yo ? 'Vos' : 'Listo'}
+                        </span>
                       </span>
                     </>
                   ) : (
@@ -52,6 +55,28 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
               );
             })}
           </ul>
+          <fieldset className="mt-2 w-full">
+            <legend className="mx-auto mb-2 font-semibold">Elegí tu ficha</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {NOMBRES_FICHAS.map((nombre, ficha) => {
+                const dueno = sala.miembros.find((m) => m.ficha === ficha);
+                const mia = dueno?.id === yo;
+                return (
+                  <button
+                    key={nombre}
+                    className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 bg-white px-1 py-2 text-tinta ${mia ? 'border-bosque ring-4 ring-bosque' : 'border-transparent'} ${dueno && !mia ? 'opacity-45' : ''}`}
+                    aria-pressed={mia}
+                    disabled={dueno !== undefined && !mia}
+                    onClick={() => void mesa.elegirFicha(ficha)}
+                  >
+                    <Ficha indice={ficha} className="size-11" />
+                    <b className="text-sm">{nombre}</b>
+                    <span className="max-w-full truncate text-xs text-gris">{mia ? 'La tuya' : (dueno?.nombre ?? 'Libre')}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         </section>
 
         <section className="flex flex-col gap-6 rounded-2xl bg-papel p-6">

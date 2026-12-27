@@ -1,6 +1,7 @@
 import type { ReactNode, SVGProps } from 'react';
 
-/** Color de cada jugador, en orden de turno. */
+/** Color y nombre de cada ficha, por su número. */
+export const NOMBRES_FICHAS = ['Tereré', 'Arpa', 'Sombrero', 'Lapacho', 'Pelota', 'Chipa'] as const;
 export const COLORES = ['#d6247a', '#1766c2', '#c9560a', '#2b7a3d', '#6d35b8', '#3b3b3b'] as const;
 
 const DIBUJOS: ReactNode[] = [

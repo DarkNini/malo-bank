@@ -135,9 +135,9 @@ const ADENTRO: Record<Lado, [number, number]> = {
 };
 
 function Fichas() {
-  const { e } = usePartida();
+  const { e, indice } = usePartida();
   const posiciones = usePosiciones();
-  const activos = e.jugadores.map((j, i) => ({ ...j, i })).filter((j) => !j.quebrado);
+  const activos = e.jugadores.filter((j) => !j.quebrado);
   return activos.map((j) => {
     const posicion = posiciones.get(j.id) ?? j.posicion;
     const juntas = activos.filter((x) => (posiciones.get(x.id) ?? x.posicion) === posicion);
@@ -154,7 +154,7 @@ function Fichas() {
         className={`ficha pointer-events-none absolute w-[4.2cqw] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_.3cqw_.3cqw_rgb(0_0_0/.45)] ${suTurno ? 'z-20' : 'z-10'}`}
         style={{ left: `calc(${centro(columna)}% + ${dx + adentroX}cqw)`, top: `calc(${centro(fila)}% + ${dy + adentroY}cqw)` }}
       >
-        <Ficha indice={j.i} className="w-full" />
+        <Ficha indice={indice(j.id)} className="w-full" />
       </span>
     );
   });

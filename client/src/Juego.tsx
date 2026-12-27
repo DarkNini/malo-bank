@@ -40,13 +40,13 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
       yo,
       mio: jugadorDe(e, yo),
       nombre: (id) => e.jugadores.find((j) => j.id === id)?.nombre ?? '',
-      indice: (id) => e.jugadores.findIndex((j) => j.id === id),
+      indice: (id) => sala.miembros.find((m) => m.id === id)?.ficha ?? 0,
       jugar,
       desfase,
       verTitulo: (numero) => setAbierto({ tipo: 'titulo', numero }),
     }),
     // `jugar` se crea de nuevo en cada render, pero siempre usa la misma conexión.
-    [e, yo, desfase],
+    [e, yo, desfase, sala.miembros],
   );
 
   // En una subasta hay que ver los botones: se cierra lo que esté tapando.
@@ -177,12 +177,12 @@ function Tratos() {
 }
 
 function Jugadores({ sala }: { sala: VistaSala }) {
-  const { e, yo } = usePartida();
+  const { e, yo, indice } = usePartida();
   const [abierto, setAbierto] = useState(yo);
   const conectado = (id: string) => sala.miembros.find((m) => m.id === id)?.conectado ?? false;
   return (
     <ul className="flex shrink-0 flex-col gap-1.5">
-      {e.jugadores.map((j, i) => {
+      {e.jugadores.map((j) => {
         const turno = e.fase.tipo !== 'terminada' && enTurno(e).id === j.id;
         const titulos = titulosDe(e, j.id).length;
         const estado = j.quebrado
@@ -200,7 +200,7 @@ function Jugadores({ sala }: { sala: VistaSala }) {
               aria-expanded={desplegado}
               onClick={() => setAbierto(abierto === j.id ? '' : j.id)}
             >
-              <Ficha indice={i} className="size-9" />
+              <Ficha indice={indice(j.id)} className="size-9" />
               <span className="min-w-0 flex-1 leading-tight">
                 <b className="block truncate">{j.nombre}{j.id === yo && ' (vos)'}</b>
                 <span className={`text-sm ${turno ? 'text-tinta' : 'text-gris'}`}>

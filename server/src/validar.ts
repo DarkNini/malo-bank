@@ -1,4 +1,4 @@
-import { type AccionCliente, type Config, type Grupo, LARGO_CODIGO, LARGO_NOMBRE } from '@malo-bank/shared';
+import { type AccionCliente, type Config, type Grupo, LARGO_CODIGO, LARGO_NOMBRE, MAX_JUGADORES } from '@malo-bank/shared';
 import { z } from 'zod';
 
 const titulo = z.int().min(1).max(28);
@@ -43,6 +43,8 @@ export const esquemaAccion: z.ZodType<AccionCliente> = z.discriminatedUnion('tip
   z.strictObject({ tipo: z.literal('aceptarTrato'), trato: numeroId }),
   z.strictObject({ tipo: z.literal('cancelarTrato'), trato: numeroId }),
 ]);
+
+export const esquemaFicha = z.int().min(0).max(MAX_JUGADORES - 1);
 
 export const esquemaConfig: z.ZodType<Config> = z.strictObject({
   cobroAlquiler: z.enum(['reclamo', 'automatico']),

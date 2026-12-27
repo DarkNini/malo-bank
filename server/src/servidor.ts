@@ -17,6 +17,7 @@ import {
   esquemaConfig,
   esquemaCrear,
   esquemaEntrar,
+  esquemaFicha,
   esquemaVolver,
 } from './validar';
 
@@ -116,6 +117,13 @@ export function crearServidor(http: ServidorHttp) {
       responderCon(responder, () => {
         const { sala, jugador } = lugar();
         sala.cambiarConfig(jugador, esquemaConfig.parse(config));
+        return null;
+      }),
+    );
+    s.on('elegirFicha', (ficha, responder) =>
+      responderCon(responder, () => {
+        const { sala, jugador } = lugar();
+        sala.elegirFicha(jugador, esquemaFicha.parse(ficha));
         return null;
       }),
     );
