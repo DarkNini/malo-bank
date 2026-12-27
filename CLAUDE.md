@@ -15,17 +15,26 @@
   - 2 billetes de `Gs. 100.000` (`200.000`)
 - **Paso por Salida:** `Gs. 100.000` cada vez que un jugador pasa o cae en la casilla de Salida (con dados o carta).
 - **Inventario finito del Banco:**
-  - 28 Títulos de Propiedad (6 grupos de colores distintos + empresas de servicio público).
+  - 28 Títulos de Propiedad, numerados del 1 al 28:
+    - **22 terrenos en 8 grupos de color:** marrón (2), azul oscuro (3), amarillo (3), verde (3), naranja (3), rojo (3), celeste (3) y violeta (2).
+    - **4 transportes:** urbano, ferrocarril, fluvial y aéreo.
+    - **2 servicios públicos:** ANDE y Telefonía Celular.
   - Máximo **32 casas verdes** y **12 hoteles rojos** en todo el banco. Si se agotan, hay que esperar a que alguien venda o subastar las casas limitadas al mejor postor.
 - **Mazos de Cartas:**
   - **Caja de Ahorro** y **Cuenta Corriente** (16 cartas cada uno, originales, con premios, multas, traslados, reparaciones y la tarjeta *"Queda libre de la Cárcel"*, que es la única conservable o vendible).
+  - La carta usada vuelve al fondo de su mazo.
+  - Las cartas que envían a una "casilla No. X" se refieren al **número de título** (1 a 28), no a la posición en el tablero. Se cobra la Salida solo si se pasa por ella o se cae en ella.
+- **Tablero:** 40 casillas: 28 títulos, 3 de Caja de Ahorro, 3 de Cuenta Corriente, 2 impuestos (I.V.A. `Gs. 100.000` y Renta `Gs. 50.000`, se pagan al banco) y 4 esquinas (Salida, Cárcel/Visitantes, Estacionamiento Gratuito sin efecto, Vaya a la Cárcel).
 
 ## Reglas de Negocio Obligatorias
 1. **Inicio y Turnos:** 2 a 6 jugadores. Tiran los dados para definir orden. Dobles repiten turno; **3 dobles seguidos** envían directo a la Cárcel.
 2. **Compra y Subasta:** Al caer en una propiedad libre, puede comprarla al precio del tablero. Si rechaza comprarla, **el banco la subasta inmediatamente al mejor postor** sin precio base (participan todos, incluso quien rechazó).
-3. **Alquileres:** Si un jugador posee todas las propiedades de un mismo grupo de color sin edificar, cobra el **doble del alquiler base**. No se cobra alquiler sobre propiedades hipotecadas. (Opcional configurable: modo "reclamo manual" antes de que el siguiente tire dados o cobro automático).
-4. **Construcciones:** Solo con monopolio de color y sin hipotecas en ese grupo. Construcción y venta **estrictamente uniforme** (creciente al construir, decreciente al vender). Venta al banco a mitad de precio. Hotel = 4 casas en cada terreno del grupo + pago del valor del hotel (máximo 1 hotel por terreno).
+3. **Alquileres:** Si un jugador posee todas las propiedades de un mismo grupo de color sin edificar, cobra el **doble del alquiler base**. No se cobra alquiler sobre propiedades hipotecadas. Los transportes y servicios no se edifican y tienen alquiler propio:
+   - **Transportes**, según cuántos tenga el dueño: 1 = `Gs. 12.500`, 2 = `Gs. 25.000`, 3 = `Gs. 50.000`, 4 = `Gs. 100.000`.
+   - **Servicios:** `Gs. 200` por el número de los dados si tiene uno; `Gs. 500` por el número de los dados si tiene los dos.
+   - (Opcional configurable: modo "reclamo manual" antes de que el siguiente tire dados o cobro automático).
+4. **Construcciones:** Solo con monopolio de color y sin hipotecas en ese grupo. Construcción y venta **estrictamente uniforme** (creciente al construir, decreciente al vender). Venta al banco a mitad de precio. Hotel = 4 casas en cada terreno del grupo + pago del valor del hotel (máximo 1 hotel por terreno); las 4 casas del terreno vuelven al banco sin reembolso. Al vender un hotel hay que vender todas las construcciones del grupo.
 5. **Comercio entre jugadores:** **Regla clave:** Solo se puede comerciar propiedades entre jugadores **una vez que el banco haya vendido todos los títulos** del tablero. Nunca se comercian terrenos con construcciones ni casas/hoteles.
-6. **Hipotecas:** El banco paga la **mitad del precio** de venta. Para levantarla se paga el valor hipotecario + **10 % de interés**, **redondeando siempre hacia arriba al múltiplo de `Gs. 500` más cercano** (ej. `Gs. 41.250` -> `Gs. 41.500`; `Gs. 96.250` -> `Gs. 96.500`). Al transferir una propiedad hipotecada por quiebra, el nuevo dueño paga el 10 % inmediato y luego el valor + 10 % si la levanta.
+6. **Hipotecas:** El banco paga la **mitad del precio** de venta. Para levantarla se paga el valor hipotecario + **10 % de interés**, **redondeando siempre hacia arriba al múltiplo de `Gs. 500` más cercano** (ej. `Gs. 41.250` -> `Gs. 41.500`; `Gs. 96.250` -> `Gs. 96.500`). Al transferir una propiedad hipotecada por quiebra, el nuevo dueño elige entre pagar de inmediato solo el 10 % y mantenerla hipotecada (al levantarla después paga valor + 10 %), o levantarla en el momento pagando valor + 10 %.
 7. **Cárcel:** Se entra por casilla "Vaya a la Cárcel", carta o 3 dobles. Se sale: pagando multa de `Gs. 25.000`, usando/comprando carta *"Queda libre de la Cárcel"*, o sacando dobles en hasta 3 turnos (al 3.º turno fallido paga `Gs. 25.000` y avanza). Preso sigue cobrando alquileres, construyendo e hipotecando.
-8. **Quiebra y Fin de Partida:** Si debe más de lo que puede pagar, sus bienes pasan al acreedor (casas/hoteles vuelven al banco). El último en pie gana. Incluir modo opcional con **límite de tiempo** donde gana quien tenga mayor fortuna neta (efectivo + valor de propiedades libres + valor hipotecario de hipotecadas + precio de casas/hoteles).
+8. **Quiebra y Fin de Partida:** Si debe más de lo que puede pagar, sus bienes pasan al acreedor (casas/hoteles vuelven al banco, que paga al acreedor la mitad de su valor). Si la deuda es con el banco, este subasta los bienes al mejor postor. El último en pie gana. Incluir modo opcional con **límite de tiempo** donde gana quien tenga mayor fortuna neta (efectivo + valor de propiedades libres + valor hipotecario de hipotecadas + precio de casas/hoteles).
