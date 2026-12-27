@@ -43,7 +43,8 @@
 - **Subastas:**
   - 15 segundos para ofertar; el reloj se reinicia con cada oferta.
   - Monto libre en múltiplos de `Gs. 500`, mayor a la oferta anterior y nunca mayor al efectivo del jugador. No se puede hipotecar durante la subasta.
-  - Interfaz: botones de suma rápida (`+500`, `+1.000`, `+5.000`, `+10.000`, `+50.000`, `+100.000`) y un campo para escribir el monto.
+  - Interfaz: **solo botones, sin campo para escribir el monto**. Hay uno por cada billete (`+500`, `+1.000`, `+5.000`, `+10.000`, `+50.000`, `+100.000`) y se pueden pulsar varias veces y combinar (ej. `+1.000` y `+500` suman `Gs. 1.500`). Lo que se suma va por encima de la oferta actual, y el total se muestra en pantalla.
+  - Un botón más grande, **Ofertar**, envía la oferta. Otro, **Borrar**, vuelve la suma a cero.
   - Si nadie oferta, se repite hasta completar 3 rondas. Si sigue sin ofertas, la propiedad queda en el banco hasta que alguien vuelva a caer en ella.
 - **Casas escasas:** cuando alguien compra casas, los demás tienen 10 segundos para avisar que también quieren. Si no alcanzan para todos, se subastan al mejor postor.
 - **Turno:** 60 segundos como máximo.
