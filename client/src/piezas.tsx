@@ -15,11 +15,11 @@ import cuerpo6 from './imagenes/fichas/6-cuerpo.webp';
 /** Los personajes, por su número de ficha. Sus imágenes van en `imagenes/fichas`. */
 const PERSONAJES = [
   { nombre: 'Presi Corrupto', color: '#d6247a', cara: cara1, cuerpo: cuerpo1 },
-  { nombre: 'El Cartas', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
+  { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
   { nombre: 'Memecho', color: '#c9560a', cara: cara3, cuerpo: cuerpo3 },
   { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4 },
   { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5 },
-  { nombre: 'Desastre ko Marito', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
+  { nombre: 'El Sobrino', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
 ] as const;
 export const COLORES = PERSONAJES.map((p) => p.color);
 export const NOMBRES_FICHAS = PERSONAJES.map((p) => p.nombre);
