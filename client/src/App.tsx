@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { alternarSonido, sonarEventos, sonidoActivo, suscribirSonido } from './sonidos';
 import { useMesa } from './conexion';
 import { Inicio } from './Inicio';
 import { Juego } from './Juego';
@@ -12,8 +13,25 @@ export function App() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [pantalla]);
+  const activo = useSyncExternalStore(suscribirSonido, sonidoActivo);
+  // Suena lo que pasó desde la última vez; al volver a una partida no se repite lo viejo.
+  const ultimo = useRef(-1);
+  const historia = mesa.historia;
+  useEffect(() => {
+    const nuevos = historia.filter((s) => s.id > ultimo.current);
+    if (historia.length > 0) ultimo.current = historia[historia.length - 1]!.id;
+    if (nuevos.length > 0 && nuevos.length <= 12) sonarEventos(nuevos.map((s) => s.evento), yo);
+  }, [historia, yo]);
   return (
     <>
+      <button
+        onClick={alternarSonido}
+        aria-label={activo ? 'Silenciar sonidos' : 'Activar sonidos'}
+        aria-pressed={!activo}
+        className="fixed bottom-3 right-3 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-bosque text-xl text-white shadow-lg"
+      >
+        {activo ? '🔊' : '🔇'}
+      </button>
       {!sala || !yo ? (
         <Inicio mesa={mesa} />
       ) : sala.partida ? (
