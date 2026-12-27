@@ -1,0 +1,11 @@
+# Servicio para https://render.com: New > Blueprint y elegir este repositorio.
+services:
+  - type: web
+    name: malo-bank
+    runtime: node
+    plan: free
+    # La región más cercana a Paraguay de las que ofrece.
+    region: virginia
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
