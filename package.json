@@ -2,9 +2,19 @@
   "name": "malo-bank",
   "private": true,
   "type": "module",
-  "workspaces": ["shared"],
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
   "scripts": {
+    "dev": "concurrently -k -n servidor,pagina \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

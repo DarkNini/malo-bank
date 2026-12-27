@@ -33,38 +33,38 @@ export function terrenoDe(numero: number): Terreno {
   return titulo;
 }
 
-export function situacion(e: Estado, numero: number): EstadoTitulo {
+export function situacion(e: EstadoPublico, numero: number): EstadoTitulo {
   const s = e.titulos[numero];
   exigir(s, 'Ese título no existe');
   return s;
 }
 
-export function jugadorDe(e: Estado, id: string): Jugador {
+export function jugadorDe(e: EstadoPublico, id: string): Jugador {
   const j = e.jugadores.find((x) => x.id === id);
   exigir(j, 'Ese jugador no está en la partida');
   return j;
 }
 
-export const vivos = (e: Estado): Jugador[] => e.jugadores.filter((j) => !j.quebrado);
+export const vivos = (e: EstadoPublico): Jugador[] => e.jugadores.filter((j) => !j.quebrado);
 
-export const enTurno = (e: Estado): Jugador => e.jugadores[e.turno]!;
+export const enTurno = (e: EstadoPublico): Jugador => e.jugadores[e.turno]!;
 
-export const interrupcionActual = (e: Estado): Interrupcion | undefined => e.interrupciones.at(-1);
+export const interrupcionActual = (e: EstadoPublico): Interrupcion | undefined => e.interrupciones.at(-1);
 
 export const terrenosDelGrupo = (grupo: Grupo): Terreno[] =>
   TITULOS.filter((t): t is Terreno => t.tipo === 'terreno' && t.grupo === grupo);
 
-export const titulosDe = (e: Estado, id: string): Titulo[] =>
+export const titulosDe = (e: EstadoPublico, id: string): Titulo[] =>
   TITULOS.filter((t) => situacion(e, t.numero).dueno === id);
 
-export const tieneGrupo = (e: Estado, id: string, grupo: Grupo): boolean =>
+export const tieneGrupo = (e: EstadoPublico, id: string, grupo: Grupo): boolean =>
   terrenosDelGrupo(grupo).every((t) => situacion(e, t.numero).dueno === id);
 
-export const grupoEdificado = (e: Estado, grupo: Grupo): boolean =>
+export const grupoEdificado = (e: EstadoPublico, grupo: Grupo): boolean =>
   terrenosDelGrupo(grupo).some((t) => situacion(e, t.numero).nivel > 0);
 
 /** Alquiler que se debe al caer en un título; 0 si no corresponde cobrar. */
-export function alquilerDe(e: Estado, numero: number, sumaDados: number): number {
+export function alquilerDe(e: EstadoPublico, numero: number, sumaDados: number): number {
   const titulo = tituloDe(numero);
   const { dueno, hipotecado, nivel } = situacion(e, numero);
   if (dueno === null || hipotecado) return 0;
@@ -80,11 +80,11 @@ export function alquilerDe(e: Estado, numero: number, sumaDados: number): number
 }
 
 /** Precio de lo construido. Un hotel cuesta su valor más las 4 casas previas. */
-export const precioConstruido = (e: Estado, terreno: Terreno): number =>
+export const precioConstruido = (e: EstadoPublico, terreno: Terreno): number =>
   situacion(e, terreno.numero).nivel * terreno.costoConstruccion;
 
 /** Efectivo que puede reunir vendiendo construcciones e hipotecando todo. */
-export function maximoReunible(e: Estado, id: string): number {
+export function maximoReunible(e: EstadoPublico, id: string): number {
   return titulosDe(e, id).reduce((suma, t) => {
     const hipoteca = situacion(e, t.numero).hipotecado ? 0 : valorHipoteca(t.precio);
     const ventas = t.tipo === 'terreno' ? precioConstruido(e, t) / 2 : 0;
@@ -92,7 +92,7 @@ export function maximoReunible(e: Estado, id: string): number {
   }, jugadorDe(e, id).efectivo);
 }
 
-export function fortunaNeta(e: Estado, id: string): number {
+export function fortunaNeta(e: EstadoPublico, id: string): number {
   return titulosDe(e, id).reduce((suma, t) => {
     const valor = situacion(e, t.numero).hipotecado ? valorHipoteca(t.precio) : t.precio;
     return suma + valor + (t.tipo === 'terreno' ? precioConstruido(e, t) : 0);
@@ -106,7 +106,7 @@ export interface PlanConstruccion {
 }
 
 /** Valida la lista completa, sin mirar cuántas casas quedan en el banco. */
-export function planificarConstruccion(e: Estado, id: string, titulos: number[]): PlanConstruccion {
+export function planificarConstruccion(e: EstadoPublico, id: string, titulos: number[]): PlanConstruccion {
   exigir(titulos.length > 0, 'Elegí al menos un terreno');
   const niveles = new Map<number, number>();
   const nivel = (n: number) => niveles.get(n) ?? situacion(e, n).nivel;
@@ -134,7 +134,7 @@ export function planificarConstruccion(e: Estado, id: string, titulos: number[])
 }
 
 /** Cuántas casas podría querer un jugador ahora mismo, según sus grupos y su efectivo. */
-export function casasPosibles(e: Estado, id: string): number {
+export function casasPosibles(e: EstadoPublico, id: string): number {
   const costos = titulosDe(e, id)
     .filter((t): t is Terreno => t.tipo === 'terreno')
     .filter(
@@ -157,7 +157,7 @@ export function casasPosibles(e: Estado, id: string): number {
 }
 
 /** Plazo más cercano; el servidor envía la acción `reloj` cuando llega. */
-export function proximoVencimiento(e: Estado): number | null {
+export function proximoVencimiento(e: EstadoPublico): number | null {
   if (e.fase.tipo === 'terminada') return null;
   const plazos = vivos(e).flatMap((j) =>
     j.desconectadoDesde === null ? [] : [j.desconectadoDesde + ESPERA_DESCONEXION],

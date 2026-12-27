@@ -17,7 +17,7 @@ export const CARTAS: Readonly<Record<Mazo, readonly Carta[]>> = {
     { texto: 'Vas a la estación a esperar el tren.', efecto: { tipo: 'irATitulo', titulo: 11 } },
     { texto: 'La raíz de un lapacho levantó tu vereda.', efecto: { tipo: 'reparar', casa: 12_500, hotel: 50_000 } },
     { texto: 'Empezás de nuevo con buena suerte.', efecto: { tipo: 'irASalida' } },
-    { texto: 'Alquilaste una casa en San Bernardino.', efecto: { tipo: 'pagar', monto: 100_000 } },
+    { texto: 'Recibiste una llamada de estafa.', efecto: { tipo: 'pagar', monto: 100_000 }, imagen: 'estafa' },
   ],
   cuenta: [
     { texto: 'Cuota extra para la comisión vecinal.', efecto: { tipo: 'pagar', monto: 25_000 } },
