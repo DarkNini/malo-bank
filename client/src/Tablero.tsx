@@ -4,7 +4,7 @@ import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
 import { IdaCarcel, useIdaCarcel } from './IdaCarcel';
 import estafa from './imagenes/estafa.webp';
-import { COLORES, Construido, Dado, Ficha, Icono, Nanduti } from './piezas';
+import { COLORES, Construido, Dado, Icono, Nanduti, Personaje } from './piezas';
 import { miles, NOMBRE_MAZO, nombreCorto, textoEfecto } from './textos';
 
 type Lado = 'arriba' | 'derecha' | 'abajo' | 'izquierda';
@@ -128,10 +128,10 @@ function usePosiciones(): Map<string, number> {
 
 /** Cuánto se corre la ficha hacia el centro para no tapar el nombre de la casilla. */
 const ADENTRO: Record<Lado, [number, number]> = {
-  arriba: [0, 7.4],
-  abajo: [0, -7.4],
-  derecha: [-7.4, 0],
-  izquierda: [7.4, 0],
+  arriba: [0, 9.4],
+  abajo: [0, -9.4],
+  derecha: [-8, 0],
+  izquierda: [8, 0],
 };
 
 function Fichas() {
@@ -142,19 +142,24 @@ function Fichas() {
     const posicion = posiciones.get(j.id) ?? j.posicion;
     const juntas = activos.filter((x) => (posiciones.get(x.id) ?? x.posicion) === posicion);
     const n = juntas.findIndex((x) => x.id === j.id);
-    // Varias fichas en la misma casilla se reparten en dos columnas.
-    const dx = juntas.length === 1 ? 0 : n % 2 === 0 ? -1.7 : 1.7;
-    const dy = juntas.length <= 2 ? 0 : (Math.floor(n / 2) - (Math.ceil(juntas.length / 2) - 1) / 2) * 2.7;
+    // Hasta dos fichas van una al lado de la otra; si son más, se achican y van en filas de tres.
+    const muchas = juntas.length > 2;
+    const enFila = muchas ? 3 : juntas.length;
+    const filas = Math.ceil(juntas.length / enFila);
+    const deEstaFila = Math.min(enFila, juntas.length - Math.floor(n / enFila) * enFila);
+    const dx = ((n % enFila) - (deEstaFila - 1) / 2) * (muchas ? 3.9 : 4.6);
+    const dy = (Math.floor(n / enFila) - (filas - 1) / 2) * 4.6;
     const { fila, columna, lado } = lugar(posicion);
-    const [adentroX, adentroY] = posicion % 10 === 0 ? [0, 0] : ADENTRO[lado];
+    const [haciaX, adentroY] = posicion % 10 === 0 ? [0, 0] : ADENTRO[lado];
+    const adentroX = muchas ? haciaX * 1.45 : haciaX;
     const suTurno = enTurno(e).id === j.id;
     return (
       <span
         key={j.id}
-        className={`ficha pointer-events-none absolute w-[4.2cqw] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_.3cqw_.3cqw_rgb(0_0_0/.45)] ${suTurno ? 'z-20' : 'z-10'}`}
+        className={`ficha pointer-events-none absolute ${muchas ? 'w-[3.7cqw] @max-[560px]:w-[4.3cqw]' : 'w-[5.2cqw] @max-[560px]:w-[6.6cqw]'} -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_.3cqw_.3cqw_rgb(0_0_0/.45)] ${suTurno ? 'z-20' : 'z-10'}`}
         style={{ left: `calc(${centro(columna)}% + ${dx + adentroX}cqw)`, top: `calc(${centro(fila)}% + ${dy + adentroY}cqw)` }}
       >
-        <Ficha indice={indice(j.id)} className="w-full" />
+        <Personaje indice={indice(j.id)} className="w-full" />
       </span>
     );
   });

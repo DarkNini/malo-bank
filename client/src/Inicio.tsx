@@ -3,7 +3,7 @@ import { type FormEvent, useState } from 'react';
 import type { Mesa } from './conexion';
 import fachada from './imagenes/fachada.webp';
 import personaje from './imagenes/personaje.webp';
-import { Ficha } from './piezas';
+import { Personaje } from './piezas';
 
 export function Inicio({ mesa }: { mesa: Mesa }) {
   const invitacion = new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '';
@@ -38,7 +38,7 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
         </div>
         <div className="absolute bottom-[3%] left-[5%] flex gap-2" aria-hidden>
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Ficha key={i} indice={i} className="size-9 drop-shadow-[0_3px_2px_rgb(0_0_0/.45)] lg:size-12" />
+            <Personaje key={i} indice={i} className="h-18 lg:h-[clamp(6rem,17vh,11rem)]" />
           ))}
         </div>
       </div>

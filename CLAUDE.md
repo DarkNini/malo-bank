@@ -10,6 +10,7 @@
 - **Paleta:** verde menta brillante (`#22CE83` / `#2BD98E`) y verde oscuro profundo (`#024F48`), con neutros claros y acentos de soporte. Los colores están en `client/src/estilo.css`.
 - `/client` tiene diseño propio (ñandutí) y textos en español paraguayo con voseo. No copiar el arte ni los textos del juego original.
 - **Imágenes** (en `client/src/imagenes`, `.webp`): `fachada` a la izquierda del inicio, `personaje` a la derecha y `estafa` en su carta. Una carta con ilustración lleva el campo `imagen` en `shared/src/cartas.ts`.
+- **Personajes:** las 6 fichas son caricaturas en pixel art. Cada una tiene `N-cuerpo.webp` (tablero, sala e inicio) y `N-cara.webp` (listas) en `client/src/imagenes/fichas`; su nombre y su color están en `client/src/piezas.tsx`. El color marca las propiedades del jugador.
 - **Cárcel:** cuando alguien va preso, `IdaCarcel.tsx` muestra una animación sobre el tablero, con el nombre y la ficha del jugador. No bloquea los botones.
 - Todo se tiene que ver bien en computadora y en celular (unos 390 px de ancho, sin desplazamiento horizontal).
 
@@ -57,7 +58,7 @@
   - Un botón más grande, **Ofertar**, envía la oferta. Otro, **Borrar**, vuelve la suma a cero.
   - Si nadie oferta, se repite hasta completar 3 rondas. Si sigue sin ofertas, la propiedad queda en el banco hasta que alguien vuelva a caer en ella.
 - **Casas escasas:** cuando alguien compra casas, los demás tienen 10 segundos para avisar que también quieren. Si no alcanzan para todos, se subastan al mejor postor.
-- **Salas:** se entra con un código de 5 letras o con el enlace `?sala=CODIGO`. Organiza quien llegó primero y sigue conectado: elige la configuración, empieza y puede iniciar otra partida. En la sala de espera cada uno elige su ficha, sin repetir.
+- **Salas:** se entra con un código de 5 letras o con el enlace `?sala=CODIGO`. Organiza quien llegó primero y sigue conectado: elige la configuración, empieza y puede iniciar otra partida. En la sala de espera cada uno elige su personaje, sin repetir.
 - **Turno:** 60 segundos como máximo. Un doble renueva el tiempo, y las subastas y deudas lo pausan. Si se acaba, el juego sigue solo: tira los dados, no compra (la propiedad va a subasta), paga en vez de sacar carta o termina el turno.
 - **Deudas:** 60 segundos para juntar el dinero. Si se acaban, el juego vende e hipoteca lo necesario, o declara la quiebra si no alcanza.
 - **Desconexión:** se puede volver al mismo lugar durante 3 minutos; después, el jugador queda en quiebra. En la sala de espera, el lugar se guarda 30 segundos. Una sala sin nadie conectado se borra a los 10 minutos.

@@ -2,7 +2,7 @@ import { MAX_JUGADORES, MIN_JUGADORES, type VistaSala } from '@malo-bank/shared'
 import { useState } from 'react';
 import type { Mesa } from './conexion';
 import { Opciones } from './Opciones';
-import { Ficha, Nanduti, NOMBRES_FICHAS } from './piezas';
+import { Ficha, Nanduti, NOMBRES_FICHAS, Personaje } from './piezas';
 
 export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo: string }) {
   const [copiado, setCopiado] = useState(false);
@@ -56,7 +56,7 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
             })}
           </ul>
           <fieldset className="mt-2 w-full">
-            <legend className="mx-auto mb-2 font-semibold">Elegí tu ficha</legend>
+            <legend className="mx-auto mb-2 font-semibold">Elegí tu personaje</legend>
             <div className="grid grid-cols-3 gap-2">
               {NOMBRES_FICHAS.map((nombre, ficha) => {
                 const dueno = sala.miembros.find((m) => m.ficha === ficha);
@@ -64,14 +64,14 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
                 return (
                   <button
                     key={nombre}
-                    className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 bg-white px-1 py-2 text-tinta ${mia ? 'border-bosque ring-4 ring-bosque' : 'border-transparent'} ${dueno && !mia ? 'opacity-45' : ''}`}
+                    className={`flex min-h-24 flex-col items-center gap-1 rounded-lg border-2 bg-white px-1 py-2 text-tinta ${mia ? 'border-bosque ring-4 ring-bosque' : 'border-transparent'} ${dueno && !mia ? 'opacity-45' : ''}`}
                     aria-pressed={mia}
                     disabled={dueno !== undefined && !mia}
                     onClick={() => void mesa.elegirFicha(ficha)}
                   >
-                    <Ficha indice={ficha} className="size-11" />
-                    <b className="text-sm">{nombre}</b>
-                    <span className="max-w-full truncate text-xs text-gris">{mia ? 'La tuya' : (dueno?.nombre ?? 'Libre')}</span>
+                    <Personaje indice={ficha} className="h-24" />
+                    <b className="text-sm leading-tight text-balance">{nombre}</b>
+                    <span className="mt-auto max-w-full truncate text-xs text-gris">{mia ? 'El tuyo' : (dueno?.nombre ?? 'Libre')}</span>
                   </button>
                 );
               })}
