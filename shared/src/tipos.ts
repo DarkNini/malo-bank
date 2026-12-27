@@ -57,6 +57,8 @@ export type EfectoCarta =
 export interface Carta {
   texto: string;
   efecto: EfectoCarta;
+  /** Ilustración que muestra el cliente. */
+  imagen?: 'estafa';
 }
 
 export interface Config {

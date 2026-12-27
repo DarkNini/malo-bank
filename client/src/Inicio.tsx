@@ -38,9 +38,9 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
         </div>
       </div>
 
-      {/* El formulario va abajo para no tapar la cara ni los billetes. */}
+      {/* El formulario va arriba, sobre el cielo, para no tapar el cartel del banco. */}
       <div
-        className="flex min-h-[38rem] items-end bg-bosque bg-cover bg-[50%_18%] p-4 lg:min-h-0 lg:p-6"
+        className="flex min-h-[41rem] items-start bg-[#0d1017] bg-size-[100%_auto] bg-bottom bg-no-repeat p-4 lg:min-h-0 lg:p-6"
         style={{ backgroundImage: `url(${fondo})` }}
       >
         <form onSubmit={entrar} className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-papel p-5 shadow-[0_8px_0_var(--color-bosque)]">
