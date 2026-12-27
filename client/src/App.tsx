@@ -1,4 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { interrupcionActual } from '@malo-bank/shared';
+import { Controles } from './Controles';
+import { type Pista, pieza, ponerPista } from './musica';
+import { sonarEventos } from './sonidos';
 import { useMesa } from './conexion';
 import { Inicio } from './Inicio';
 import { Juego } from './Juego';
@@ -12,8 +16,35 @@ export function App() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [pantalla]);
+  // Suena lo que pasó desde la última vez; al volver a una partida no se repite lo viejo.
+  const ultimo = useRef(-1);
+  const historia = mesa.historia;
+  useEffect(() => {
+    const nuevos = historia.filter((s) => s.id > ultimo.current);
+    if (historia.length > 0) ultimo.current = historia[historia.length - 1]!.id;
+    if (nuevos.length > 0 && nuevos.length <= 12) sonarEventos(nuevos.map((s) => s.evento), yo);
+  }, [historia, yo]);
+  const partida = sala?.partida;
+  const pista: Pista | null = !sala || !yo || !partida
+    ? 'inicio'
+    : partida.fase.tipo === 'terminada'
+      ? 'victoria'
+      : interrupcionActual(partida)?.tipo.startsWith('subasta')
+        ? 'subasta'
+        : 'partida';
+  useEffect(() => {
+    ponerPista(pista);
+  }, [pista]);
+  // Pieza triste cuando alguien va preso (si sos vos) o se funde cualquiera.
+  const vistos = useRef(-1);
+  useEffect(() => {
+    const nuevos = historia.filter((s) => s.id > vistos.current);
+    if (historia.length > 0) vistos.current = historia[historia.length - 1]!.id;
+    if (nuevos.length <= 12 && nuevos.some((s) => s.evento.tipo === 'quiebra' || (s.evento.tipo === 'preso' && s.evento.jugador === yo))) pieza('derrota');
+  }, [historia, yo]);
   return (
     <>
+      {!sala?.partida && <Controles flotante />}
       {!sala || !yo ? (
         <Inicio mesa={mesa} />
       ) : sala.partida ? (

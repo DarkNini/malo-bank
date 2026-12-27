@@ -13,6 +13,7 @@ import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import { Construir, terrenosEdificables } from './Construir';
 import { ContextoPartida, type Partida, usePartida, useSegundos } from './contexto';
+import { Controles } from './Controles';
 import { Dialogo } from './Dialogo';
 import { DialogoTitulo } from './DialogoTitulo';
 import { describirParte, DialogoTrato } from './DialogoTrato';
@@ -92,7 +93,8 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
           </section>
           <Jugadores sala={sala} />
           <BotonHistorial historia={mesa.historia} abrir={() => setAbierto({ tipo: 'historial' })} />
-          <div className="flex shrink-0 flex-wrap justify-center gap-x-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-6">
+            <Controles />
             <button className="min-h-11 font-semibold text-bosque underline" onClick={() => setAbierto({ tipo: 'ayuda' })}>
               ¿Cómo se juega?
             </button>
