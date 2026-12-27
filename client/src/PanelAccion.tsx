@@ -76,7 +76,7 @@ function MiTurno() {
             <Titular>¿Comprás {t.nombre}?</Titular>
             <p>
               Si no la comprás, se subasta.{' '}
-              <button className="font-semibold text-laguna underline" onClick={() => verTitulo(t.numero)}>
+              <button className="font-semibold text-bosque underline" onClick={() => verTitulo(t.numero)}>
                 Ver título
               </button>
             </p>
@@ -210,12 +210,12 @@ export function TitulosPropios({ id }: { id?: string }) {
       <button
         key={t.numero}
         onClick={() => verTitulo(t.numero)}
-        className={`flex min-h-9 items-center gap-1.5 rounded-md bg-humo pr-2.5 text-[15px] font-semibold hover:bg-[#d5e3e5] ${hipotecado ? 'text-gris line-through' : ''}`}
+        className={`flex min-h-9 items-center gap-1.5 rounded-md bg-humo pr-2.5 text-[15px] font-semibold hover:bg-[#d3e6dd] ${hipotecado ? 'text-gris line-through' : ''}`}
         title={hipotecado ? 'Hipotecada' : undefined}
       >
         <span
           className="h-9 w-2.5 rounded-l-md"
-          style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-laguna)' }}
+          style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-bosque)' }}
         />
         {nombreCorto(t.numero)}
         {nivel > 0 && <span className={nivel === 5 ? 'text-hotel' : 'text-casa'}>{nivel === 5 ? 'H' : nivel}</span>}
@@ -234,7 +234,7 @@ function Final({ ganadores, organizo, jugarOtra }: { ganadores: string[]; organi
       <Titular>{ganadores.includes(yo) ? '¡Ganaste!' : `Ganó ${ganadores.map(nombre).join(' y ')}`}</Titular>
       <ol className="flex flex-col gap-1.5">
         {tabla.map((j) => (
-          <li key={j.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${ganadores.includes(j.id) ? 'bg-sol' : 'bg-humo'}`}>
+          <li key={j.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${ganadores.includes(j.id) ? 'bg-menta' : 'bg-humo'}`}>
             <Ficha indice={indice(j.id)} />
             <b className="min-w-0 flex-1 truncate">{j.nombre}</b>
             <span className="tabular-nums">{j.quebrado ? 'Quebró' : formatearGs(j.fortuna)}</span>

@@ -27,7 +27,7 @@ export function Opciones({ config, cambiar }: Props) {
             type="button"
             aria-pressed={valor === actual}
             onClick={() => cambiar?.(elegir(valor))}
-            className={`min-h-11 rounded-lg px-3.5 font-semibold ${valor === actual ? 'bg-laguna text-white' : 'bg-humo text-tinta disabled:opacity-50'}`}
+            className={`min-h-11 rounded-lg px-3.5 font-semibold ${valor === actual ? 'bg-bosque text-white' : 'bg-humo text-tinta disabled:opacity-50'}`}
           >
             {texto}
           </button>

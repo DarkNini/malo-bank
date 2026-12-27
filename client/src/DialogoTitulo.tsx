@@ -54,7 +54,7 @@ export function DialogoTitulo({ numero, cerrar }: { numero: number; cerrar: () =
     <Dialogo titulo={t.nombre} cerrar={cerrar}>
       <div
         className="flex items-center gap-3 rounded-lg px-4 py-3 font-semibold text-white"
-        style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-laguna)' }}
+        style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-bosque)' }}
       >
         {t.tipo !== 'terreno' && <Icono de={`t${numero}`} className="size-9" />}
         <span className={t.tipo === 'terreno' && t.grupo === 'amarillo' ? 'text-tinta' : ''}>
@@ -80,7 +80,7 @@ export function DialogoTitulo({ numero, cerrar }: { numero: number; cerrar: () =
         <caption className="pb-1 text-left text-base font-semibold">Alquiler en guaraníes</caption>
         <tbody>
           {filas.map(([texto, valor], i) => (
-            <tr key={texto} className={`border-t border-humo ${t.tipo === 'terreno' && dueno && !hipotecado && i === nivel ? 'bg-sol/50 font-bold' : ''}`}>
+            <tr key={texto} className={`border-t border-humo ${t.tipo === 'terreno' && dueno && !hipotecado && i === nivel ? 'bg-menta/35 font-bold' : ''}`}>
               <td className="px-2 py-1">{texto}</td>
               <td className="px-2 py-1 text-right">{valor}</td>
             </tr>

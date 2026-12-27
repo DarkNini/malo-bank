@@ -2,6 +2,7 @@ import { CARTAS, type Casilla, enTurno, situacion, TABLERO, tituloDe } from '@ma
 import { useEffect, useRef, useState } from 'react';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
+import { IdaCarcel, useIdaCarcel } from './IdaCarcel';
 import { COLORES, Construido, Dado, Ficha, Icono, Nanduti } from './piezas';
 import { miles, NOMBRE_MAZO, nombreCorto, textoEfecto } from './textos';
 
@@ -29,10 +30,10 @@ const HACIA_CENTRO: Record<Lado, string> = {
 type Esquina = Exclude<Casilla['tipo'], 'titulo' | 'carta' | 'impuesto'>;
 
 const ESQUINAS: Record<Esquina, { texto: string; clase: string }> = {
-  salida: { texto: 'Salida', clase: 'bg-sol' },
-  carcel: { texto: 'Cárcel', clase: 'bg-[#c9d6d8]' },
+  salida: { texto: 'Salida', clase: 'bg-menta text-bosque-hondo' },
+  carcel: { texto: 'Cárcel', clase: 'bg-[#cddad5]' },
   estacionamiento: { texto: 'Estacionamiento gratuito', clase: 'bg-celeste' },
-  vayaCarcel: { texto: 'Vaya a la Cárcel', clase: 'bg-lapacho text-white' },
+  vayaCarcel: { texto: 'Vaya a la Cárcel', clase: 'bg-bosque text-white' },
 };
 
 function CasillaTablero({ posicion }: { posicion: number }) {
@@ -85,7 +86,7 @@ function CasillaTablero({ posicion }: { posicion: number }) {
         </span>
       )}
       <span className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-[.35cqw] px-[.2cqw] ${hipotecado ? 'opacity-45' : ''}`}>
-        {t.tipo !== 'terreno' && <Icono de={`t${t.numero}`} className={`text-laguna ${acostada ? 'w-[2.6cqw]' : 'w-[3.2cqw]'}`} />}
+        {t.tipo !== 'terreno' && <Icono de={`t${t.numero}`} className={`text-bosque ${acostada ? 'w-[2.6cqw]' : 'w-[3.2cqw]'}`} />}
         <span className="detalle flex-col items-center gap-[.25cqw]">
           <span className="font-bold">{nombreCorto(t.numero)}</span>
           <span>{hipotecado ? 'Hipotecada' : miles(t.precio)}</span>
@@ -171,17 +172,18 @@ function ultimaCarta(historia: Suceso[]) {
 export function Tablero({ historia }: { historia: Suceso[] }) {
   const { e, nombre } = usePartida();
   const carta = ultimaCarta(historia);
+  const ida = useIdaCarcel(historia);
   // Con cada tirada cambia la clave y el dado vuelve a rodar.
   const tirada = historia.filter((s) => s.evento.tipo === 'dados').at(-1)?.id;
 
   return (
-    <div className="tablero relative w-full rounded-[1.2%] bg-laguna-honda">
+    <div className="tablero relative w-full rounded-[1.2%] bg-bosque-hondo">
       <div className="casillas">
-        <div className="relative overflow-hidden rounded-[.6cqw] bg-lapacho" style={{ gridArea: '2 / 2 / 11 / 11' }}>
-          <Nanduti className="absolute inset-[-7%] size-[114%]" />
+        <div className="relative overflow-hidden rounded-[.6cqw] bg-bosque" style={{ gridArea: '2 / 2 / 11 / 11' }}>
+          <Nanduti className="text-menta absolute inset-[-7%] size-[114%]" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw]">
             {carta ? (
-              <article key={carta.id} className="carta flex w-[44cqw] flex-col gap-[1cqw] rounded-[1.4cqw] bg-papel p-[2.4cqw] text-center shadow-[0_1cqw_0_#8f2348]">
+              <article key={carta.id} className="carta flex w-[44cqw] flex-col gap-[1cqw] rounded-[1.4cqw] bg-papel p-[2.4cqw] text-center shadow-[0_1cqw_0_var(--color-menta)]">
                 <h3 className={`font-rotulo text-[2.6cqw] ${carta.mazo === 'caja' ? 'text-[#14603a]' : 'text-[#174a80]'}`}>{NOMBRE_MAZO[carta.mazo]}</h3>
                 <p className="text-[2.5cqw] leading-tight">{CARTAS[carta.mazo][carta.carta]!.texto}</p>
                 <p className="text-[2.5cqw] leading-tight font-bold">{textoEfecto(CARTAS[carta.mazo][carta.carta]!.efecto)}</p>
@@ -189,7 +191,7 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
               </article>
             ) : (
               <>
-                <p className="font-rotulo text-center text-[7.4cqw] leading-[.86] text-white drop-shadow-[0_.6cqw_0_#8f2348]">
+                <p className="font-rotulo text-center text-[7.4cqw] leading-[.86] text-white drop-shadow-[0_.6cqw_0_#0f9a60]">
                   Malo
                   <br />
                   Bank
@@ -211,6 +213,7 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
       <div className="pointer-events-none absolute inset-[.6cqw]">
         <Fichas />
       </div>
+      {ida.visible && <IdaCarcel key={ida.visible.id} jugador={ida.visible.jugador} cerrar={ida.cerrar} />}
     </div>
   );
 }

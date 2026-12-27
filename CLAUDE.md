@@ -6,7 +6,8 @@
 - El motor es una función pura: `aplicar(estado, accion, { ahora, azar })`. El servidor pone la hora y el azar (con una fuente que no se pueda predecir), envía la acción `reloj` al llegar `proximoVencimiento(estado)` y manda a los clientes solo `vistaPublica(estado)`.
 - `/server` guarda las salas en memoria: si se reinicia, se pierden las partidas en curso. Los mensajes entre cliente y servidor están en `shared/src/protocolo.ts`.
 - **Para jugar:** `npm run dev` inicia el servidor y la página en `http://localhost:5173`. En producción, `npm run build` y `npm start` sirven todo desde un solo puerto (`PORT`, 3001 por defecto).
-- `/client` tiene diseño propio (ñandutí, colores en `client/src/estilo.css`) y textos en español paraguayo con voseo. No copiar el arte ni los textos del juego original.
+- **Paleta:** verde menta brillante (`#22CE83` / `#2BD98E`) y verde oscuro profundo (`#024F48`), con neutros claros y acentos de soporte. Los colores están en `client/src/estilo.css`.
+- `/client` tiene diseño propio (ñandutí) y textos en español paraguayo con voseo. No copiar el arte ni los textos del juego original.
 
 ## Economía y Componentes Exactos
 - **Moneda:** Guaraníes (`Gs.`). Formatear siempre con punto de miles (ej. `Gs. 750.000`).

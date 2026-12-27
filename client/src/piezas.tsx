@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, SVGProps } from 'react';
 
 /** Color de cada jugador, en orden de turno. */
 export const COLORES = ['#d6247a', '#1766c2', '#c9560a', '#2b7a3d', '#6d35b8', '#3b3b3b'] as const;
@@ -34,9 +34,9 @@ const DIBUJOS: ReactNode[] = [
   <circle key="chipa" cx="12" cy="12" r="5.2" fill="none" stroke="#fff" strokeWidth="4.2" />,
 ];
 
-export function Ficha({ indice, className = 'size-6' }: { indice: number; className?: string }) {
+export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number } & SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} style={{ color: COLORES[indice] }} aria-hidden>
+    <svg {...svg} viewBox="0 0 24 24" className={`shrink-0 ${className}`} style={{ color: COLORES[indice] }} aria-hidden>
       <circle cx="12" cy="12" r="11.5" fill="#fff" />
       <circle cx="12" cy="12" r="10.6" fill="currentColor" />
       {DIBUJOS[indice]}
@@ -56,10 +56,10 @@ const PUNTOS: Record<number, [number, number][]> = {
 export function Dado({ cara }: { cara: number }) {
   return (
     <svg viewBox="0 0 24 24" className="dado w-[7.5cqw]" role="img" aria-label={`Dado: ${cara}`}>
-      <rect x="1" y="2" width="22" height="22" rx="5" fill="#7d1d40" opacity=".5" />
+      <rect x="1" y="2" width="22" height="22" rx="5" fill="#012b27" opacity=".55" />
       <rect x="1" y="0.5" width="22" height="22" rx="5" fill="#fff" />
       {PUNTOS[cara]!.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y - 0.5} r="2.1" fill="#14282b" />
+        <circle key={`${x}-${y}`} cx={x} cy={y - 0.5} r="2.1" fill="#0d2624" />
       ))}
     </svg>
   );
@@ -70,7 +70,7 @@ const vuelta = (cantidad: number) => Array.from({ length: cantidad }, (_, i) => 
 /** Encaje de ñandutí: una rueda de rayos con pétalos y arcos tejidos. */
 export function Nanduti({ className }: { className?: string }) {
   return (
-    <svg viewBox="-100 -100 200 200" className={className} fill="none" stroke="#fff" aria-hidden>
+    <svg viewBox="-100 -100 200 200" className={className} fill="none" stroke="currentColor" aria-hidden>
       {vuelta(48).map((g) => (
         <path key={g} d="M0-30V-93" strokeWidth=".5" opacity=".75" transform={`rotate(${g})`} />
       ))}
@@ -79,7 +79,7 @@ export function Nanduti({ className }: { className?: string }) {
       ))}
       {vuelta(24).map((g) => (
         <g key={g} transform={`rotate(${g})`}>
-          <path d="M0-35C4.5-39 4.5-43 0-47-4.5-43-4.5-39 0-35Z" fill="#ffc83a" stroke="none" />
+          <path d="M0-35C4.5-39 4.5-43 0-47-4.5-43-4.5-39 0-35Z" fill="currentColor" stroke="none" />
           <path d="M-9-73.5Q0-88 9-73.5" strokeWidth="1" />
           <circle cy="-93.5" r="3.6" strokeWidth=".9" />
         </g>
@@ -87,7 +87,7 @@ export function Nanduti({ className }: { className?: string }) {
       {vuelta(16).map((g) => (
         <g key={g} transform={`rotate(${g})`}>
           <path d="M0-51C8-57 8-64 0-69.5-8-64-8-57 0-51Z" fill="#fff" stroke="none" opacity=".92" />
-          <path d="M0-54C4-58 4-63 0-66.5-4-63-4-58 0-54Z" fill="#0e5a60" stroke="none" />
+          <path d="M0-54C4-58 4-63 0-66.5-4-63-4-58 0-54Z" fill="#024f48" stroke="none" />
           <circle cy="-60.5" r="1.5" fill="#ffc83a" stroke="none" />
         </g>
       ))}

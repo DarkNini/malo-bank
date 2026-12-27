@@ -52,11 +52,11 @@ function Parte({ id, titulo, parte, cambiar }: { id: string; titulo: string; par
               type="button"
               aria-pressed={elegido}
               onClick={() => alternar(t.numero)}
-              className={`flex min-h-11 items-center gap-2 rounded-lg pr-3 font-semibold ${elegido ? 'bg-sol' : 'bg-humo'}`}
+              className={`flex min-h-11 items-center gap-2 rounded-lg pr-3 font-semibold ${elegido ? 'bg-menta' : 'bg-humo'}`}
             >
               <span
                 className="h-11 w-2.5 rounded-l-lg"
-                style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-laguna)' }}
+                style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-bosque)' }}
               />
               {nombreCorto(t.numero)}
             </button>
@@ -67,7 +67,7 @@ function Parte({ id, titulo, parte, cambiar }: { id: string; titulo: string; par
             type="button"
             aria-pressed={parte.cartasLibre > 0}
             onClick={() => cambiar({ ...parte, cartasLibre: (parte.cartasLibre + 1) % (j.cartasLibre.length + 1) })}
-            className={`min-h-11 rounded-lg px-3 font-semibold ${parte.cartasLibre > 0 ? 'bg-sol' : 'bg-humo'}`}
+            className={`min-h-11 rounded-lg px-3 font-semibold ${parte.cartasLibre > 0 ? 'bg-menta' : 'bg-humo'}`}
           >
             Libre de la Cárcel{parte.cartasLibre > 1 && ` ×${parte.cartasLibre}`}
           </button>
@@ -105,7 +105,7 @@ export function DialogoTrato({ cerrar }: { cerrar: () => void }) {
           <button
             key={j.id}
             aria-pressed={j.id === con}
-            className={`min-h-11 rounded-lg px-4 font-semibold ${j.id === con ? 'bg-laguna text-white' : 'bg-humo'}`}
+            className={`min-h-11 rounded-lg px-4 font-semibold ${j.id === con ? 'bg-bosque text-white' : 'bg-humo'}`}
             onClick={() => {
               setCon(j.id);
               setPide(NADA);

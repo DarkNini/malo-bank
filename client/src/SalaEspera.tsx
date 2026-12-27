@@ -22,12 +22,12 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
 
   return (
     <main className="relative grid min-h-full content-center overflow-hidden px-4 py-8">
-      <Nanduti className="absolute -right-40 -bottom-40 w-[42rem] opacity-15" />
+      <Nanduti className="absolute -right-40 -bottom-40 w-[42rem] text-bosque opacity-15" />
       <div className="relative mx-auto grid w-full max-w-4xl gap-6 md:grid-cols-2">
-        <section className="flex flex-col items-center gap-4 rounded-2xl bg-lapacho p-6 text-center text-white">
+        <section className="flex flex-col items-center gap-4 rounded-2xl bg-menta p-6 text-center text-bosque-hondo">
           <h1 className="text-xl font-semibold">Código de la sala</h1>
-          <p className="font-rotulo text-6xl tracking-[.1em] drop-shadow-[0_4px_0_#8f2348]">{sala.codigo}</p>
-          <button className="boton-principal" onClick={() => void copiar()}>
+          <p className="font-rotulo text-6xl tracking-[.1em]">{sala.codigo}</p>
+          <button className="boton bg-bosque text-white hover:bg-bosque-claro" onClick={() => void copiar()}>
             {copiado ? '¡Enlace copiado!' : 'Copiar enlace para invitar'}
           </button>
           <ul className="mt-2 grid w-full grid-cols-2 gap-2 text-left">
@@ -36,7 +36,7 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
               return (
                 <li
                   key={m?.id ?? i}
-                  className={`min-h-14 rounded-lg px-3 py-2 leading-tight ${m ? 'bg-white text-tinta' : 'border-2 border-dashed border-white/50 text-white/80'} ${m && !m.conectado ? 'opacity-60' : ''}`}
+                  className={`min-h-14 rounded-lg px-3 py-2 leading-tight ${m ? 'bg-white text-tinta' : 'border-2 border-dashed border-bosque/45 text-bosque-hondo'} ${m && !m.conectado ? 'opacity-60' : ''}`}
                 >
                   {m ? (
                     <>

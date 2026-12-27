@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useMesa } from './conexion';
 import { Inicio } from './Inicio';
 import { Juego } from './Juego';
@@ -6,6 +7,11 @@ import { SalaEspera } from './SalaEspera';
 export function App() {
   const mesa = useMesa();
   const { sala, yo } = mesa;
+  const pantalla = !sala || !yo ? 'inicio' : sala.partida ? 'juego' : 'espera';
+  // En el celular la pantalla anterior puede haber quedado desplazada.
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [pantalla]);
   return (
     <>
       {!sala || !yo ? (

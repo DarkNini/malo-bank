@@ -32,7 +32,7 @@ export function Subasta({ subasta }: { subasta: EnSubasta }) {
         {subasta.tipo === 'subasta' ? (
           <p>
             Precio del tablero: {formatearGs(tituloDe(subasta.titulo).precio)}.{' '}
-            <button className="font-semibold text-laguna underline" onClick={() => verTitulo(subasta.titulo)}>
+            <button className="font-semibold text-bosque underline" onClick={() => verTitulo(subasta.titulo)}>
               Ver título
             </button>
           </p>

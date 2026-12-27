@@ -83,7 +83,7 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
           </section>
           <Jugadores sala={sala} />
           <Historia historia={mesa.historia} />
-          <button className="min-h-11 shrink-0 self-center font-semibold text-white underline" onClick={() => void mesa.salir()}>
+          <button className="min-h-11 shrink-0 self-center font-semibold text-bosque underline" onClick={() => void mesa.salir()}>
             Salir de la partida
           </button>
         </aside>
@@ -117,7 +117,7 @@ function Plazo() {
     <div className="flex items-center gap-3">
       <div className="h-3 flex-1 overflow-hidden rounded-full bg-humo">
         <div
-          className={`h-full rounded-full transition-[width] duration-300 ease-linear ${apura ? 'bg-alerta' : 'bg-laguna-clara'}`}
+          className={`h-full rounded-full transition-[width] duration-300 ease-linear ${apura ? 'bg-alerta' : 'bg-menta'}`}
           style={{ width: `${Math.min(100, (segundos / total) * 100)}%` }}
         />
       </div>
@@ -137,7 +137,7 @@ function Alquileres() {
     .map((a) => (
       <button
         key={a.id}
-        className="boton min-h-16 flex-col gap-0 bg-lapacho-hondo text-lg text-white hover:bg-[#9d2750]"
+        className="boton min-h-16 flex-col gap-0 bg-sol text-lg text-tinta hover:bg-[#ffd768]"
         disabled={bloqueado}
         onClick={() => void jugar({ tipo: 'reclamarAlquiler', alquiler: a.id })}
       >
@@ -194,7 +194,7 @@ function Jugadores({ sala }: { sala: VistaSala }) {
               : `${titulos} ${titulos === 1 ? 'título' : 'títulos'}`;
         const desplegado = abierto === j.id && titulos > 0;
         return (
-          <li key={j.id} className={`rounded-xl ${turno ? 'bg-sol' : 'bg-papel'} ${j.quebrado ? 'opacity-55' : ''}`}>
+          <li key={j.id} className={`rounded-xl ${turno ? 'bg-menta' : 'bg-papel'} ${j.quebrado ? 'opacity-55' : ''}`}>
             <button
               className="flex min-h-13 w-full items-center gap-2.5 px-3 text-left"
               aria-expanded={desplegado}
@@ -229,7 +229,7 @@ function Historia({ historia }: { historia: Suceso[] }) {
     lista.current?.scrollTo({ top: lista.current.scrollHeight });
   }, [historia]);
   return (
-    <ul ref={lista} aria-label="Lo que pasó" className="max-h-60 min-h-24 flex-1 overflow-y-auto rounded-xl bg-laguna-honda px-3 py-2 text-[15px] text-white/90 lg:max-h-none">
+    <ul ref={lista} aria-label="Lo que pasó" className="max-h-60 min-h-24 flex-1 overflow-y-auto rounded-xl bg-bosque-hondo px-3 py-2 text-[15px] text-white/90 lg:max-h-none">
       {historia.map(({ id, evento }) => {
         const texto = textoEvento(evento, nombre);
         return texto && <li key={id} className="py-0.5">{texto}</li>;

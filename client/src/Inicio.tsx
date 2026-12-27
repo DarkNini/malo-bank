@@ -1,6 +1,7 @@
 import { LARGO_CODIGO, LARGO_NOMBRE } from '@malo-bank/shared';
 import { type FormEvent, useState } from 'react';
 import type { Mesa } from './conexion';
+import fondo from './imagenes/inicio.webp';
 import { Ficha, Nanduti } from './piezas';
 
 export function Inicio({ mesa }: { mesa: Mesa }) {
@@ -17,28 +18,32 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
   const sinNombre = nombre.trim() === '';
 
   return (
-    <main className="relative grid min-h-full overflow-hidden bg-lapacho lg:grid-cols-[1.15fr_1fr]">
-      <div className="relative flex min-h-64 flex-col justify-center overflow-hidden px-6 py-10 text-white lg:px-[6vw]">
-        <Nanduti className="absolute -top-[35%] -left-[20%] w-[130%] max-w-none opacity-30 lg:top-1/2 lg:-left-[18%] lg:w-[125%] lg:-translate-y-1/2" />
+    <main className="grid min-h-full bg-menta lg:grid-cols-[1.1fr_1fr]">
+      <div className="relative flex flex-col justify-center overflow-hidden px-6 py-8 text-bosque lg:px-[6vw]">
+        <Nanduti className="absolute -top-[35%] -left-[20%] w-[130%] max-w-none text-white opacity-35 lg:top-1/2 lg:-left-[18%] lg:w-[125%] lg:-translate-y-1/2" />
         <div className="relative">
-          <h1 className="font-rotulo text-[clamp(4rem,11vw,9.5rem)] leading-[.88] drop-shadow-[0_5px_0_#8f2348]">
+          <h1 className="font-rotulo text-[clamp(3.6rem,11vw,9.5rem)] leading-[.88]">
             Malo
             <br />
             Bank
           </h1>
-          <p className="mt-5 max-w-md text-xl font-semibold drop-shadow-[0_2px_0_#8f2348]">
+          <p className="mt-4 max-w-md text-xl font-bold text-bosque-hondo lg:mt-6">
             Comprá calles de Asunción, cobrá alquiler y dejá a tus amigos sin un guaraní.
           </p>
-          <div className="mt-6 flex gap-2" aria-hidden>
+          <div className="mt-5 flex gap-2" aria-hidden>
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <Ficha key={i} indice={i} className="size-11" />
+              <Ficha key={i} indice={i} className="size-10 lg:size-11" />
             ))}
           </div>
         </div>
       </div>
 
-      <div className="relative flex items-center bg-laguna px-5 py-8 lg:px-[5vw]">
-        <form onSubmit={entrar} className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-2xl bg-papel p-6 shadow-[0_10px_0_var(--color-laguna-honda)]">
+      {/* El formulario va abajo para no tapar la cara ni los billetes. */}
+      <div
+        className="flex min-h-[38rem] items-end bg-bosque bg-cover bg-[50%_18%] p-4 lg:min-h-0 lg:p-6"
+        style={{ backgroundImage: `url(${fondo})` }}
+      >
+        <form onSubmit={entrar} className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-papel p-5 shadow-[0_8px_0_var(--color-bosque)]">
           {pendiente && (
             <button type="button" className="boton-suave" onClick={() => void mesa.volver(pendiente)}>
               Volver a la partida {pendiente.codigo}
@@ -52,10 +57,10 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
               onChange={(e) => setNombre(e.target.value)}
               maxLength={LARGO_NOMBRE}
               autoComplete="nickname"
-              autoFocus
+              autoFocus={matchMedia('(pointer: fine)').matches}
             />
           </label>
-          <div className={`flex flex-col gap-5 ${invitacion ? 'flex-col-reverse' : ''}`}>
+          <div className={`flex flex-col gap-4 ${invitacion ? 'flex-col-reverse' : ''}`}>
             <button
               type="button"
               className={`${invitacion ? 'boton-suave' : 'boton-principal'} min-h-13 text-lg`}
