@@ -1,0 +1,101 @@
+import type { Casilla, Grupo, Servicio, Terreno, Titulo, Transporte } from './tipos';
+
+// Alquileres: sin edificar, 1 a 4 casas, hotel.
+const terreno = (
+  numero: number,
+  nombre: string,
+  grupo: Grupo,
+  precio: number,
+  alquileres: Terreno['alquileres'],
+  costoConstruccion: number,
+): Terreno => ({ tipo: 'terreno', numero, nombre, grupo, precio, alquileres, costoConstruccion });
+
+const transporte = (numero: number, nombre: string): Transporte => ({
+  tipo: 'transporte',
+  numero,
+  nombre,
+  precio: 100_000,
+});
+
+const servicio = (numero: number, nombre: string): Servicio => ({
+  tipo: 'servicio',
+  numero,
+  nombre,
+  precio: 75_000,
+});
+
+export const TITULOS: readonly Titulo[] = [
+  terreno(1, 'Avda. Fernando de la Mora', 'marron', 30_000, [1_000, 5_000, 15_000, 45_000, 80_000, 125_000], 25_000),
+  terreno(2, 'Avda. Artigas', 'marron', 30_000, [2_000, 10_000, 30_000, 90_000, 160_000, 225_000], 25_000),
+  transporte(3, 'Transporte Urbano'),
+  terreno(4, 'Avda. Gral. Santos', 'azulOscuro', 50_000, [3_000, 15_000, 45_000, 135_000, 200_000, 225_000], 25_000),
+  terreno(5, 'Avda. Pettirossi', 'azulOscuro', 50_000, [3_000, 15_000, 45_000, 135_000, 200_000, 225_000], 25_000),
+  terreno(6, 'Avda. Eusebio Ayala', 'azulOscuro', 60_000, [4_000, 25_000, 50_000, 150_000, 225_000, 300_000], 25_000),
+  terreno(7, 'Calle Tacuary', 'amarillo', 70_000, [5_000, 25_000, 75_000, 225_000, 312_500, 375_000], 50_000),
+  terreno(8, 'Calle Estados Unidos', 'amarillo', 70_000, [5_000, 25_000, 75_000, 225_000, 312_500, 375_000], 50_000),
+  servicio(9, 'Telefonía Celular'),
+  terreno(10, 'Calle Brasil', 'amarillo', 80_000, [6_000, 30_000, 90_000, 250_000, 350_000, 450_000], 50_000),
+  transporte(11, 'Ferrocarril Central'),
+  terreno(12, 'Calle Luis A. de Herrera', 'verde', 90_000, [7_000, 35_000, 100_000, 275_000, 375_000, 475_000], 50_000),
+  terreno(13, 'Calle Azara', 'verde', 90_000, [7_000, 35_000, 100_000, 275_000, 375_000, 475_000], 50_000),
+  terreno(14, 'Calle Cerro Corá', 'verde', 100_000, [8_000, 40_000, 110_000, 300_000, 400_000, 500_000], 50_000),
+  terreno(15, 'Avda. Perú', 'naranja', 110_000, [9_000, 45_000, 125_000, 350_000, 437_500, 525_000], 75_000),
+  terreno(16, 'Avda. J. Kubitschek', 'naranja', 110_000, [9_000, 45_000, 125_000, 350_000, 437_500, 525_000], 75_000),
+  terreno(17, 'Avda. España', 'naranja', 120_000, [10_000, 50_000, 150_000, 375_000, 462_500, 550_000], 75_000),
+  transporte(18, 'Transporte Fluvial'),
+  terreno(19, 'Avda. San Martín', 'rojo', 130_000, [11_000, 55_000, 165_000, 400_000, 487_500, 575_000], 75_000),
+  terreno(20, 'Avda. República Argentina', 'rojo', 130_000, [11_000, 55_000, 165_000, 400_000, 487_500, 575_000], 75_000),
+  servicio(21, 'ANDE'),
+  terreno(22, 'Avda. Mcal. López', 'rojo', 140_000, [11_000, 60_000, 180_000, 425_000, 512_500, 600_000], 75_000),
+  terreno(23, 'Calle Eligio Ayala', 'celeste', 150_000, [13_000, 65_000, 195_000, 450_000, 550_000, 637_500], 100_000),
+  terreno(24, 'Calle 25 de Mayo', 'celeste', 150_000, [13_000, 65_000, 195_000, 450_000, 550_000, 637_500], 100_000),
+  terreno(25, 'Calle Mcal. Estigarribia', 'celeste', 160_000, [14_000, 75_000, 225_000, 500_000, 600_000, 700_000], 100_000),
+  transporte(26, 'Transporte Aéreo'),
+  terreno(27, 'Calle Estrella', 'violeta', 175_000, [17_500, 87_500, 250_000, 550_000, 650_000, 750_000], 100_000),
+  terreno(28, 'Calle Palma', 'violeta', 200_000, [25_000, 100_000, 300_000, 700_000, 850_000, 1_000_000], 100_000),
+];
+
+export const TABLERO: readonly Casilla[] = [
+  { tipo: 'salida' },
+  { tipo: 'titulo', titulo: 1 },
+  { tipo: 'carta', mazo: 'cuenta' },
+  { tipo: 'titulo', titulo: 2 },
+  { tipo: 'impuesto', nombre: 'I.V.A.', monto: 100_000 },
+  { tipo: 'titulo', titulo: 3 },
+  { tipo: 'titulo', titulo: 4 },
+  { tipo: 'titulo', titulo: 5 },
+  { tipo: 'carta', mazo: 'caja' },
+  { tipo: 'titulo', titulo: 6 },
+  { tipo: 'carcel' },
+  { tipo: 'titulo', titulo: 7 },
+  { tipo: 'titulo', titulo: 8 },
+  { tipo: 'titulo', titulo: 9 },
+  { tipo: 'titulo', titulo: 10 },
+  { tipo: 'titulo', titulo: 11 },
+  { tipo: 'titulo', titulo: 12 },
+  { tipo: 'titulo', titulo: 13 },
+  { tipo: 'carta', mazo: 'cuenta' },
+  { tipo: 'titulo', titulo: 14 },
+  { tipo: 'estacionamiento' },
+  { tipo: 'titulo', titulo: 15 },
+  { tipo: 'titulo', titulo: 16 },
+  { tipo: 'carta', mazo: 'caja' },
+  { tipo: 'titulo', titulo: 17 },
+  { tipo: 'titulo', titulo: 18 },
+  { tipo: 'titulo', titulo: 19 },
+  { tipo: 'titulo', titulo: 20 },
+  { tipo: 'titulo', titulo: 21 },
+  { tipo: 'titulo', titulo: 22 },
+  { tipo: 'vayaCarcel' },
+  { tipo: 'titulo', titulo: 23 },
+  { tipo: 'titulo', titulo: 24 },
+  { tipo: 'carta', mazo: 'cuenta' },
+  { tipo: 'titulo', titulo: 25 },
+  { tipo: 'titulo', titulo: 26 },
+  { tipo: 'carta', mazo: 'caja' },
+  { tipo: 'titulo', titulo: 27 },
+  { tipo: 'impuesto', nombre: 'Impuesto a la Renta', monto: 50_000 },
+  { tipo: 'titulo', titulo: 28 },
+];
+
+export const POSICION_CARCEL = TABLERO.findIndex((c) => c.tipo === 'carcel');
