@@ -102,6 +102,8 @@ export function textoEvento(e: Evento, nombre: (id: string) => string): string |
       return `Nadie ofertó por ${tituloDe(e.titulo).nombre}`;
     case 'oferta':
       return `${nombre(e.jugador)} ofertó ${formatearGs(e.monto)}`;
+    case 'fueraDeSubasta':
+      return `${nombre(e.jugador)} quedó fuera de la subasta`;
     case 'alquilerPendiente':
       return `${nombre(e.alquiler.dueno)} puede reclamar ${formatearGs(e.alquiler.monto)} a ${nombre(e.alquiler.deudor)}`;
     case 'construccion': {

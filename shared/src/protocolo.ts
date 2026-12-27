@@ -17,6 +17,8 @@ export interface Miembro {
   id: string;
   nombre: string;
   conectado: boolean;
+  /** Número de la ficha elegida, de 0 a `MAX_JUGADORES - 1`. No se repite en una sala. */
+  ficha: number;
 }
 
 export interface VistaSala {
@@ -49,6 +51,8 @@ export interface ClienteAServidor {
   volverASala: (datos: { codigo: string; token: string }, responder: Responder<Ingreso>) => void;
   salirDeSala: (responder: Responder) => void;
   cambiarConfig: (config: Config, responder: Responder) => void;
+  /** Solo en la sala de espera. */
+  elegirFicha: (ficha: number, responder: Responder) => void;
   empezar: (responder: Responder) => void;
   /** Con la partida terminada, vuelve a la sala de espera para jugar otra. */
   jugarOtra: (responder: Responder) => void;

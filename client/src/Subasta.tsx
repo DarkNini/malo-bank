@@ -8,10 +8,11 @@ type EnSubasta = Extract<Interrupcion, { tipo: 'subasta' | 'subastaCasa' }>;
 export function Subasta({ subasta }: { subasta: EnSubasta }) {
   const { yo, mio, nombre, jugar, verTitulo } = usePartida();
   const [suma, setSuma] = useState(0);
-  const { mejor } = subasta;
+  const { mejor, fuera } = subasta;
 
   const pedido = subasta.tipo === 'subastaCasa' ? subasta.pedidos.find((p) => p.jugador === yo) : null;
-  const participo = !mio.quebrado && (subasta.tipo === 'subasta' || pedido);
+  const sali = fuera.includes(yo);
+  const participo = !mio.quebrado && !sali && (subasta.tipo === 'subasta' || pedido);
   // Por una casa se ofrece como mínimo su precio.
   const minimo = pedido ? terrenoDe(pedido.titulos[0]!).costoConstruccion : 0;
   const base = Math.max(mejor?.monto ?? 0, minimo);
@@ -19,12 +20,14 @@ export function Subasta({ subasta }: { subasta: EnSubasta }) {
   const voyGanando = mejor?.jugador === yo;
   const valida = total > (mejor?.monto ?? 0) && total <= mio.efectivo && !voyGanando;
 
+  const otrosFuera = fuera.filter((id) => id !== yo);
+
   const ofertar = async () => {
     if (await jugar({ tipo: 'ofertar', monto: total })) setSuma(0);
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1.5 lg:gap-3">
       <div>
         <h2 className="font-rotulo text-2xl leading-tight">
           {subasta.tipo === 'subasta' ? `Se subasta ${tituloDe(subasta.titulo).nombre}` : 'Se subasta una casa'}
@@ -41,7 +44,7 @@ export function Subasta({ subasta }: { subasta: EnSubasta }) {
         )}
       </div>
 
-      <p className={`rounded-lg px-3 py-2.5 text-lg ${voyGanando ? 'bg-sol' : 'bg-humo'}`}>
+      <p className={`rounded-lg px-3 py-1.5 text-lg lg:py-2.5 ${voyGanando ? 'bg-sol' : 'bg-humo'}`}>
         {mejor ? (
           <>
             {voyGanando ? 'Tu oferta va ganando: ' : `${nombre(mejor.jugador)} ofrece `}
@@ -64,15 +67,30 @@ export function Subasta({ subasta }: { subasta: EnSubasta }) {
                 Borrar
               </button>
             </div>
-            <button className="boton-principal min-h-16 font-rotulo text-2xl font-normal" disabled={!valida} onClick={() => void ofertar()}>
-              Ofertar
-            </button>
+            <div className="flex flex-col gap-1.5 bajo:flex-row lg:gap-3">
+              <button
+                className="boton-principal min-h-14 font-rotulo text-2xl font-normal lg:min-h-16 bajo:flex-1"
+                disabled={!valida}
+                onClick={() => void ofertar()}
+              >
+                Ofertar
+              </button>
+              <button
+                className="boton border-2 border-alerta text-alerta hover:bg-alerta hover:text-white bajo:flex-1"
+                onClick={() => void jugar({ tipo: 'salirDeSubasta' })}
+              >
+                Quedar fuera de la subasta
+              </button>
+            </div>
             {base >= mio.efectivo && <p className="text-gris">No te alcanza el efectivo para superar la oferta.</p>}
           </>
         )
       ) : (
-        <p className="text-gris">Esperá a que termine la subasta.</p>
+        <p className="text-gris">
+          {sali ? 'Quedaste fuera: tu plata está a salvo. Esperá a que termine.' : 'Esperá a que termine la subasta.'}
+        </p>
       )}
+      {otrosFuera.length > 0 && <p className="text-gris">Ya no ofertan: {otrosFuera.map(nombre).join(', ')}.</p>}
     </div>
   );
 }

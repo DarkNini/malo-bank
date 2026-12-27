@@ -62,6 +62,7 @@ export interface Mesa {
   volver: (ingreso: Ingreso) => Promise<void>;
   salir: () => Promise<void>;
   configurar: (config: Config) => Promise<void>;
+  elegirFicha: (ficha: number) => Promise<void>;
   empezar: () => Promise<void>;
   jugarOtra: () => Promise<void>;
   jugar: (accion: AccionCliente) => Promise<boolean>;
@@ -179,6 +180,7 @@ export function useMesa(): Mesa {
       setYo(null);
     },
     configurar: async (config) => void (await pedir(s.emitWithAck('cambiarConfig', config))),
+    elegirFicha: async (ficha) => void (await pedir(s.emitWithAck('elegirFicha', ficha))),
     empezar: async () => void (await pedir(s.emitWithAck('empezar'))),
     jugarOtra: async () => void (await pedir(s.emitWithAck('jugarOtra'))),
     jugar: (accion) => pedir(s.emitWithAck('jugar', accion)),

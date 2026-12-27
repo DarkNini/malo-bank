@@ -186,6 +186,8 @@ function ejecutar(m: Mesa, j: Jugador, a: AccionDeJuego): void {
       return pasarTurno(m);
     case 'ofertar':
       return ofertar(m, j, a.monto);
+    case 'salirDeSubasta':
+      return salirDeSubasta(m, j);
     case 'reclamarAlquiler': {
       exigirSinInterrupcion(m);
       const i = m.e.alquileres.findIndex((x) => x.id === a.alquiler && x.dueno === j.id);
@@ -606,16 +608,25 @@ function rechazarCompra(m: Mesa): void {
 function subastar(m: Mesa, titulos: number[]): void {
   const [titulo, ...cola] = titulos;
   if (titulo === undefined) return;
-  interrumpir(m, { tipo: 'subasta', titulo, cola, ronda: 1, mejor: null, vence: 0 });
+  interrumpir(m, { tipo: 'subasta', titulo, cola, ronda: 1, mejor: null, fuera: [], vence: 0 });
   m.eventos.push({ tipo: 'subasta', titulo, ronda: 1 });
 }
 
-function ofertar(m: Mesa, j: Jugador, monto: number): void {
+type EnSubasta = Extract<Interrupcion, { tipo: 'subasta' | 'subastaCasa' }>;
+
+/** La subasta en curso, si este jugador todavía participa. */
+function subastaDe(m: Mesa, j: Jugador): EnSubasta {
   const subasta = interrupcionActual(m.e);
   exigir(
     subasta?.tipo === 'subasta' || subasta?.tipo === 'subastaCasa',
     'No hay ninguna subasta en curso',
   );
+  exigir(!subasta.fuera.includes(j.id), 'Ya quedaste fuera de esta subasta');
+  return subasta;
+}
+
+function ofertar(m: Mesa, j: Jugador, monto: number): void {
+  const subasta = subastaDe(m, j);
   exigir(
     Number.isSafeInteger(monto) && monto > 0 && monto % UNIDAD_MINIMA === 0,
     'La oferta debe ser múltiplo de Gs. 500',
@@ -634,6 +645,26 @@ function ofertar(m: Mesa, j: Jugador, monto: number): void {
   subasta.mejor = { jugador: j.id, monto };
   subasta.vence = m.ahora + DURACION_SUBASTA;
   m.eventos.push({ tipo: 'oferta', jugador: j.id, monto });
+}
+
+function salirDeSubasta(m: Mesa, j: Jugador): void {
+  const subasta = subastaDe(m, j);
+  exigir(subasta.mejor?.jugador !== j.id, 'Tu oferta es la más alta: no podés salir');
+  exigir(postores(m.e, subasta).includes(j.id), 'No pediste casas');
+  subasta.fuera.push(j.id);
+  m.eventos.push({ tipo: 'fueraDeSubasta', jugador: j.id });
+}
+
+/** Quienes todavía pueden ofertar, incluido el que va ganando. */
+function postores(e: Estado, subasta: EnSubasta): string[] {
+  const todos =
+    subasta.tipo === 'subasta' ? vivos(e).map((j) => j.id) : subasta.pedidos.map((p) => p.jugador);
+  return todos.filter((id) => !subasta.fuera.includes(id));
+}
+
+/** Nadie más puede cambiar el resultado: no hace falta esperar el reloj. */
+function subastaDecidida(e: Estado, subasta: EnSubasta): boolean {
+  return postores(e, subasta).every((id) => id === subasta.mejor?.jugador);
 }
 
 // ---------------------------------------------------------------------------
@@ -707,7 +738,7 @@ function repartirCasas(m: Mesa, todos: PedidoCasas[]): void {
 
   const total = pedidos.reduce((suma, p) => suma + p.titulos.length, 0);
   if (pedidos.length > 1 && total > banco.casas) {
-    interrumpir(m, { tipo: 'subastaCasa', pedidos, ronda: 1, mejor: null, vence: 0 });
+    interrumpir(m, { tipo: 'subastaCasa', pedidos, ronda: 1, mejor: null, fuera: [], vence: 0 });
     return;
   }
   for (const p of pedidos) {
@@ -896,7 +927,9 @@ function sacarDeInterrupciones(m: Mesa, id: string): void {
     if (i.tipo === 'herencia') return i.jugador !== id;
     if (i.tipo !== 'subasta') i.pedidos = i.pedidos.filter((p) => p.jugador !== id);
     if (i.tipo !== 'avisoCasas' && i.mejor?.jugador === id) {
+      // Se cayó la oferta que los había dejado afuera: vuelven a poder ofertar.
       i.mejor = null;
+      i.fuera = [];
       i.vence = m.ahora + DURACION_SUBASTA;
     }
     return true;
@@ -950,6 +983,8 @@ function normalizar(m: Mesa): void {
     ) {
       cerrarInterrupcion(m);
       repartirCasas(m, i.pedidos);
+    } else if ((i.tipo === 'subasta' || i.tipo === 'subastaCasa') && subastaDecidida(m.e, i)) {
+      cerrarSubasta(m, i);
     } else {
       return;
     }
@@ -993,22 +1028,12 @@ function vencerTurno(m: Mesa): void {
 function vencerInterrupcion(m: Mesa, i: Interrupcion): void {
   switch (i.tipo) {
     case 'subasta':
-      if (!i.mejor && repetirRonda(m, i)) {
-        m.eventos.push({ tipo: 'subasta', titulo: i.titulo, ronda: i.ronda });
-        return;
-      }
-      cerrarInterrupcion(m);
-      if (i.mejor) adjudicar(m, i.mejor.jugador, i.titulo, i.mejor.monto);
-      else m.eventos.push({ tipo: 'sinOfertas', titulo: i.titulo });
-      return subastar(m, i.cola);
-    case 'subastaCasa': {
-      if (!i.mejor && repetirRonda(m, i)) return;
-      cerrarInterrupcion(m);
-      if (!i.mejor) return;
-      const ganador = i.pedidos.find((p) => p.jugador === i.mejor!.jugador)!;
-      edificar(m, ganador.jugador, ganador.titulos.shift()!, i.mejor.monto);
-      return repartirCasas(m, i.pedidos);
-    }
+    case 'subastaCasa':
+      if (i.mejor || i.ronda === RONDAS_SUBASTA) return cerrarSubasta(m, i);
+      i.ronda++;
+      i.vence = m.ahora + DURACION_SUBASTA;
+      if (i.tipo === 'subasta') m.eventos.push({ tipo: 'subasta', titulo: i.titulo, ronda: i.ronda });
+      return;
     case 'avisoCasas':
       i.esperando = [];
       return;
@@ -1027,9 +1052,16 @@ function vencerInterrupcion(m: Mesa, i: Interrupcion): void {
   }
 }
 
-function repetirRonda(m: Mesa, i: { ronda: number; vence: number }): boolean {
-  if (i.ronda === RONDAS_SUBASTA) return false;
-  i.ronda++;
-  i.vence = m.ahora + DURACION_SUBASTA;
-  return true;
+/** Entrega lo subastado a quien más ofreció y sigue con lo que falte subastar. */
+function cerrarSubasta(m: Mesa, i: EnSubasta): void {
+  cerrarInterrupcion(m);
+  if (i.tipo === 'subasta') {
+    if (i.mejor) adjudicar(m, i.mejor.jugador, i.titulo, i.mejor.monto);
+    else m.eventos.push({ tipo: 'sinOfertas', titulo: i.titulo });
+    return subastar(m, i.cola);
+  }
+  if (!i.mejor) return;
+  const ganador = i.pedidos.find((p) => p.jugador === i.mejor!.jugador)!;
+  edificar(m, ganador.jugador, ganador.titulos.shift()!, i.mejor.monto);
+  repartirCasas(m, i.pedidos);
 }
