@@ -8,6 +8,9 @@
 - **Para jugar:** `npm run dev` inicia el servidor y la página en `http://localhost:5173`. En producción, `npm run build` y `npm start` sirven todo desde un solo puerto (`PORT`, 3001 por defecto).
 - **Paleta:** verde menta brillante (`#22CE83` / `#2BD98E`) y verde oscuro profundo (`#024F48`), con neutros claros y acentos de soporte. Los colores están en `client/src/estilo.css`.
 - `/client` tiene diseño propio (ñandutí) y textos en español paraguayo con voseo. No copiar el arte ni los textos del juego original.
+- **Imágenes** (en `client/src/imagenes`, `.webp`): `fachada` a la izquierda del inicio, `personaje` a la derecha y `estafa` en su carta. Una carta con ilustración lleva el campo `imagen` en `shared/src/cartas.ts`.
+- **Cárcel:** cuando alguien va preso, `IdaCarcel.tsx` muestra una animación sobre el tablero, con el nombre y la ficha del jugador. No bloquea los botones.
+- Todo se tiene que ver bien en computadora y en celular (unos 390 px de ancho, sin desplazamiento horizontal).
 
 ## Economía y Componentes Exactos
 - **Moneda:** Guaraníes (`Gs.`). Formatear siempre con punto de miles (ej. `Gs. 750.000`).
@@ -28,6 +31,7 @@
 - **Mazos de Cartas:**
   - **Caja de Ahorro** y **Cuenta Corriente** (16 cartas cada uno, originales, con premios, multas, traslados, reparaciones y la tarjeta *"Queda libre de la Cárcel"*, que es la única conservable o vendible).
   - La carta usada vuelve al fondo de su mazo.
+  - La carta de Caja de Ahorro que cobra `Gs. 100.000` es *"Recibiste una llamada de estafa"*.
   - Las cartas que envían a una "casilla No. X" se refieren al **número de título** (1 a 28), no a la posición en el tablero. Se cobra la Salida solo si se pasa por ella o se cae en ella.
 - **Tablero:** 40 casillas: 28 títulos, 3 de Caja de Ahorro, 3 de Cuenta Corriente, 2 impuestos (I.V.A. `Gs. 100.000` y Renta `Gs. 50.000`, se pagan al banco) y 4 esquinas (Salida, Cárcel/Visitantes, Estacionamiento Gratuito sin efecto, Vaya a la Cárcel).
 
@@ -38,7 +42,7 @@
    - **Transportes**, según cuántos tenga el dueño: 1 = `Gs. 12.500`, 2 = `Gs. 25.000`, 3 = `Gs. 50.000`, 4 = `Gs. 100.000`.
    - **Servicios:** `Gs. 200` por el número de los dados si tiene uno; `Gs. 500` por el número de los dados si tiene los dos. Se redondea hacia arriba a `Gs. 500`, porque no hay billetes más chicos.
    - **Cobro configurable al crear la partida:** por defecto, "reclamo manual" (el dueño reclama antes de que el siguiente tire los dados o pierde el cobro); la alternativa es el cobro automático.
-4. **Construcciones:** Solo con monopolio de color y sin hipotecas en ese grupo. Construcción y venta **estrictamente uniforme** (creciente al construir, decreciente al vender). Venta al banco a mitad de precio. Hotel = 4 casas en cada terreno del grupo + pago del valor del hotel (máximo 1 hotel por terreno); las 4 casas del terreno vuelven al banco sin reembolso. Al vender un hotel hay que vender todas las construcciones del grupo.
+4. **Construcciones:** Solo con monopolio de color y sin hipotecas en ese grupo. Construcción y venta **estrictamente uniforme** (creciente al construir, decreciente al vender). Venta al banco a mitad de precio. Hotel = 4 casas en cada terreno del grupo + pago del valor del hotel (máximo 1 hotel por terreno); las 4 casas del terreno vuelven al banco sin reembolso. Al vender un hotel hay que vender todas las construcciones del grupo. Para la venta y la fortuna final, un hotel vale lo que costó: 4 casas más el hotel (falta que Dani lo confirme).
 5. **Comercio entre jugadores:** **Regla clave:** Solo se puede comerciar propiedades entre jugadores **una vez que el banco haya vendido todos los títulos** del tablero. Nunca se comercian terrenos con construcciones ni casas/hoteles.
 6. **Hipotecas:** El banco paga la **mitad del precio** de venta. Para levantarla se paga el valor hipotecario + **10 % de interés**, **redondeando siempre hacia arriba al múltiplo de `Gs. 500` más cercano** (ej. `Gs. 41.250` -> `Gs. 41.500`; `Gs. 96.250` -> `Gs. 96.500`). Al transferir una propiedad hipotecada por quiebra, el nuevo dueño elige entre pagar de inmediato solo el 10 % y mantenerla hipotecada (al levantarla después paga valor + 10 %), o levantarla en el momento pagando valor + 10 %.
 7. **Cárcel:** Se entra por casilla "Vaya a la Cárcel", carta o 3 dobles. Se sale: pagando multa de `Gs. 25.000`, usando/comprando carta *"Queda libre de la Cárcel"*, o sacando dobles en hasta 3 turnos (al 3.º turno fallido paga `Gs. 25.000` y avanza). Quien sale con un doble avanza lo que sumaron los dados y **no vuelve a tirar**. Preso sigue cobrando alquileres, construyendo e hipotecando.
@@ -52,5 +56,7 @@
   - Un botón más grande, **Ofertar**, envía la oferta. Otro, **Borrar**, vuelve la suma a cero.
   - Si nadie oferta, se repite hasta completar 3 rondas. Si sigue sin ofertas, la propiedad queda en el banco hasta que alguien vuelva a caer en ella.
 - **Casas escasas:** cuando alguien compra casas, los demás tienen 10 segundos para avisar que también quieren. Si no alcanzan para todos, se subastan al mejor postor.
-- **Turno:** 60 segundos como máximo.
-- **Desconexión:** a los 3 minutos sin volver, el jugador queda en quiebra.
+- **Salas:** se entra con un código de 5 letras o con el enlace `?sala=CODIGO`. Organiza quien llegó primero y sigue conectado: elige la configuración, empieza y puede iniciar otra partida.
+- **Turno:** 60 segundos como máximo. Un doble renueva el tiempo, y las subastas y deudas lo pausan. Si se acaba, el juego sigue solo: tira los dados, no compra (la propiedad va a subasta), paga en vez de sacar carta o termina el turno.
+- **Deudas:** 60 segundos para juntar el dinero. Si se acaban, el juego vende e hipoteca lo necesario, o declara la quiebra si no alcanza.
+- **Desconexión:** se puede volver al mismo lugar durante 3 minutos; después, el jugador queda en quiebra. En la sala de espera, el lugar se guarda 30 segundos. Una sala sin nadie conectado se borra a los 10 minutos.
