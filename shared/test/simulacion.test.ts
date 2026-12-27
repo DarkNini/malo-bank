@@ -62,6 +62,7 @@ function accionAlAzar(e: Estado, azar: () => number): Accion {
   switch (i?.tipo) {
     case 'subasta':
     case 'subastaCasa':
+      if (azar() < 0.2) return { tipo: 'salirDeSubasta', jugador };
       return azar() < 0.4
         ? { tipo: 'reloj' }
         : { tipo: 'ofertar', jugador, monto: (i.mejor?.monto ?? 0) + Math.ceil(azar() * 60) * 500 };
@@ -173,7 +174,7 @@ it('partidas al azar siempre terminan y nunca rompen el inventario', { timeout: 
     }
   }
   // La prueba solo vale si pasó por todas las situaciones.
-  for (const tipo of ['subasta', 'subastaCasa', 'avisoCasas', 'deuda', 'herencia', 'quiebra', 'trato']) {
+  for (const tipo of ['subasta', 'subastaCasa', 'fueraDeSubasta', 'avisoCasas', 'deuda', 'herencia', 'quiebra', 'trato']) {
     expect(vistos).toContain(tipo);
   }
 });

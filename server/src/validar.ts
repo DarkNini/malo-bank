@@ -29,6 +29,7 @@ export const esquemaAccion: z.ZodType<AccionCliente> = z.discriminatedUnion('tip
   z.strictObject({ tipo: z.literal('elegirCarta'), opcion: z.enum(['carta', 'pagar']) }),
   z.strictObject({ tipo: z.literal('terminarTurno') }),
   z.strictObject({ tipo: z.literal('ofertar'), monto }),
+  z.strictObject({ tipo: z.literal('salirDeSubasta') }),
   z.strictObject({ tipo: z.literal('reclamarAlquiler'), alquiler: numeroId }),
   z.strictObject({ tipo: z.literal('construir'), titulos }),
   z.strictObject({ tipo: z.literal('pedirCasas'), titulos }),

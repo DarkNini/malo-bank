@@ -36,36 +36,26 @@ export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number
   );
 }
 
-/** El personaje de cuerpo entero, parado sobre una base de su color. */
-export function Personaje({ indice, className = '' }: { indice: number; className?: string }) {
+/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilo.css. */
+export function Personaje({
+  indice,
+  gesto = 'respira',
+  className = '',
+}: {
+  indice: number;
+  gesto?: 'respira' | 'salta' | 'camina';
+  className?: string;
+}) {
   const { color, cuerpo } = PERSONAJES[indice]!;
   return (
-    <svg viewBox="0 0 264 420" className={`shrink-0 ${className}`} aria-hidden>
-      <ellipse cx="132" cy="366" rx="124" ry="52" fill="#fff" />
-      <ellipse cx="132" cy="363" rx="113" ry="43" fill={color} />
-      <image href={cuerpo} width="264" height="382" />
-    </svg>
-  );
-}
-
-const PUNTOS: Record<number, [number, number][]> = {
-  1: [[12, 12]],
-  2: [[7, 7], [17, 17]],
-  3: [[7, 7], [12, 12], [17, 17]],
-  4: [[7, 7], [17, 7], [7, 17], [17, 17]],
-  5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]],
-  6: [[7, 6.5], [7, 12], [7, 17.5], [17, 6.5], [17, 12], [17, 17.5]],
-};
-
-export function Dado({ cara }: { cara: number }) {
-  return (
-    <svg viewBox="0 0 24 24" className="dado w-[7.5cqw]" role="img" aria-label={`Dado: ${cara}`}>
-      <rect x="1" y="2" width="22" height="22" rx="5" fill="#012b27" opacity=".55" />
-      <rect x="1" y="0.5" width="22" height="22" rx="5" fill="#fff" />
-      {PUNTOS[cara]!.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y - 0.5} r="2.1" fill="#0d2624" />
-      ))}
-    </svg>
+    <span className={`relative inline-block aspect-[264/420] shrink-0 ${className}`} aria-hidden>
+      <svg viewBox="0 0 264 420" className="absolute inset-0 size-full">
+        <ellipse cx="132" cy="370" rx="130" ry="50" fill="#0d2624" opacity=".35" />
+        <ellipse cx="132" cy="364" rx="124" ry="50" fill="#fff" />
+        <ellipse cx="132" cy="361" rx="113" ry="42" fill={color} />
+      </svg>
+      <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+    </span>
   );
 }
 

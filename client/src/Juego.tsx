@@ -8,17 +8,18 @@ import {
   titulosDe,
   type VistaSala,
 } from '@malo-bank/shared';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Mesa, Suceso } from './conexion';
+import { useEffect, useMemo, useState } from 'react';
+import { Ayuda } from './Ayuda';
+import type { Mesa } from './conexion';
 import { Construir, terrenosEdificables } from './Construir';
 import { ContextoPartida, type Partida, usePartida, useSegundos } from './contexto';
 import { Dialogo } from './Dialogo';
 import { DialogoTitulo } from './DialogoTitulo';
 import { describirParte, DialogoTrato } from './DialogoTrato';
+import { BotonHistorial, DialogoHistorial } from './Historial';
 import { PanelAccion, TitulosPropios } from './PanelAccion';
 import { Ficha } from './piezas';
 import { Tablero } from './Tablero';
-import { textoEvento } from './textos';
 
 interface Props {
   mesa: Mesa;
@@ -27,7 +28,7 @@ interface Props {
   yo: string;
 }
 
-type Abierto = { tipo: 'titulo'; numero: number } | { tipo: 'trato' } | { tipo: 'construir' } | null;
+type Abierto = { tipo: 'titulo'; numero: number } | { tipo: 'trato' | 'construir' | 'historial' | 'ayuda' } | null;
 
 export function Juego({ mesa, sala, partida: e, yo }: Props) {
   const [abierto, setAbierto] = useState<Abierto>(null);
@@ -58,18 +59,26 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
   const puedeActuar = e.fase.tipo !== 'terminada' && !contexto.mio.quebrado;
   return (
     <ContextoPartida value={contexto}>
-      <main className="mx-auto flex min-h-full max-w-[1900px] flex-col gap-3 p-2 lg:h-full lg:flex-row lg:items-start lg:gap-4 lg:p-4">
-        <div className="w-full shrink-0 lg:w-[min(calc(100dvh-2rem),calc(100vw-25rem))]">
-          <Tablero historia={mesa.historia} />
+      <main className="mx-auto flex min-h-full max-w-[1900px] flex-col gap-2 p-2 lado:h-dvh lado:flex-row lado:items-start lg:gap-4 lg:p-4">
+        {/* Parado, el tablero queda fijo arriba y el panel se desliza por debajo. */}
+        <div className="sticky top-0 z-30 -mx-2 -mt-2 bg-niebla p-2 pb-1 lado:static lado:m-0 lado:p-0">
+          <div
+            className={`mx-auto transition-[max-width] duration-300 lado:w-[min(calc(100dvh-1rem),calc(100vw-20rem))] lado:max-w-none lg:w-[min(calc(100dvh-2rem),calc(100vw-25rem))] ${
+              // En una subasta el tablero se achica para que entren todos los botones.
+              interrupcion ? 'max-w-[max(12rem,calc(100svh-29.5rem))]' : 'max-w-[calc(100svh-17rem)] sm:max-w-[calc(100svh-22rem)]'
+            }`}
+          >
+            <Tablero historia={mesa.historia} />
+          </div>
         </div>
-        <aside className="flex min-w-0 flex-1 flex-col gap-3 lg:max-h-full lg:self-stretch lg:overflow-y-auto">
-          <section className="flex shrink-0 flex-col gap-3 rounded-2xl bg-papel p-4">
+        <aside className="flex min-w-0 flex-1 flex-col gap-2 lado:max-h-full lado:self-stretch lado:overflow-y-auto lg:gap-3">
+          <section className="flex shrink-0 flex-col gap-2 rounded-2xl bg-papel p-3 lg:gap-3 lg:p-4">
             <Plazo />
             <Alquileres />
             <PanelAccion organizo={sala.anfitrion === yo} jugarOtra={() => void mesa.jugarOtra()} />
             <Tratos />
             {puedeActuar && !interrupcion && (
-              <div className="flex flex-wrap gap-2 border-t-2 border-humo pt-3">
+              <div className="flex flex-wrap gap-2 border-t-2 border-humo pt-2 lg:pt-3">
                 {terrenosEdificables(e, yo).length > 0 && (
                   <button className="boton-suave flex-1" onClick={() => setAbierto({ tipo: 'construir' })}>
                     Construir
@@ -82,15 +91,22 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
             )}
           </section>
           <Jugadores sala={sala} />
-          <Historia historia={mesa.historia} />
-          <button className="min-h-11 shrink-0 self-center font-semibold text-bosque underline" onClick={() => void mesa.salir()}>
-            Salir de la partida
-          </button>
+          <BotonHistorial historia={mesa.historia} abrir={() => setAbierto({ tipo: 'historial' })} />
+          <div className="flex shrink-0 flex-wrap justify-center gap-x-6">
+            <button className="min-h-11 font-semibold text-bosque underline" onClick={() => setAbierto({ tipo: 'ayuda' })}>
+              ¿Cómo se juega?
+            </button>
+            <button className="min-h-11 font-semibold text-bosque underline" onClick={() => void mesa.salir()}>
+              Salir de la partida
+            </button>
+          </div>
         </aside>
       </main>
 
       {abierto?.tipo === 'titulo' && <DialogoTitulo numero={abierto.numero} cerrar={cerrar} />}
       {abierto?.tipo === 'trato' && <DialogoTrato cerrar={cerrar} />}
+      {abierto?.tipo === 'historial' && <DialogoHistorial historia={mesa.historia} cerrar={cerrar} />}
+      {abierto?.tipo === 'ayuda' && <Ayuda cerrar={cerrar} />}
       {abierto?.tipo === 'construir' && (
         <Dialogo titulo="Construir" cerrar={cerrar}>
           <Construir
@@ -217,22 +233,6 @@ function Jugadores({ sala }: { sala: VistaSala }) {
             )}
           </li>
         );
-      })}
-    </ul>
-  );
-}
-
-function Historia({ historia }: { historia: Suceso[] }) {
-  const { nombre } = usePartida();
-  const lista = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    lista.current?.scrollTo({ top: lista.current.scrollHeight });
-  }, [historia]);
-  return (
-    <ul ref={lista} aria-label="Lo que pasó" className="max-h-60 min-h-24 flex-1 overflow-y-auto rounded-xl bg-bosque-hondo px-3 py-2 text-[15px] text-white/90 lg:max-h-none">
-      {historia.map(({ id, evento }) => {
-        const texto = textoEvento(evento, nombre);
-        return texto && <li key={id} className="py-0.5">{texto}</li>;
       })}
     </ul>
   );

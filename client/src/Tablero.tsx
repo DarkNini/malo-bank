@@ -2,9 +2,10 @@ import { type Carta, CARTAS, type Casilla, enTurno, type Mazo, situacion, TABLER
 import { useEffect, useRef, useState } from 'react';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
+import { Dados, DURACION_DADOS } from './Dados';
 import { IdaCarcel, useIdaCarcel } from './IdaCarcel';
 import estafa from './imagenes/estafa.webp';
-import { COLORES, Construido, Dado, Icono, Nanduti, Personaje } from './piezas';
+import { COLORES, Construido, Icono, Nanduti, Personaje } from './piezas';
 import { miles, NOMBRE_MAZO, nombreCorto, textoEfecto } from './textos';
 
 type Lado = 'arriba' | 'derecha' | 'abajo' | 'izquierda';
@@ -99,14 +100,14 @@ function CasillaTablero({ posicion }: { posicion: number }) {
 }
 
 /** Posición que se muestra de cada ficha: camina casilla por casilla hasta la real. */
-function usePosiciones(): Map<string, number> {
+function usePosiciones(esperar: boolean): Map<string, number> {
   const { e } = usePartida();
   const [vistas, setVistas] = useState(() => new Map(e.jugadores.map((j) => [j.id, j.posicion])));
   const jugadores = useRef(e.jugadores);
   jugadores.current = e.jugadores;
   const pendientes = e.jugadores.some((j) => vistas.get(j.id) !== j.posicion);
   useEffect(() => {
-    if (!pendientes) return;
+    if (!pendientes || esperar) return;
     const t = setInterval(() => {
       setVistas(
         (antes) =>
@@ -122,7 +123,7 @@ function usePosiciones(): Map<string, number> {
       );
     }, 170);
     return () => clearInterval(t);
-  }, [pendientes]);
+  }, [pendientes, esperar]);
   return vistas;
 }
 
@@ -134,9 +135,10 @@ const ADENTRO: Record<Lado, [number, number]> = {
   izquierda: [8, 0],
 };
 
-function Fichas() {
+function Fichas({ rodando }: { rodando: boolean }) {
   const { e, indice } = usePartida();
-  const posiciones = usePosiciones();
+  // Primero se ven los dados y recién después caminan.
+  const posiciones = usePosiciones(rodando);
   const activos = e.jugadores.filter((j) => !j.quebrado);
   return activos.map((j) => {
     const posicion = posiciones.get(j.id) ?? j.posicion;
@@ -152,14 +154,15 @@ function Fichas() {
     const { fila, columna, lado } = lugar(posicion);
     const [haciaX, adentroY] = posicion % 10 === 0 ? [0, 0] : ADENTRO[lado];
     const adentroX = muchas ? haciaX * 1.45 : haciaX;
-    const suTurno = enTurno(e).id === j.id;
+    const suTurno = e.fase.tipo !== 'terminada' && enTurno(e).id === j.id;
+    const camina = !rodando && posicion !== j.posicion;
     return (
       <span
         key={j.id}
-        className={`ficha pointer-events-none absolute ${muchas ? 'w-[3.7cqw] @max-[560px]:w-[4.3cqw]' : 'w-[5.2cqw] @max-[560px]:w-[6.6cqw]'} -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_.3cqw_.3cqw_rgb(0_0_0/.45)] ${suTurno ? 'z-20' : 'z-10'}`}
+        className={`ficha pointer-events-none absolute ${muchas ? 'w-[3.7cqw] @max-[560px]:w-[4.3cqw]' : 'w-[5.2cqw] @max-[560px]:w-[6.6cqw]'} -translate-x-1/2 -translate-y-1/2 ${suTurno ? 'z-20' : 'z-10'}`}
         style={{ left: `calc(${centro(columna)}% + ${dx + adentroX}cqw)`, top: `calc(${centro(fila)}% + ${dy + adentroY}cqw)` }}
       >
-        <Personaje indice={indice(j.id)} className="w-full" />
+        <Personaje indice={indice(j.id)} gesto={camina ? 'camina' : suTurno ? 'salta' : 'respira'} className="w-full" />
       </span>
     );
   });
@@ -191,18 +194,30 @@ function CartaSacada({ mazo, carta, jugador }: { mazo: Mazo; carta: Carta; jugad
   );
 }
 
+/** Si los dados de la última tirada todavía están rodando. */
+function useRodando(tirada: number | undefined): boolean {
+  const [quieta, setQuieta] = useState(tirada);
+  useEffect(() => {
+    const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setQuieta(tirada), sinAnimar ? 0 : DURACION_DADOS);
+    return () => clearTimeout(t);
+  }, [tirada]);
+  return tirada !== quieta;
+}
+
 export function Tablero({ historia }: { historia: Suceso[] }) {
   const { e, nombre } = usePartida();
-  const carta = ultimaCarta(historia);
   const ida = useIdaCarcel(historia);
   // Con cada tirada cambia la clave y el dado vuelve a rodar.
   const tirada = historia.filter((s) => s.evento.tipo === 'dados').at(-1)?.id;
+  const rodando = useRodando(tirada);
+  const carta = rodando ? null : ultimaCarta(historia);
 
   return (
     <div className="tablero relative w-full rounded-[1.2%] bg-bosque-hondo">
       <div className="casillas">
         <div className="relative overflow-hidden rounded-[.6cqw] bg-bosque" style={{ gridArea: '2 / 2 / 11 / 11' }}>
-          <Nanduti className="text-menta absolute inset-[-7%] size-[114%]" />
+          <Nanduti className="absolute inset-[-7%] size-[114%] text-menta opacity-65" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw]">
             {carta ? (
               <CartaSacada key={carta.id} mazo={carta.mazo} carta={CARTAS[carta.mazo][carta.carta]!} jugador={nombre(carta.jugador)} />
@@ -214,9 +229,13 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
                   Bank
                 </p>
                 {e.dados && (
-                  <div key={tirada} className="flex gap-[1.4cqw]">
-                    <Dado cara={e.dados[0]} />
-                    <Dado cara={e.dados[1]} />
+                  <div key={tirada} className="relative mt-[1cqw]">
+                    <Dados caras={e.dados} />
+                    {e.dados[0] === e.dados[1] && (
+                      <p className="doble font-rotulo absolute top-full left-1/2 mt-[1.6cqw] rounded-full bg-sol px-[2cqw] py-[.3cqw] text-[3.2cqw] whitespace-nowrap text-tinta">
+                        ¡Doble!
+                      </p>
+                    )}
                   </div>
                 )}
               </>
@@ -228,7 +247,7 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
         ))}
       </div>
       <div className="pointer-events-none absolute inset-[.6cqw]">
-        <Fichas />
+        <Fichas rodando={rodando} />
       </div>
       {ida.visible && <IdaCarcel key={ida.visible.id} jugador={ida.visible.jugador} cerrar={ida.cerrar} />}
     </div>

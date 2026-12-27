@@ -108,7 +108,16 @@ export type FaseTurno =
 
 /** Lo que interrumpe al turno hasta resolverse. Se atiende siempre la última. */
 export type Interrupcion =
-  | { tipo: 'subasta'; titulo: number; cola: number[]; ronda: number; mejor: Oferta | null; vence: number }
+  | {
+      tipo: 'subasta';
+      titulo: number;
+      cola: number[];
+      ronda: number;
+      mejor: Oferta | null;
+      /** Quienes avisaron que ya no ofertan por este título. */
+      fuera: string[];
+      vence: number;
+    }
   | {
       tipo: 'deuda';
       deudor: string;
@@ -121,7 +130,14 @@ export type Interrupcion =
     }
   | { tipo: 'herencia'; jugador: string; titulos: number[]; vence: number }
   | { tipo: 'avisoCasas'; pedidos: PedidoCasas[]; esperando: string[]; vence: number }
-  | { tipo: 'subastaCasa'; pedidos: PedidoCasas[]; ronda: number; mejor: Oferta | null; vence: number };
+  | {
+      tipo: 'subastaCasa';
+      pedidos: PedidoCasas[];
+      ronda: number;
+      mejor: Oferta | null;
+      fuera: string[];
+      vence: number;
+    };
 
 export interface AlquilerPendiente {
   id: number;
@@ -179,6 +195,7 @@ export type Accion =
   | { tipo: 'elegirCarta'; jugador: string; opcion: 'carta' | 'pagar' }
   | { tipo: 'terminarTurno'; jugador: string }
   | { tipo: 'ofertar'; jugador: string; monto: number }
+  | { tipo: 'salirDeSubasta'; jugador: string }
   | { tipo: 'reclamarAlquiler'; jugador: string; alquiler: number }
   | { tipo: 'construir'; jugador: string; titulos: number[] }
   | { tipo: 'pedirCasas'; jugador: string; titulos: number[] }
@@ -207,6 +224,7 @@ export type Evento =
   | { tipo: 'pago'; de: string | null; a: string | null; monto: number; motivo: string }
   | { tipo: 'titulo'; jugador: string; titulo: number; monto: number }
   | { tipo: 'subasta'; titulo: number; ronda: number }
+  | { tipo: 'fueraDeSubasta'; jugador: string }
   | { tipo: 'sinOfertas'; titulo: number }
   | { tipo: 'oferta'; jugador: string; monto: number }
   | { tipo: 'alquilerPendiente'; alquiler: AlquilerPendiente }

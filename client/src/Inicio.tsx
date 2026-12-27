@@ -1,5 +1,6 @@
 import { LARGO_CODIGO, LARGO_NOMBRE } from '@malo-bank/shared';
 import { type FormEvent, useState } from 'react';
+import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import fachada from './imagenes/fachada.webp';
 import personaje from './imagenes/personaje.webp';
@@ -9,6 +10,7 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
   const invitacion = new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '';
   const [nombre, setNombre] = useState('');
   const [codigo, setCodigo] = useState(invitacion);
+  const [ayuda, setAyuda] = useState(false);
   const { pendiente } = mesa;
 
   const entrar = (e: FormEvent) => {
@@ -19,20 +21,20 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
   const sinNombre = nombre.trim() === '';
 
   return (
-    <main className="grid min-h-full bg-bosque lg:grid-cols-[1.1fr_1fr]">
+    <main className="grid min-h-full bg-bosque lado:grid-cols-[1.1fr_1fr]">
       {/* El color de fondo continúa el cielo del dibujo cuando sobra alto. */}
       <div
-        className="relative min-h-[24.5rem] bg-[#0d1017] bg-size-[100%_auto] bg-bottom bg-no-repeat"
+        className="relative min-h-[24.5rem] lado:min-h-0 bg-[#0d1017] bg-size-[100%_auto] bg-bottom bg-no-repeat"
         style={{ backgroundImage: `url(${fachada})` }}
       >
         {/* El techo baja hacia la derecha: ahí queda cielo libre para el título. */}
-        <div className="absolute top-[4%] right-[3%] left-[48%] lg:left-[54%] text-white">
+        <div className="absolute top-[4%] right-[3%] left-[48%] lado:left-[54%] text-white">
           <h1 className="font-rotulo text-[clamp(3.2rem,min(6.4vw,11vh),8rem)] leading-[.88] text-menta">
             Malo
             <br />
             Bank
           </h1>
-          <p className="mt-3 text-[clamp(1rem,min(1.3vw,2.3vh),1.4rem)] leading-snug font-semibold max-lg:hidden">
+          <p className="mt-3 text-[clamp(1rem,min(1.3vw,2.3vh),1.4rem)] leading-snug font-semibold hidden lg:block">
             Comprá calles de Asunción, cobrá alquiler y dejá a tus amigos sin un guaraní.
           </p>
         </div>
@@ -45,10 +47,10 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
 
       {/* El formulario va abajo para no tapar la cara ni los billetes. */}
       <div
-        className="flex min-h-[35rem] items-end bg-cover bg-[50%_18%] p-4 lg:min-h-0 lg:p-6"
+        className="flex min-h-[35rem] items-end lado:min-h-0 bg-cover bg-[50%_18%] p-4 lg:p-6"
         style={{ backgroundImage: `url(${personaje})` }}
       >
-        <form onSubmit={entrar} className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-papel p-5 shadow-[0_8px_0_var(--color-bosque)]">
+        <form onSubmit={entrar} className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl border border-white/50 bg-white/45 p-5 bajo:gap-2 bajo:p-3 shadow-[0_8px_30px_rgb(1_42_38/.45)] backdrop-blur-[2px]">
           {pendiente && (
             <button type="button" className="boton-suave" onClick={() => void mesa.volver(pendiente)}>
               Volver a la partida {pendiente.codigo}
@@ -97,8 +99,12 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
               </div>
             </div>
           </div>
+          <button type="button" className="boton bg-bosque text-white hover:bg-bosque-claro" onClick={() => setAyuda(true)}>
+            ¿Primera vez? Aprendé a jugar
+          </button>
         </form>
       </div>
+      {ayuda && <Ayuda cerrar={() => setAyuda(false)} />}
     </main>
   );
 }

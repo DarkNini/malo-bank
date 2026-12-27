@@ -1,11 +1,13 @@
 import { MAX_JUGADORES, MIN_JUGADORES, type VistaSala } from '@malo-bank/shared';
 import { useState } from 'react';
+import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import { Opciones } from './Opciones';
 import { Ficha, Nanduti, NOMBRES_FICHAS, Personaje } from './piezas';
 
 export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo: string }) {
   const [copiado, setCopiado] = useState(false);
+  const [ayuda, setAyuda] = useState(false);
   const organizo = sala.anfitrion === yo;
   const listos = sala.miembros.filter((m) => m.conectado).length;
   const enlace = `${location.origin}/?sala=${sala.codigo}`;
@@ -96,12 +98,16 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
             {organizo && listos < MIN_JUGADORES && (
               <p className="text-center text-gris">Falta al menos un jugador más.</p>
             )}
+            <button className="boton-suave" onClick={() => setAyuda(true)}>
+              ¿Cómo se juega?
+            </button>
             <button className="boton-suave" onClick={() => void mesa.salir()}>
               Salir de la sala
             </button>
           </div>
         </section>
       </div>
+      {ayuda && <Ayuda cerrar={() => setAyuda(false)} />}
     </main>
   );
 }
