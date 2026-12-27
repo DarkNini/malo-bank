@@ -2,8 +2,9 @@
 
 ## Stack Técnico
 - Monorepo con `/shared` (motor de reglas puro en TypeScript), `/server` (Node.js + Socket.io) y `/client` (React + Vite + Tailwind CSS).
-- Tests unitarios en Vitest dentro de `/shared`. Desde la raíz: `npm test` y `npm run typecheck`.
+- Tests en Vitest dentro de `/shared` y `/server`. Desde la raíz: `npm test` y `npm run typecheck`.
 - El motor es una función pura: `aplicar(estado, accion, { ahora, azar })`. El servidor pone la hora y el azar (con una fuente que no se pueda predecir), envía la acción `reloj` al llegar `proximoVencimiento(estado)` y manda a los clientes solo `vistaPublica(estado)`.
+- `/server` guarda las salas en memoria: si se reinicia, se pierden las partidas en curso. Los mensajes entre cliente y servidor están en `shared/src/protocolo.ts`. Se inicia con `npm run dev:server` (puerto `PORT`, 3001 por defecto; la página permitida va en `ORIGEN_CLIENTE`).
 
 ## Economía y Componentes Exactos
 - **Moneda:** Guaraníes (`Gs.`). Formatear siempre con punto de miles (ej. `Gs. 750.000`).

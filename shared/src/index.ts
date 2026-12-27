@@ -4,3 +4,4 @@ export * from './tablero';
 export * from './cartas';
 export * from './consultas';
 export * from './motor';
+export * from './protocolo';
