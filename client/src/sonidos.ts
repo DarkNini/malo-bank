@@ -165,6 +165,7 @@ export function sonidoDe(e: Evento, yo: string | null): Sonido | null {
     case 'quiebra': return 'quiebra';
     case 'turno': return e.jugador === yo ? 'turno' : null;
     case 'fin': return 'fin';
+    default: return null;
   }
 }
 
@@ -175,6 +176,6 @@ export function sonarEventos(eventos: Evento[], yo: string | null) {
     const s = sonidoDe(ev, yo);
     if (!s) continue;
     reproducir(s, retraso);
-    retraso += s === 'dados' ? 0.9 : 0.35;
+    retraso += s === 'dados' ? 1.2 : 0.35;
   }
 }
