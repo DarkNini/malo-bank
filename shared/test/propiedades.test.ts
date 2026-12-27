@@ -64,6 +64,48 @@ describe('compra y subasta', () => {
     expect(p.e.interrupciones).toEqual([]);
     expect(p.e.titulos[2]!.dueno).toBeNull();
   });
+
+  describe('quedar fuera', () => {
+    const salir = (jugador: string) => ({ tipo: 'salirDeSubasta', jugador }) as const;
+    const ofertar = (jugador: string, monto: number) => ({ tipo: 'ofertar', jugador, monto }) as const;
+
+    it('no deja volver a ofertar, y al quedar uno solo se la lleva en el momento', () => {
+      const p = enArtigas().hacer({ tipo: 'rechazarCompra', jugador: 'a' }).hacer(ofertar('b', 1_000));
+      p.falla(salir('b'), /más alta/);
+      p.hacer(salir('a'));
+      p.falla(ofertar('a', 2_000), /fuera de esta subasta/);
+      p.falla(salir('a'), /fuera de esta subasta/);
+      expect(p.e.titulos[2]!.dueno).toBeNull();
+      p.hacer(salir('c'));
+      expect(p.e.interrupciones).toEqual([]);
+      expect(p.e.titulos[2]!.dueno).toBe('b');
+      expect(p.j('b').efectivo).toBe(749_000);
+    });
+
+    it('el último que queda puede ofertar aunque los demás hayan salido', () => {
+      const p = enArtigas().hacer({ tipo: 'rechazarCompra', jugador: 'a' }).hacer(salir('b')).hacer(salir('c'));
+      expect(p.e.interrupciones).toHaveLength(1);
+      p.hacer(ofertar('a', 500));
+      expect(p.e.titulos[2]!.dueno).toBe('a');
+    });
+
+    it('si salen todos sin ofertar, no se esperan las 3 rondas', () => {
+      const p = enArtigas().hacer({ tipo: 'rechazarCompra', jugador: 'a' });
+      p.hacer(salir('a')).hacer(salir('b')).hacer(salir('c'));
+      expect(p.e.interrupciones).toEqual([]);
+      expect(p.e.titulos[2]!.dueno).toBeNull();
+    });
+
+    it('si quiebra quien iba ganando, los que salieron vuelven a poder ofertar', () => {
+      const p = enArtigas().hacer({ tipo: 'rechazarCompra', jugador: 'a' });
+      p.hacer({ tipo: 'desconectar', jugador: 'b' });
+      p.e.jugadores.find((j) => j.id === 'b')!.desconectadoDesde = p.ahora - 175_000;
+      p.hacer(ofertar('b', 1_000)).hacer(salir('a')).pasar(5_000);
+      expect(p.j('b').quebrado).toBe(true);
+      expect(p.e.interrupciones[0]).toMatchObject({ tipo: 'subasta', mejor: null, fuera: [] });
+      p.hacer(ofertar('a', 500));
+    });
+  });
 });
 
 describe('alquiler', () => {
@@ -202,6 +244,16 @@ describe('construcciones', () => {
       // Queda una casa y un solo interesado: la compra al precio normal.
       expect([p.e.titulos[1]!.nivel, p.e.titulos[2]!.nivel, p.e.banco.casas]).toEqual([1, 0, 0]);
       expect(p.j('a').efectivo).toBe(725_000);
+    });
+
+    it('quien no quiere pagar de más puede quedar fuera', () => {
+      const p = escasas(1).hacer(construir(1));
+      p.hacer({ tipo: 'pedirCasas', jugador: 'b', titulos: [4] });
+      p.falla({ tipo: 'salirDeSubasta', jugador: 'c' }, /No pediste casas/);
+      p.hacer({ tipo: 'ofertar', jugador: 'b', monto: 30_000 }).hacer({ tipo: 'salirDeSubasta', jugador: 'a' });
+      expect(p.e.interrupciones).toEqual([]);
+      expect([p.e.titulos[1]!.nivel, p.e.titulos[4]!.nivel]).toEqual([0, 1]);
+      expect(p.j('b').efectivo).toBe(720_000);
     });
   });
 });

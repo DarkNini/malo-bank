@@ -95,3 +95,16 @@ it('al terminar se puede jugar otra', () => {
   sala.empezar(ana.jugador);
   expect(vista().partida!.jugadores).toHaveLength(2);
 });
+
+it('cada uno elige su ficha, sin repetir, hasta que empieza la partida', () => {
+  const { sala, ana, beto, vista } = crear();
+  const fichas = () => vista().miembros.map((m) => m.ficha);
+  expect(fichas()).toEqual([0, 1]);
+  sala.elegirFicha(beto.jugador, 4);
+  expect(() => sala.elegirFicha(ana.jugador, 4)).toThrow(/ya la eligió/);
+  sala.entrar('Caro', 'c3');
+  expect(fichas()).toEqual([0, 4, 1]);
+  sala.empezar(ana.jugador);
+  expect(() => sala.elegirFicha(ana.jugador, 5)).toThrow(/ya empezó/);
+  expect(fichas()).toEqual([0, 4, 1]);
+});

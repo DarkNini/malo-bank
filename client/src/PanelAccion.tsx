@@ -41,12 +41,12 @@ function MiTurno() {
   switch (fase.tipo) {
     case 'tirar':
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>
             {mio.preso ? 'Estás en la Cárcel' : e.dobles > 0 ? '¡Doble! Tirás de nuevo' : 'Es tu turno'}
           </Titular>
           {mio.preso && <p>Intento {mio.intentosCarcel + 1} de 3. Con un doble salís gratis.</p>}
-          <button className="boton-principal min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'tirar' })}>
+          <button className="boton-principal min-h-14 lg:min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'tirar' })}>
             Tirar los dados
           </button>
           {mio.preso && (
@@ -71,7 +71,7 @@ function MiTurno() {
       const t = tituloDe(fase.titulo);
       const alcanza = mio.efectivo >= t.precio;
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <div>
             <Titular>¿Comprás {t.nombre}?</Titular>
             <p>
@@ -82,7 +82,7 @@ function MiTurno() {
             </p>
           </div>
           <button
-            className="boton-principal min-h-16 font-rotulo text-xl font-normal"
+            className="boton-principal min-h-14 lg:min-h-16 font-rotulo text-xl font-normal"
             disabled={!alcanza}
             onClick={() => void jugar({ tipo: 'comprar' })}
           >
@@ -97,7 +97,7 @@ function MiTurno() {
     }
     case 'elegirCarta':
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>¿Te arriesgás?</Titular>
           <button className="boton-principal" onClick={() => void jugar({ tipo: 'elegirCarta', opcion: 'carta' })}>
             Sacar una carta de Caja de Ahorro
@@ -109,9 +109,9 @@ function MiTurno() {
       );
     default:
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>{mio.preso ? 'Quedaste en la Cárcel' : 'Terminá cuando quieras'}</Titular>
-          <button className="boton-principal min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'terminarTurno' })}>
+          <button className="boton-principal min-h-14 lg:min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'terminarTurno' })}>
             Terminar turno
           </button>
         </div>
@@ -134,7 +134,7 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
       }
       const alcanza = maximoReunible(e, yo) >= actual.monto;
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>Debés {formatearGs(actual.monto)} {acreedor}</Titular>
           <p>
             Te faltan <b>{formatearGs(actual.monto - mio.efectivo)}</b>.{' '}
@@ -158,7 +158,7 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
         return <Titular>{nombre(actual.jugador)} decide qué hacer con las hipotecas que recibió</Titular>;
       }
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>Recibiste propiedades hipotecadas</Titular>
           {actual.titulos.map((n) => {
             const { precio, nombre: calle } = tituloDe(n);
@@ -190,7 +190,7 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
         return <Titular>Quedan pocas casas. Esperando si alguien más quiere.</Titular>;
       }
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-3">
           <Titular>{quien} compra casas y quedan pocas. ¿Vos también querés?</Titular>
           <Construir soloCasas textoConfirmar="Pedir" confirmar={(titulos) => void jugar({ tipo: 'pedirCasas', titulos })} />
           <button className="boton-suave" onClick={() => void jugar({ tipo: 'noPedirCasas' })}>
@@ -230,7 +230,7 @@ function Final({ ganadores, organizo, jugarOtra }: { ganadores: string[]; organi
     .map((j) => ({ ...j, fortuna: j.quebrado ? 0 : fortunaNeta(e, j.id) }))
     .sort((a, b) => b.fortuna - a.fortuna);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2 lg:gap-3">
       <Titular>{ganadores.includes(yo) ? '¡Ganaste!' : `Ganó ${ganadores.map(nombre).join(' y ')}`}</Titular>
       <ol className="flex flex-col gap-1.5">
         {tabla.map((j) => (

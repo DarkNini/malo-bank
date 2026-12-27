@@ -1,67 +1,61 @@
 import type { ReactNode, SVGProps } from 'react';
+import cara1 from './imagenes/fichas/1-cara.webp';
+import cuerpo1 from './imagenes/fichas/1-cuerpo.webp';
+import cara2 from './imagenes/fichas/2-cara.webp';
+import cuerpo2 from './imagenes/fichas/2-cuerpo.webp';
+import cara3 from './imagenes/fichas/3-cara.webp';
+import cuerpo3 from './imagenes/fichas/3-cuerpo.webp';
+import cara4 from './imagenes/fichas/4-cara.webp';
+import cuerpo4 from './imagenes/fichas/4-cuerpo.webp';
+import cara5 from './imagenes/fichas/5-cara.webp';
+import cuerpo5 from './imagenes/fichas/5-cuerpo.webp';
+import cara6 from './imagenes/fichas/6-cara.webp';
+import cuerpo6 from './imagenes/fichas/6-cuerpo.webp';
 
-/** Color de cada jugador, en orden de turno. */
-export const COLORES = ['#d6247a', '#1766c2', '#c9560a', '#2b7a3d', '#6d35b8', '#3b3b3b'] as const;
+/** Los personajes, por su número de ficha. Sus imágenes van en `imagenes/fichas`. */
+const PERSONAJES = [
+  { nombre: 'Presi Corrupto', color: '#d6247a', cara: cara1, cuerpo: cuerpo1 },
+  { nombre: 'El Cartas', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
+  { nombre: 'Memecho', color: '#c9560a', cara: cara3, cuerpo: cuerpo3 },
+  { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4 },
+  { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5 },
+  { nombre: 'Desastre ko Marito', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
+] as const;
+export const COLORES = PERSONAJES.map((p) => p.color);
+export const NOMBRES_FICHAS = PERSONAJES.map((p) => p.nombre);
 
-const DIBUJOS: ReactNode[] = [
-  // Guampa de tereré con bombilla
-  <g key="guampa">
-    <path d="M6.5 9h9l-1.6 9.2a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3Z" fill="#fff" />
-    <path d="m12 11 3.5-7h3" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />
-  </g>,
-  // Arpa
-  <g key="arpa" fill="none" stroke="#fff" strokeLinecap="round">
-    <path d="M7 19V5c4 0 4 4 10 3.5L7.5 19.5" strokeWidth="2" strokeLinejoin="round" />
-    <path d="M10 8v7M12.5 9.5v3.5" strokeWidth="1.2" />
-  </g>,
-  // Sombrero piri
-  <g key="sombrero" fill="#fff">
-    <ellipse cx="12" cy="15.5" rx="9" ry="3" />
-    <path d="M7.5 14c0-5 1.5-7.5 4.5-7.5s4.5 2.5 4.5 7.5Z" />
-  </g>,
-  // Flor de lapacho
-  <g key="flor" fill="#fff">
-    {[0, 72, 144, 216, 288].map((g) => (
-      <ellipse key={g} cx="12" cy="7.5" rx="2.9" ry="3.9" transform={`rotate(${g} 12 12)`} />
-    ))}
-  </g>,
-  // Pelota
-  <g key="pelota">
-    <circle cx="12" cy="12" r="7.5" fill="#fff" />
-    <path d="m12 8.5 3.3 2.4-1.3 3.9h-4l-1.3-3.9Z" fill="currentColor" />
-  </g>,
-  // Chipa
-  <circle key="chipa" cx="12" cy="12" r="5.2" fill="none" stroke="#fff" strokeWidth="4.2" />,
-];
-
+/** La cara del personaje en un círculo de su color. */
 export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number } & SVGProps<SVGSVGElement>) {
+  const { color, cara } = PERSONAJES[indice]!;
   return (
-    <svg {...svg} viewBox="0 0 24 24" className={`shrink-0 ${className}`} style={{ color: COLORES[indice] }} aria-hidden>
-      <circle cx="12" cy="12" r="11.5" fill="#fff" />
-      <circle cx="12" cy="12" r="10.6" fill="currentColor" />
-      {DIBUJOS[indice]}
+    <svg {...svg} viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden>
+      <circle cx="12" cy="12" r="12" fill="#fff" />
+      <circle cx="12" cy="12" r="11.2" fill={color} />
+      <image href={cara} x="2" y="2" width="20" height="20" style={{ clipPath: 'circle(50%)' }} />
     </svg>
   );
 }
 
-const PUNTOS: Record<number, [number, number][]> = {
-  1: [[12, 12]],
-  2: [[7, 7], [17, 17]],
-  3: [[7, 7], [12, 12], [17, 17]],
-  4: [[7, 7], [17, 7], [7, 17], [17, 17]],
-  5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]],
-  6: [[7, 6.5], [7, 12], [7, 17.5], [17, 6.5], [17, 12], [17, 17.5]],
-};
-
-export function Dado({ cara }: { cara: number }) {
+/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilo.css. */
+export function Personaje({
+  indice,
+  gesto = 'respira',
+  className = '',
+}: {
+  indice: number;
+  gesto?: 'respira' | 'salta' | 'camina';
+  className?: string;
+}) {
+  const { color, cuerpo } = PERSONAJES[indice]!;
   return (
-    <svg viewBox="0 0 24 24" className="dado w-[7.5cqw]" role="img" aria-label={`Dado: ${cara}`}>
-      <rect x="1" y="2" width="22" height="22" rx="5" fill="#012b27" opacity=".55" />
-      <rect x="1" y="0.5" width="22" height="22" rx="5" fill="#fff" />
-      {PUNTOS[cara]!.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y - 0.5} r="2.1" fill="#0d2624" />
-      ))}
-    </svg>
+    <span className={`relative inline-block aspect-[264/420] shrink-0 ${className}`} aria-hidden>
+      <svg viewBox="0 0 264 420" className="absolute inset-0 size-full">
+        <ellipse cx="132" cy="370" rx="130" ry="50" fill="#0d2624" opacity=".35" />
+        <ellipse cx="132" cy="364" rx="124" ry="50" fill="#fff" />
+        <ellipse cx="132" cy="361" rx="113" ry="42" fill={color} />
+      </svg>
+      <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+    </span>
   );
 }
 

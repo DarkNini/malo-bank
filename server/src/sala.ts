@@ -27,6 +27,7 @@ interface Integrante {
   id: string;
   token: string;
   nombre: string;
+  ficha: number;
   /** Puede tener varias pestañas abiertas. */
   conexiones: Set<string>;
   /** Vence el lugar de quien se fue de la sala de espera. */
@@ -67,6 +68,7 @@ export class Sala {
       id: randomUUID(),
       token: randomUUID(),
       nombre,
+      ficha: this.fichaLibre(),
       conexiones: new Set(),
       baja: null,
     };
@@ -112,6 +114,16 @@ export class Sala {
     this.publicar();
   }
 
+  elegirFicha(id: string, ficha: number): void {
+    exigir(!this.partida, 'La partida ya empezó');
+    exigir(
+      !this.integrantes.some((i) => i.id !== id && i.ficha === ficha),
+      'Esa ficha ya la eligió otra persona',
+    );
+    this.integrante(id).ficha = ficha;
+    this.publicar();
+  }
+
   empezar(id: string): void {
     this.exigirAnfitrion(id);
     exigir(!this.partida, 'La partida ya empezó');
@@ -142,6 +154,7 @@ export class Sala {
         id: i.id,
         nombre: i.nombre,
         conectado: i.conexiones.size > 0,
+        ficha: i.ficha,
       })),
       partida: this.partida && vistaPublica(this.partida),
       eventos,
@@ -165,6 +178,12 @@ export class Sala {
     if (this.enJuego(integrante.id)) this.aplicar({ tipo: 'reconectar', jugador: integrante.id });
     else this.publicar();
     return { codigo: this.codigo, jugador: integrante.id, token: integrante.token };
+  }
+
+  private fichaLibre(): number {
+    let ficha = 0;
+    while (this.integrantes.some((i) => i.ficha === ficha)) ficha++;
+    return ficha;
   }
 
   /** El primero que siga conectado, por orden de llegada. */

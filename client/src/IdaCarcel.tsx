@@ -18,9 +18,9 @@ export function useIdaCarcel(historia: Suceso[]) {
     const suceso = historia[ultimo];
     if (suceso?.evento.tipo !== 'preso') return;
     const { jugador } = suceso.evento;
-    // Si lo mandó una carta, antes hay que poder leerla.
+    // Antes hay que ver los dados y, si lo mandó una carta, poder leerla.
     const porCarta = historia[ultimo - 1]?.evento.tipo === 'carta';
-    const mostrar = setTimeout(() => setVisible({ id: suceso.id, jugador }), porCarta ? 2_400 : 700);
+    const mostrar = setTimeout(() => setVisible({ id: suceso.id, jugador }), porCarta ? 3_600 : 1_800);
     return () => clearTimeout(mostrar);
     // Solo importa cuándo alguien nuevo va preso, no cada cambio de la historia.
   }, [id]);
