@@ -1,8 +1,9 @@
 import { LARGO_CODIGO, LARGO_NOMBRE } from '@malo-bank/shared';
 import { type FormEvent, useState } from 'react';
 import type { Mesa } from './conexion';
-import fondo from './imagenes/inicio.webp';
-import { Ficha, Nanduti } from './piezas';
+import fachada from './imagenes/fachada.webp';
+import personaje from './imagenes/personaje.webp';
+import { Ficha } from './piezas';
 
 export function Inicio({ mesa }: { mesa: Mesa }) {
   const invitacion = new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '';
@@ -18,30 +19,34 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
   const sinNombre = nombre.trim() === '';
 
   return (
-    <main className="grid min-h-full bg-menta lg:grid-cols-[1.1fr_1fr]">
-      <div className="relative flex flex-col justify-center overflow-hidden px-6 py-8 text-bosque lg:px-[6vw]">
-        <Nanduti className="absolute -top-[35%] -left-[20%] w-[130%] max-w-none text-white opacity-35 lg:top-1/2 lg:-left-[18%] lg:w-[125%] lg:-translate-y-1/2" />
-        <div className="relative">
-          <h1 className="font-rotulo text-[clamp(3.6rem,11vw,9.5rem)] leading-[.88]">
+    <main className="grid min-h-full bg-bosque lg:grid-cols-[1.1fr_1fr]">
+      {/* El color de fondo continúa el cielo del dibujo cuando sobra alto. */}
+      <div
+        className="relative min-h-[24.5rem] bg-[#0d1017] bg-size-[100%_auto] bg-bottom bg-no-repeat"
+        style={{ backgroundImage: `url(${fachada})` }}
+      >
+        {/* El techo baja hacia la derecha: ahí queda cielo libre para el título. */}
+        <div className="absolute top-[4%] right-[3%] left-[48%] lg:left-[54%] text-white">
+          <h1 className="font-rotulo text-[clamp(3.2rem,min(6.4vw,11vh),8rem)] leading-[.88] text-menta">
             Malo
             <br />
             Bank
           </h1>
-          <p className="mt-4 max-w-md text-xl font-bold text-bosque-hondo lg:mt-6">
+          <p className="mt-3 text-[clamp(1rem,min(1.3vw,2.3vh),1.4rem)] leading-snug font-semibold max-lg:hidden">
             Comprá calles de Asunción, cobrá alquiler y dejá a tus amigos sin un guaraní.
           </p>
-          <div className="mt-5 flex gap-2" aria-hidden>
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <Ficha key={i} indice={i} className="size-10 lg:size-11" />
-            ))}
-          </div>
+        </div>
+        <div className="absolute bottom-[3%] left-[5%] flex gap-2" aria-hidden>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Ficha key={i} indice={i} className="size-9 drop-shadow-[0_3px_2px_rgb(0_0_0/.45)] lg:size-12" />
+          ))}
         </div>
       </div>
 
-      {/* El formulario va arriba, sobre el cielo, para no tapar el cartel del banco. */}
+      {/* El formulario va abajo para no tapar la cara ni los billetes. */}
       <div
-        className="flex min-h-[41rem] items-start bg-[#0d1017] bg-size-[100%_auto] bg-bottom bg-no-repeat p-4 lg:min-h-0 lg:p-6"
-        style={{ backgroundImage: `url(${fondo})` }}
+        className="flex min-h-[35rem] items-end bg-cover bg-[50%_18%] p-4 lg:min-h-0 lg:p-6"
+        style={{ backgroundImage: `url(${personaje})` }}
       >
         <form onSubmit={entrar} className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-papel p-5 shadow-[0_8px_0_var(--color-bosque)]">
           {pendiente && (
