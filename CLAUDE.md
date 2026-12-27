@@ -2,7 +2,8 @@
 
 ## Stack Técnico
 - Monorepo con `/shared` (motor de reglas puro en TypeScript), `/server` (Node.js + Socket.io) y `/client` (React + Vite + Tailwind CSS).
-- Tests unitarios en Vitest dentro de `/shared`.
+- Tests unitarios en Vitest dentro de `/shared`. Desde la raíz: `npm test` y `npm run typecheck`.
+- El motor es una función pura: `aplicar(estado, accion, { ahora, azar })`. El servidor pone la hora y el azar (con una fuente que no se pueda predecir), envía la acción `reloj` al llegar `proximoVencimiento(estado)` y manda a los clientes solo `vistaPublica(estado)`.
 
 ## Economía y Componentes Exactos
 - **Moneda:** Guaraníes (`Gs.`). Formatear siempre con punto de miles (ej. `Gs. 750.000`).
@@ -31,7 +32,7 @@
 2. **Compra y Subasta:** Al caer en una propiedad libre, puede comprarla al precio del tablero. Si rechaza comprarla, **el banco la subasta inmediatamente al mejor postor** sin precio base (participan todos, incluso quien rechazó).
 3. **Alquileres:** Si un jugador posee todas las propiedades de un mismo grupo de color sin edificar, cobra el **doble del alquiler base**. No se cobra alquiler sobre propiedades hipotecadas. Los transportes y servicios no se edifican y tienen alquiler propio:
    - **Transportes**, según cuántos tenga el dueño: 1 = `Gs. 12.500`, 2 = `Gs. 25.000`, 3 = `Gs. 50.000`, 4 = `Gs. 100.000`.
-   - **Servicios:** `Gs. 200` por el número de los dados si tiene uno; `Gs. 500` por el número de los dados si tiene los dos.
+   - **Servicios:** `Gs. 200` por el número de los dados si tiene uno; `Gs. 500` por el número de los dados si tiene los dos. Se redondea hacia arriba a `Gs. 500`, porque no hay billetes más chicos.
    - **Cobro configurable al crear la partida:** por defecto, "reclamo manual" (el dueño reclama antes de que el siguiente tire los dados o pierde el cobro); la alternativa es el cobro automático.
 4. **Construcciones:** Solo con monopolio de color y sin hipotecas en ese grupo. Construcción y venta **estrictamente uniforme** (creciente al construir, decreciente al vender). Venta al banco a mitad de precio. Hotel = 4 casas en cada terreno del grupo + pago del valor del hotel (máximo 1 hotel por terreno); las 4 casas del terreno vuelven al banco sin reembolso. Al vender un hotel hay que vender todas las construcciones del grupo.
 5. **Comercio entre jugadores:** **Regla clave:** Solo se puede comerciar propiedades entre jugadores **una vez que el banco haya vendido todos los títulos** del tablero. Nunca se comercian terrenos con construcciones ni casas/hoteles.
