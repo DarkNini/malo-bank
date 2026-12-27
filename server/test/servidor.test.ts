@@ -22,7 +22,7 @@ let clientes: Cliente[];
 beforeEach(async () => {
   clientes = [];
   http = createServer();
-  servidor = crearServidor(http, { origen: '*' });
+  servidor = crearServidor(http);
   await new Promise<void>((listo) => http.listen(0, listo));
 });
 afterEach(async () => {

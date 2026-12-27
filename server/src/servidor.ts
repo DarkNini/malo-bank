@@ -31,13 +31,8 @@ interface Datos {
 type Io = Server<ClienteAServidor, ServidorACliente, Record<string, never>, Datos>;
 type Conexion = Socket<ClienteAServidor, ServidorACliente, Record<string, never>, Datos>;
 
-export interface Opciones {
-  /** Dirección de la página del juego. */
-  origen: string;
-}
-
-export function crearServidor(http: ServidorHttp, { origen }: Opciones) {
-  const io: Io = new Server(http, { cors: { origin: origen }, maxHttpBufferSize: 10_000 });
+export function crearServidor(http: ServidorHttp) {
+  const io: Io = new Server(http, { maxHttpBufferSize: 10_000 });
   const salas = new Map<string, Sala>();
 
   function crearSala(config: Config): Sala {

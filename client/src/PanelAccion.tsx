@@ -1,0 +1,251 @@
+import {
+  costoLevantarHipoteca,
+  enTurno,
+  formatearGs,
+  fortunaNeta,
+  type Interrupcion,
+  interesHipoteca,
+  interrupcionActual,
+  maximoReunible,
+  MULTA_CARCEL,
+  situacion,
+  tituloDe,
+  titulosDe,
+} from '@malo-bank/shared';
+import type { ReactNode } from 'react';
+import { Construir } from './Construir';
+import { usePartida } from './contexto';
+import { Ficha } from './piezas';
+import { Subasta } from './Subasta';
+import { nombreCorto } from './textos';
+
+const Titular = ({ children }: { children: ReactNode }) => (
+  <h2 className="font-rotulo text-2xl leading-tight">{children}</h2>
+);
+
+export function PanelAccion({ organizo, jugarOtra }: { organizo: boolean; jugarOtra: () => void }) {
+  const { e, yo, mio, nombre } = usePartida();
+  const actual = interrupcionActual(e);
+  if (e.fase.tipo === 'terminada') {
+    return <Final ganadores={e.fase.ganadores} organizo={organizo} jugarOtra={jugarOtra} />;
+  }
+  if (actual) return <Interrumpido actual={actual} />;
+  if (mio.quebrado) return <Titular>Quedaste fuera. Podés seguir mirando.</Titular>;
+  if (enTurno(e).id !== yo) return <Titular>Juega {nombre(enTurno(e).id)}</Titular>;
+  return <MiTurno />;
+}
+
+function MiTurno() {
+  const { e, mio, jugar, verTitulo } = usePartida();
+  const { fase } = e;
+  switch (fase.tipo) {
+    case 'tirar':
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>
+            {mio.preso ? 'Estás en la Cárcel' : e.dobles > 0 ? '¡Doble! Tirás de nuevo' : 'Es tu turno'}
+          </Titular>
+          {mio.preso && <p>Intento {mio.intentosCarcel + 1} de 3. Con un doble salís gratis.</p>}
+          <button className="boton-principal min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'tirar' })}>
+            Tirar los dados
+          </button>
+          {mio.preso && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="boton-suave flex-1"
+                disabled={mio.efectivo < MULTA_CARCEL}
+                onClick={() => void jugar({ tipo: 'pagarMulta' })}
+              >
+                Pagar {formatearGs(MULTA_CARCEL)}
+              </button>
+              {mio.cartasLibre.length > 0 && (
+                <button className="boton-suave flex-1" onClick={() => void jugar({ tipo: 'usarCartaLibre' })}>
+                  Usar la carta
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    case 'comprar': {
+      const t = tituloDe(fase.titulo);
+      const alcanza = mio.efectivo >= t.precio;
+      return (
+        <div className="flex flex-col gap-3">
+          <div>
+            <Titular>¿Comprás {t.nombre}?</Titular>
+            <p>
+              Si no la comprás, se subasta.{' '}
+              <button className="font-semibold text-laguna underline" onClick={() => verTitulo(t.numero)}>
+                Ver título
+              </button>
+            </p>
+          </div>
+          <button
+            className="boton-principal min-h-16 font-rotulo text-xl font-normal"
+            disabled={!alcanza}
+            onClick={() => void jugar({ tipo: 'comprar' })}
+          >
+            Comprar por {formatearGs(t.precio)}
+          </button>
+          {!alcanza && <p>Te faltan {formatearGs(t.precio - mio.efectivo)}. Podés hipotecar otra propiedad.</p>}
+          <button className="boton-suave" onClick={() => void jugar({ tipo: 'rechazarCompra' })}>
+            No comprar y subastar
+          </button>
+        </div>
+      );
+    }
+    case 'elegirCarta':
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>¿Te arriesgás?</Titular>
+          <button className="boton-principal" onClick={() => void jugar({ tipo: 'elegirCarta', opcion: 'carta' })}>
+            Sacar una carta de Caja de Ahorro
+          </button>
+          <button className="boton-suave" onClick={() => void jugar({ tipo: 'elegirCarta', opcion: 'pagar' })}>
+            Pagar {formatearGs(fase.monto)}
+          </button>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>{mio.preso ? 'Quedaste en la Cárcel' : 'Terminá cuando quieras'}</Titular>
+          <button className="boton-principal min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'terminarTurno' })}>
+            Terminar turno
+          </button>
+        </div>
+      );
+  }
+}
+
+function Interrumpido({ actual }: { actual: Interrupcion }) {
+  const { e, yo, mio, nombre, jugar } = usePartida();
+  switch (actual.tipo) {
+    case 'subasta':
+      // Con otra propiedad la suma vuelve a empezar.
+      return <Subasta key={actual.titulo} subasta={actual} />;
+    case 'subastaCasa':
+      return <Subasta key={`casa-${e.banco.casas}`} subasta={actual} />;
+    case 'deuda': {
+      const acreedor = actual.acreedor ? `a ${nombre(actual.acreedor)}` : 'al banco';
+      if (actual.deudor !== yo) {
+        return <Titular>{nombre(actual.deudor)} tiene que juntar {formatearGs(actual.monto)}</Titular>;
+      }
+      const alcanza = maximoReunible(e, yo) >= actual.monto;
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>Debés {formatearGs(actual.monto)} {acreedor}</Titular>
+          <p>
+            Te faltan <b>{formatearGs(actual.monto - mio.efectivo)}</b>.{' '}
+            {alcanza
+              ? 'Tocá una propiedad para hipotecarla o vender lo construido.'
+              : 'Ni vendiendo todo te alcanza.'}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <TitulosPropios />
+          </div>
+          {!alcanza && (
+            <button className="boton-peligro" onClick={() => void jugar({ tipo: 'declararQuiebra' })}>
+              Declararme en quiebra
+            </button>
+          )}
+        </div>
+      );
+    }
+    case 'herencia':
+      if (actual.jugador !== yo) {
+        return <Titular>{nombre(actual.jugador)} decide qué hacer con las hipotecas que recibió</Titular>;
+      }
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>Recibiste propiedades hipotecadas</Titular>
+          {actual.titulos.map((n) => {
+            const { precio, nombre: calle } = tituloDe(n);
+            const costo = costoLevantarHipoteca(precio);
+            return (
+              <div key={n} className="flex flex-col gap-2 rounded-lg bg-humo p-3">
+                <b>{calle}</b>
+                <button
+                  className="boton-principal"
+                  disabled={mio.efectivo < costo}
+                  onClick={() => void jugar({ tipo: 'resolverHerencia', titulo: n, levantar: true })}
+                >
+                  Levantarla por {formatearGs(costo)}
+                </button>
+                <button
+                  className="boton bg-white"
+                  onClick={() => void jugar({ tipo: 'resolverHerencia', titulo: n, levantar: false })}
+                >
+                  Pagar {formatearGs(interesHipoteca(precio))} y dejarla hipotecada
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      );
+    case 'avisoCasas': {
+      const quien = nombre(actual.pedidos[0]?.jugador ?? '');
+      if (!actual.esperando.includes(yo)) {
+        return <Titular>Quedan pocas casas. Esperando si alguien más quiere.</Titular>;
+      }
+      return (
+        <div className="flex flex-col gap-3">
+          <Titular>{quien} compra casas y quedan pocas. ¿Vos también querés?</Titular>
+          <Construir soloCasas textoConfirmar="Pedir" confirmar={(titulos) => void jugar({ tipo: 'pedirCasas', titulos })} />
+          <button className="boton-suave" onClick={() => void jugar({ tipo: 'noPedirCasas' })}>
+            No quiero
+          </button>
+        </div>
+      );
+    }
+  }
+}
+
+export function TitulosPropios({ id }: { id?: string }) {
+  const { e, yo, verTitulo } = usePartida();
+  return titulosDe(e, id ?? yo).map((t) => {
+    const { hipotecado, nivel } = situacion(e, t.numero);
+    return (
+      <button
+        key={t.numero}
+        onClick={() => verTitulo(t.numero)}
+        className={`flex min-h-9 items-center gap-1.5 rounded-md bg-humo pr-2.5 text-[15px] font-semibold hover:bg-[#d5e3e5] ${hipotecado ? 'text-gris line-through' : ''}`}
+        title={hipotecado ? 'Hipotecada' : undefined}
+      >
+        <span
+          className="h-9 w-2.5 rounded-l-md"
+          style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-laguna)' }}
+        />
+        {nombreCorto(t.numero)}
+        {nivel > 0 && <span className={nivel === 5 ? 'text-hotel' : 'text-casa'}>{nivel === 5 ? 'H' : nivel}</span>}
+      </button>
+    );
+  });
+}
+
+function Final({ ganadores, organizo, jugarOtra }: { ganadores: string[]; organizo: boolean; jugarOtra: () => void }) {
+  const { e, yo, nombre, indice } = usePartida();
+  const tabla = e.jugadores
+    .map((j) => ({ ...j, fortuna: j.quebrado ? 0 : fortunaNeta(e, j.id) }))
+    .sort((a, b) => b.fortuna - a.fortuna);
+  return (
+    <div className="flex flex-col gap-3">
+      <Titular>{ganadores.includes(yo) ? '¡Ganaste!' : `Ganó ${ganadores.map(nombre).join(' y ')}`}</Titular>
+      <ol className="flex flex-col gap-1.5">
+        {tabla.map((j) => (
+          <li key={j.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${ganadores.includes(j.id) ? 'bg-sol' : 'bg-humo'}`}>
+            <Ficha indice={indice(j.id)} />
+            <b className="min-w-0 flex-1 truncate">{j.nombre}</b>
+            <span className="tabular-nums">{j.quebrado ? 'Quebró' : formatearGs(j.fortuna)}</span>
+          </li>
+        ))}
+      </ol>
+      {organizo ? (
+        <button className="boton-principal" onClick={jugarOtra}>Jugar otra</button>
+      ) : (
+        <p className="text-gris">Quien organiza puede empezar otra partida.</p>
+      )}
+    </div>
+  );
+}

@@ -4,7 +4,9 @@
 - Monorepo con `/shared` (motor de reglas puro en TypeScript), `/server` (Node.js + Socket.io) y `/client` (React + Vite + Tailwind CSS).
 - Tests en Vitest dentro de `/shared` y `/server`. Desde la raíz: `npm test` y `npm run typecheck`.
 - El motor es una función pura: `aplicar(estado, accion, { ahora, azar })`. El servidor pone la hora y el azar (con una fuente que no se pueda predecir), envía la acción `reloj` al llegar `proximoVencimiento(estado)` y manda a los clientes solo `vistaPublica(estado)`.
-- `/server` guarda las salas en memoria: si se reinicia, se pierden las partidas en curso. Los mensajes entre cliente y servidor están en `shared/src/protocolo.ts`. Se inicia con `npm run dev:server` (puerto `PORT`, 3001 por defecto; la página permitida va en `ORIGEN_CLIENTE`).
+- `/server` guarda las salas en memoria: si se reinicia, se pierden las partidas en curso. Los mensajes entre cliente y servidor están en `shared/src/protocolo.ts`.
+- **Para jugar:** `npm run dev` inicia el servidor y la página en `http://localhost:5173`. En producción, `npm run build` y `npm start` sirven todo desde un solo puerto (`PORT`, 3001 por defecto).
+- `/client` tiene diseño propio (ñandutí, colores en `client/src/estilo.css`) y textos en español paraguayo con voseo. No copiar el arte ni los textos del juego original.
 
 ## Economía y Componentes Exactos
 - **Moneda:** Guaraníes (`Gs.`). Formatear siempre con punto de miles (ej. `Gs. 750.000`).
