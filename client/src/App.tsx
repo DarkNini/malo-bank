@@ -1,4 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { interrupcionActual } from '@malo-bank/shared';
+import { alternarMusica, musicaActiva, type Pista, pieza, ponerPista, suscribirMusica } from './musica';
 import { alternarSonido, sonarEventos, sonidoActivo, suscribirSonido } from './sonidos';
 import { useMesa } from './conexion';
 import { Inicio } from './Inicio';
@@ -22,8 +24,35 @@ export function App() {
     if (historia.length > 0) ultimo.current = historia[historia.length - 1]!.id;
     if (nuevos.length > 0 && nuevos.length <= 12) sonarEventos(nuevos.map((s) => s.evento), yo);
   }, [historia, yo]);
+  const musica = useSyncExternalStore(suscribirMusica, musicaActiva);
+  const partida = sala?.partida;
+  const pista: Pista | null = !sala || !yo || !partida
+    ? 'inicio'
+    : partida.fase.tipo === 'terminada'
+      ? 'victoria'
+      : interrupcionActual(partida)?.tipo.startsWith('subasta')
+        ? 'subasta'
+        : 'partida';
+  useEffect(() => {
+    ponerPista(pista);
+  }, [pista]);
+  // Pieza triste cuando alguien va preso (si sos vos) o se funde cualquiera.
+  const vistos = useRef(-1);
+  useEffect(() => {
+    const nuevos = historia.filter((s) => s.id > vistos.current);
+    if (historia.length > 0) vistos.current = historia[historia.length - 1]!.id;
+    if (nuevos.length <= 12 && nuevos.some((s) => s.evento.tipo === 'quiebra' || (s.evento.tipo === 'preso' && s.evento.jugador === yo))) pieza('derrota');
+  }, [historia, yo]);
   return (
     <>
+      <button
+        onClick={alternarMusica}
+        aria-label={musica ? 'Silenciar la música' : 'Activar la música'}
+        aria-pressed={!musica}
+        className="fixed bottom-3 right-16 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-bosque text-xl text-white shadow-lg"
+      >
+        {musica ? '🎵' : '🚫'}
+      </button>
       <button
         onClick={alternarSonido}
         aria-label={activo ? 'Silenciar sonidos' : 'Activar sonidos'}
