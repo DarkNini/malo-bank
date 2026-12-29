@@ -1,5 +1,6 @@
 import { MAX_JUGADORES, MIN_JUGADORES, type VistaSala } from '@malo-bank/shared';
 import { useState } from 'react';
+import { Ajustes } from './Ajustes';
 import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import { Opciones } from './Opciones';
@@ -26,6 +27,9 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
     <main className="relative grid min-h-full content-center overflow-hidden px-4 py-8">
       <Nanduti className="absolute -right-40 -bottom-40 w-[42rem] text-bosque opacity-15" />
       <div className="relative mx-auto grid w-full max-w-4xl gap-6 md:grid-cols-2">
+        <div className="absolute top-2 right-2 z-10">
+          <Ajustes verAyuda={() => setAyuda(true)} salir={() => void mesa.salir()} />
+        </div>
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-menta p-6 text-center text-bosque-hondo">
           <h1 className="text-xl font-semibold">Código de la sala</h1>
           <p className="font-rotulo text-6xl tracking-[.1em]">{sala.codigo}</p>
@@ -100,9 +104,6 @@ export function SalaEspera({ mesa, sala, yo }: { mesa: Mesa; sala: VistaSala; yo
             )}
             <button className="boton-suave" onClick={() => setAyuda(true)}>
               ¿Cómo se juega?
-            </button>
-            <button className="boton-suave" onClick={() => void mesa.salir()}>
-              Salir de la sala
             </button>
           </div>
         </section>
