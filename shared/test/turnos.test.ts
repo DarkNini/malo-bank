@@ -267,7 +267,7 @@ describe('cartas', () => {
   it('guarda la carta de la cárcel y manda las demás al fondo', () => {
     const p = enCaja('caja', { tipo: 'libreDeCarcel' }).tirar('a', 1, 2);
     expect(p.j('a').cartasLibre).toEqual(['caja']);
-    expect(p.e.mazos.caja).toHaveLength(15);
+    expect(p.e.mazos.caja).toHaveLength(16);
     const q = enCaja('caja', { tipo: 'pagar', monto: 10_000 });
     const carta = q.e.mazos.caja[0];
     expect(q.tirar('a', 1, 2).e.mazos.caja.at(-1)).toBe(carta);

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-/** Lo que tardan los dados en quedarse quietos (ver `rodar` en estilo.css). */
+/** Lo que tardan los dados en quedarse quietos (ver `rodar` en centro.css). */
 export const DURACION_DADOS = 1_200;
 
 const PUNTOS: Record<number, [number, number][]> = {

@@ -12,16 +12,7 @@ import {
   vivos,
 } from '../src/index';
 import type { Accion, Estado, Grupo } from '../src/index';
-
-/** Azar con semilla (mulberry32), para poder repetir una partida que falle. */
-function semilla(s: number): () => number {
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { semilla } from './ayuda';
 
 const PARTIDAS = 60;
 const GRUPOS = [...new Set(TITULOS.flatMap((t) => (t.tipo === 'terreno' ? [t.grupo] : [])))];
@@ -109,7 +100,7 @@ function revisar(e: Estado, casasTotales: number): void {
     const libre = CARTAS[mazo].findIndex((c) => c.efecto.tipo === 'libreDeCarcel');
     const enManos = e.jugadores.flatMap((j) => j.cartasLibre).filter((m) => m === mazo);
     const todas = [...e.mazos[mazo], ...enManos.map(() => libre)];
-    asegurar(todas.length === 16 && new Set(todas).size === 16, `mazo ${mazo} incompleto`);
+    asegurar(todas.length === CARTAS[mazo].length && new Set(todas).size === todas.length, `mazo ${mazo} incompleto`);
   }
   const ids = new Set(vivos(e).map((j) => j.id));
   for (const s of Object.values(e.titulos)) {

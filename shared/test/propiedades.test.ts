@@ -65,6 +65,19 @@ describe('compra y subasta', () => {
     expect(p.e.titulos[2]!.dueno).toBeNull();
   });
 
+  it('si gasta lo ofrecido en la subasta de una quiebra, la oferta anterior se cae', () => {
+    const p = enArtigas().dar('c', 28).hacer({ tipo: 'rechazarCompra', jugador: 'a' });
+    p.j('b').efectivo = 20_000;
+    p.j('c').desconectadoDesde = -175_000;
+    p.hacer({ tipo: 'ofertar', jugador: 'b', monto: 15_000 }).pasar(5_000);
+    // `c` no volvió: su título se subasta antes de seguir con la otra.
+    expect(p.e.interrupciones).toMatchObject([{ titulo: 2, mejor: { jugador: 'b' } }, { titulo: 28 }]);
+    p.hacer({ tipo: 'ofertar', jugador: 'b', monto: 20_000 }).pasar(15_000);
+    expect(p.e.titulos[28]!.dueno).toBe('b');
+    expect(p.j('b').efectivo).toBe(0);
+    expect(p.e.interrupciones).toMatchObject([{ titulo: 2, mejor: null, vence: p.ahora + 15_000 }]);
+  });
+
   describe('quedar fuera', () => {
     const salir = (jugador: string) => ({ tipo: 'salirDeSubasta', jugador }) as const;
     const ofertar = (jugador: string, monto: number) => ({ tipo: 'ofertar', jugador, monto }) as const;
