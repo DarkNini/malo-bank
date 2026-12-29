@@ -30,6 +30,22 @@ export const NOMBRE_MAZO: Record<Mazo, string> = {
 export const nombreCorto = (titulo: number): string =>
   tituloDe(titulo).nombre.replace(/^(Calle|Avda\.) /, '');
 
+/** Nombres que se cambian en un celular y, si no entran, su letra: la más grande que deja la palabra más larga, en `cqw`. */
+const CHICOS: Record<number, [texto: string, letra?: number]> = {
+  1: ['F. de la Mora'],
+  3: ['Urbano'],
+  5: ['Pettirossi', 2.4],
+  9: ['Celular'],
+  11: ['Ferrocarril'],
+  12: ['L. A. de Herrera'],
+  16: ['Kubitschek', 2.1],
+  18: ['Fluvial'],
+  20: ['Rca. Argentina', 2.4],
+  25: ['Mcal. Estigarribia', 2.1],
+  26: ['Aéreo'],
+};
+export const nombreChico = (titulo: number): [texto: string, letra?: number] => CHICOS[titulo] ?? [nombreCorto(titulo)];
+
 export const miles = (monto: number): string => formatearGs(monto).slice(4);
 
 export function nombreCasilla(posicion: number): string {

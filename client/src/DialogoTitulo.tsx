@@ -11,8 +11,9 @@ import {
   valorHipoteca,
 } from '@malo-bank/shared';
 import { usePartida } from './contexto';
+import { Construido } from './Construcciones';
 import { Dialogo } from './Dialogo';
-import { Ficha, Icono } from './piezas';
+import { COLORES, Ficha, Icono } from './piezas';
 import { miles, NOMBRE_GRUPO } from './textos';
 
 const FILAS = ['Sin construir', '1 casa', '2 casas', '3 casas', '4 casas', 'Hotel'];
@@ -62,6 +63,7 @@ export function DialogoTitulo({ numero, cerrar }: { numero: number; cerrar: () =
           {', '}
           {formatearGs(t.precio)}
         </span>
+        {dueno && <Construido nivel={nivel} color={COLORES[indice(dueno)]!} className="ml-auto [--casa:1.5rem]" />}
       </div>
 
       <p className="flex items-center gap-2">
