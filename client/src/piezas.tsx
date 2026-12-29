@@ -16,7 +16,7 @@ import cuerpo6 from './imagenes/fichas/6-cuerpo.webp';
 const PERSONAJES = [
   { nombre: 'Presi Corrupto', color: '#d6247a', cara: cara1, cuerpo: cuerpo1 },
   { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
-  { nombre: 'Memecho', color: '#c9560a', cara: cara3, cuerpo: cuerpo3 },
+  { nombre: 'Memecho', color: '#00a6b4', cara: cara3, cuerpo: cuerpo3 },
   { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4 },
   { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5 },
   { nombre: 'El Sobrino', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
