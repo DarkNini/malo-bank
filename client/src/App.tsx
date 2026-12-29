@@ -29,7 +29,9 @@ export function App() {
     if (nuevos.length > 0 && nuevos.length <= 12) sonarEventos(nuevos.map((s) => s.evento), yo);
   }, [historia, yo]);
   const partida = sala?.partida;
-  const pista: Pista | null = !sala || !yo || !partida
+  const pista: Pista | null = cargando && pantalla === 'inicio'
+    ? null // La presentación tiene sus propios sonidos.
+    : !sala || !yo || !partida
     ? 'inicio'
     : partida.fase.tipo === 'terminada'
       ? 'victoria'

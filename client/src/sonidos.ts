@@ -144,6 +144,51 @@ export function reproducir(s: Sonido, retraso = 0) {
   sintesis[s](c, c.currentTime + retraso + 0.02);
 }
 
+/** Pide permiso para sonar. Da `false` si el navegador espera un toque o los efectos están apagados. */
+export async function puedeSonar(): Promise<boolean> {
+  const c = activo ? audio() : null;
+  if (!c) return false;
+  // Sin permiso, `resume` queda esperando y no contesta nunca.
+  return Promise.race([c.resume().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 200, false))]);
+}
+
+/** Los sonidos de Carga.tsx, con los mismos momentos que su animación en estilo.css. Devuelve cómo callarlos. */
+export function sonarPresentacion(): () => void {
+  const c = activo ? audio() : null;
+  if (!c || !maestro) return () => undefined;
+  const general = maestro;
+  const propio = c.createGain();
+  propio.connect(general);
+  maestro = propio;
+  const t = c.currentTime + 0.02;
+  // Se arma el cuadrado, pieza por pieza, y encaja.
+  for (let i = 0; i < 12; i++) {
+    ruido(c, t + 0.4 + i * 0.035, 0.05, { filtro: 1400 + i * 160, q: 3, vol: 0.4 });
+    tono(c, t + 0.4 + i * 0.035, 260 + i * 34, 0.06, { tipo: 'triangle', vol: 0.12 });
+  }
+  notas(c, t + 0.92, [392, 784], 0.03, 0.22, { tipo: 'triangle', vol: 0.3 });
+  // Pasa la moneda, con su brillo de estrella fugaz.
+  tono(c, t + 1.15, 700, 0.8, { vol: 0.12, hasta: 2600 });
+  ruido(c, t + 1.15, 0.75, { filtro: 5200, q: 0.8, vol: 0.2 });
+  [1.36, 1.46, 1.54, 1.64].forEach((m, i) => tono(c, t + m, [1568, 1976, 2349, 2637][i]!, 0.3, { vol: 0.13 }));
+  notas(c, t + 1.84, [2093, 3136], 0.05, 0.5, { vol: 0.18 });
+  // Se raja y se rompe.
+  [2.07, 2.14, 2.2, 2.29, 2.34, 2.4].forEach((m) => ruido(c, t + m, 0.045, { filtro: 2600 + Math.random() * 1800, q: 2, vol: 0.55 }));
+  ruido(c, t + 2.5, 0.45, { filtro: 3800, q: 0.5, vol: 0.75 });
+  tono(c, t + 2.5, 150, 0.35, { tipo: 'triangle', vol: 0.5, hasta: 45 });
+  [2637, 3520, 2960, 4186, 3136].forEach((f, i) => tono(c, t + 2.55 + i * 0.06, f, 0.22, { vol: 0.09 }));
+  // Salta el Presi, cae parado y suena la caja.
+  tono(c, t + 2.55, 220, 0.34, { tipo: 'triangle', vol: 0.3, hasta: 760 });
+  tono(c, t + 3.05, 130, 0.16, { tipo: 'triangle', vol: 0.5, hasta: 70 });
+  notas(c, t + 3.1, [523, 659, 784, 1047], 0.07, 0.4, { tipo: 'triangle', vol: 0.22 });
+  notas(c, t + 3.4, [1568, 2093], 0.07, 0.45, { vol: 0.2 });
+  maestro = general;
+  return () => {
+    propio.gain.setTargetAtTime(0, c.currentTime, 0.03);
+    setTimeout(() => propio.disconnect(), 250);
+  };
+}
+
 /** Qué suena para cada cosa que pasa en la partida; `null` si no hace falta sonido. */
 export function sonidoDe(e: Evento, yo: string | null): Sonido | null {
   switch (e.tipo) {

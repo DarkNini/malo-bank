@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import presi from './imagenes/fichas/1-cuerpo.webp';
 import { Nanduti } from './piezas';
+import { puedeSonar, sonarPresentacion, sonidoActivo } from './sonidos';
 
 /** Lo que dura la animación, con el fundido del final. Los momentos están en estilo.css. */
 const DURACION = 4_100;
@@ -50,33 +51,58 @@ const Estrella = ({ x, y, r, t }: { x: number; y: number; r: number; t: number }
 /**
  * Presentación al abrir la página: se arma el cuadrado con la "m", lo cruza una moneda como estrella
  * fugaz, se quiebra y sale el Presi Corrupto. Se salta tocando la pantalla o con una tecla.
+ * Los navegadores suelen bloquear el sonido hasta el primer toque: ahí se ofrece verla de nuevo con sonido.
  */
 export function Carga({ cerrar }: { cerrar: () => void }) {
-  const [lista, setLista] = useState(false);
+  /** Cuántas veces empezó; 0 mientras se prepara. */
+  const [vuelta, setVuelta] = useState(0);
+  const [muda, setMuda] = useState(false);
+  const lista = vuelta > 0;
 
   useEffect(() => {
     let vigente = true;
-    const empezar = () => vigente && setLista(true);
+    let empezada = false;
+    const empezar = async () => {
+      if (empezada) return;
+      empezada = true;
+      const suena = await puedeSonar();
+      if (!vigente) return;
+      setMuda(!suena);
+      setVuelta(1);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' && !(e.target instanceof HTMLButtonElement)) cerrar();
+    };
     const imagen = new Image();
     imagen.src = presi;
     imagen.decode().then(empezar, empezar);
     const tope = setTimeout(empezar, ESPERA_IMAGEN);
-    addEventListener('keydown', cerrar);
+    addEventListener('keydown', tecla);
     return () => {
       vigente = false;
       clearTimeout(tope);
-      removeEventListener('keydown', cerrar);
+      removeEventListener('keydown', tecla);
     };
   }, [cerrar]);
 
   useEffect(() => {
     if (!lista) return;
+    const callar = muda ? undefined : sonarPresentacion();
     const fin = setTimeout(cerrar, DURACION);
-    return () => clearTimeout(fin);
-  }, [lista, cerrar]);
+    return () => {
+      clearTimeout(fin);
+      callar?.();
+    };
+  }, [lista, vuelta, muda, cerrar]);
+
+  const repetirConSonido = async () => {
+    await puedeSonar();
+    setMuda(false);
+    setVuelta((v) => v + 1);
+  };
 
   return (
-    <div className={`carga fixed inset-0 z-[60] grid grid-cols-[100%] grid-rows-[100%] place-items-center overflow-hidden bg-bosque ${lista ? 'lista' : ''}`} onClick={cerrar} onMouseDown={(e) => e.preventDefault()}>
+    <div key={vuelta} className={`carga fixed inset-0 z-[60] grid grid-cols-[100%] grid-rows-[100%] place-items-center overflow-hidden bg-bosque ${lista ? 'lista' : ''}`} onClick={cerrar} onMouseDown={(e) => e.preventDefault()}>
       <Nanduti className="absolute top-1/2 left-1/2 -translate-1/2 w-[max(100vw,100vh)] max-w-none text-menta opacity-10" />
       {lista && (
         <svg viewBox="0 0 400 400" className="relative w-[min(130vw,96vh,44rem)] max-w-none overflow-visible" aria-hidden>
@@ -155,6 +181,17 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
           <Estrella x={256} y={222} r={9} t={1.64} />
           <Estrella x={304} y={304} r={34} t={1.84} />
         </svg>
+      )}
+      {lista && muda && sonidoActivo() && (
+        <button
+          className="boton absolute bottom-[max(1.25rem,5vh)] bg-white/90 text-bosque"
+          onClick={(e) => {
+            e.stopPropagation();
+            void repetirConSonido();
+          }}
+        >
+          🔊 Ver con sonido
+        </button>
       )}
       <button className="sr-only" onClick={cerrar}>
         Saltar la presentación
