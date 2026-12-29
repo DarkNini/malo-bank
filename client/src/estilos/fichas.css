@@ -1,0 +1,60 @@
+.ficha {
+  transition:
+    left 0.2s linear,
+    top 0.2s linear;
+}
+
+/* Gestos de los personajes: solo se mueve el cuerpo, la base queda quieta. */
+.personaje {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform-origin: 50% 96%;
+}
+@keyframes respirar {
+  50% {
+    transform: scale(0.985, 1.03);
+  }
+}
+@keyframes saltar {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: scale(1.07, 0.92);
+  }
+  20% {
+    transform: translateY(-13%) scale(0.96, 1.05) rotate(3deg);
+  }
+  32% {
+    transform: scale(1.06, 0.94);
+  }
+}
+.personaje.respira {
+  animation: respirar 2.4s ease-in-out infinite;
+}
+.personaje.salta {
+  animation: saltar 1.7s ease-in-out infinite;
+}
+/* Tira de 4 dibujos: va mostrando de a uno. */
+@keyframes dar-pasos {
+  to {
+    background-position-x: 133.333%;
+  }
+}
+.caminata {
+  background-size: 400% 100%;
+  animation: dar-pasos 0.6s steps(4) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha,
+  .personaje,
+  .caminata {
+    animation: none !important;
+    transition: none;
+  }
+}

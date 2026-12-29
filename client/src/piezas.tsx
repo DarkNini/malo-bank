@@ -1,27 +1,35 @@
 import type { ReactNode, SVGProps } from 'react';
 import cara1 from './imagenes/fichas/1-cara.webp';
+import camina1 from './imagenes/fichas/1-camina.webp';
 import cuerpo1 from './imagenes/fichas/1-cuerpo.webp';
 import cara2 from './imagenes/fichas/2-cara.webp';
+import camina2 from './imagenes/fichas/2-camina.webp';
 import cuerpo2 from './imagenes/fichas/2-cuerpo.webp';
 import cara3 from './imagenes/fichas/3-cara.webp';
+import camina3 from './imagenes/fichas/3-camina.webp';
 import cuerpo3 from './imagenes/fichas/3-cuerpo.webp';
 import cara4 from './imagenes/fichas/4-cara.webp';
+import camina4 from './imagenes/fichas/4-camina.webp';
 import cuerpo4 from './imagenes/fichas/4-cuerpo.webp';
 import cara5 from './imagenes/fichas/5-cara.webp';
+import camina5 from './imagenes/fichas/5-camina.webp';
 import cuerpo5 from './imagenes/fichas/5-cuerpo.webp';
 import cara6 from './imagenes/fichas/6-cara.webp';
+import camina6 from './imagenes/fichas/6-camina.webp';
 import cuerpo6 from './imagenes/fichas/6-cuerpo.webp';
 
 /** Los personajes, por su número de ficha. Sus imágenes van en `imagenes/fichas`. */
 const PERSONAJES = [
-  { nombre: 'Presi Corrupto', color: '#d6247a', cara: cara1, cuerpo: cuerpo1 },
-  { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
-  { nombre: 'Memecho', color: '#00a6b4', cara: cara3, cuerpo: cuerpo3 },
-  { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4 },
-  { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5 },
-  { nombre: 'El Sobrino', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
+  { nombre: 'Santini Peñini', color: '#d6247a', cara: cara1, cuerpo: cuerpo1, camina: camina1 },
+  { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2, camina: camina2 },
+  { nombre: 'Memecho', color: '#00a6b4', cara: cara3, cuerpo: cuerpo3, camina: camina3 },
+  { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4, camina: camina4 },
+  { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5, camina: camina5 },
+  { nombre: 'El Sobrino', color: '#dc2626', cara: cara6, cuerpo: cuerpo6, camina: camina6 },
 ] as const;
 export const COLORES = PERSONAJES.map((p) => p.color);
+/** Imagen de cuerpo entero (264 × 382) de cada personaje, para usar dentro de un SVG. */
+export const CUERPOS = PERSONAJES.map((p) => p.cuerpo);
 export const NOMBRES_FICHAS = PERSONAJES.map((p) => p.nombre);
 
 /** La cara del personaje en un círculo de su color. */
@@ -40,10 +48,13 @@ export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number
 export function Personaje({
   indice,
   gesto = 'respira',
+  haciaIzquierda = false,
   className = '',
 }: {
   indice: number;
   gesto?: 'respira' | 'salta' | 'camina';
+  /** Solo cambia algo al caminar: parados miran al frente. */
+  haciaIzquierda?: boolean;
   className?: string;
 }) {
   const { color, cuerpo } = PERSONAJES[indice]!;
@@ -54,7 +65,20 @@ export function Personaje({
         <ellipse cx="132" cy="364" rx="124" ry="50" fill="#fff" />
         <ellipse cx="132" cy="361" rx="113" ry="42" fill={color} />
       </svg>
-      <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+      {gesto === 'camina' ? (
+        <Caminata indice={indice} haciaIzquierda={haciaIzquierda} className="absolute top-0 left-1/2 w-[121.2%] -translate-x-1/2" />
+      ) : (
+        <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+      )}
+    </span>
+  );
+}
+
+/** El personaje de costado, dando pasos en el lugar: una tira de 4 dibujos de 320 × 382. */
+export function Caminata({ indice, haciaIzquierda = false, className = '' }: { indice: number; haciaIzquierda?: boolean; className?: string }) {
+  return (
+    <span className={`block aspect-[320/382] ${className}`} aria-hidden>
+      <span className={`caminata block size-full ${haciaIzquierda ? '-scale-x-100' : ''}`} style={{ backgroundImage: `url(${PERSONAJES[indice]!.camina})` }} />
     </span>
   );
 }
@@ -86,25 +110,6 @@ export function Nanduti({ className }: { className?: string }) {
         </g>
       ))}
     </svg>
-  );
-}
-
-export function Construido({ nivel, className = '' }: { nivel: number; className?: string }) {
-  if (nivel === 0) return null;
-  const hotel = nivel === 5;
-  return (
-    <span className={`flex items-end justify-center gap-px ${className}`} aria-label={hotel ? 'Hotel' : `${nivel} casas`}>
-      {Array.from({ length: hotel ? 1 : nivel }, (_, i) => (
-        <svg key={i} viewBox={hotel ? '0 0 20 12' : '0 0 12 12'} className="h-full" aria-hidden>
-          <path
-            d={hotel ? 'M1 12V5l9-4.5L19 5v7Z' : 'M1 12V5.5l5-5 5 5V12Z'}
-            fill={hotel ? '#d3281e' : '#1f8a45'}
-            stroke="#fff"
-            strokeWidth="1.2"
-          />
-        </svg>
-      ))}
-    </span>
   );
 }
 

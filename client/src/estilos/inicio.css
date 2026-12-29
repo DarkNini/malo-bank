@@ -1,0 +1,139 @@
+/* Presentación al abrir la página (Carga.tsx). Con menos movimiento no se muestra. */
+@keyframes carga-trazo {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes carga-armar {
+  from {
+    transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) rotate(calc(var(--giro) * 0.4)) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes carga-romper {
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--giro)) scale(0.55);
+    opacity: 0;
+  }
+}
+@keyframes carga-ver {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes carga-irse {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes carga-moneda {
+  0% {
+    transform: translate(96px, 96px) scale(0);
+  }
+  18% {
+    transform: translate(112px, 112px) scale(1);
+  }
+  82% {
+    transform: translate(288px, 288px) scale(1);
+  }
+  100% {
+    transform: translate(304px, 304px) scale(0);
+  }
+}
+@keyframes carga-girar {
+  50% {
+    transform: scaleX(0.25);
+  }
+}
+@keyframes carga-chispa {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1) rotate(20deg);
+  }
+}
+@keyframes carga-temblar {
+  25% {
+    transform: translate(-3px, 2px) rotate(-1deg);
+  }
+  75% {
+    transform: translate(3px, -2px) rotate(1deg);
+  }
+}
+@keyframes carga-destello {
+  from {
+    transform: scale(0.2);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes carga-salir {
+  0% {
+    transform: translateY(20px) scale(0.15);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-34px) scale(1.18);
+  }
+  80% {
+    transform: translateY(6px) scale(1.06, 0.95);
+  }
+}
+.carga.lista {
+  animation: carga-irse 0.35s ease-in 3.75s forwards;
+}
+.carga svg > *,
+.carga .gira {
+  transform-origin: 200px 200px;
+}
+.carga .contorno {
+  stroke-dasharray: 1;
+  animation:
+    carga-trazo 0.5s ease-out,
+    carga-irse 0.01s 0.8s forwards;
+}
+.carga .pedazo {
+  animation:
+    carga-armar 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.25s + var(--orden) * 0.025s) backwards,
+    carga-romper 0.75s cubic-bezier(0.15, 0.6, 0.5, 1) 2.5s forwards;
+}
+.carga .entero {
+  animation:
+    carga-ver 0.01s 0.92s backwards,
+    carga-temblar 0.09s linear 2.1s 4,
+    carga-irse 0.01s 2.5s forwards;
+}
+.carga .grietas path {
+  stroke-dasharray: 1;
+  animation: carga-trazo 0.35s ease-in 2.05s backwards;
+}
+.carga .moneda {
+  transform-origin: 0 0;
+  animation: carga-moneda 0.8s cubic-bezier(0.45, 0.1, 0.55, 0.9) 1.15s both;
+}
+.carga .gira {
+  transform-origin: 0 0;
+  animation: carga-girar 0.27s linear 1.15s 3;
+}
+.carga .chispa {
+  transform: scale(0);
+  animation: carga-chispa 0.45s ease-out;
+}
+.carga .destello {
+  opacity: 0;
+  animation: carga-destello 0.6s ease-out 2.48s;
+}
+.carga .presi {
+  animation: carga-salir 0.7s ease-out 2.5s backwards;
+}

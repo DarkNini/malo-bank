@@ -24,11 +24,13 @@ const Titular = ({ children }: { children: ReactNode }) => (
 );
 
 export function PanelAccion({ organizo, jugarOtra }: { organizo: boolean; jugarOtra: () => void }) {
-  const { e, yo, mio, nombre } = usePartida();
+  const { e, yo, mio, nombre, actual: enCurso } = usePartida();
   const actual = interrupcionActual(e);
   if (e.fase.tipo === 'terminada') {
     return <Final ganadores={e.fase.ganadores} organizo={organizo} jugarOtra={jugarOtra} />;
   }
+  // Los botones salen recién cuando la ficha llegó.
+  if (enCurso) return <Titular>{'jugador' in enCurso.evento ? `Juega ${nombre(enCurso.evento.jugador)}` : 'Esperá…'}</Titular>;
   if (actual) return <Interrumpido actual={actual} />;
   if (mio.quebrado) return <Titular>Quedaste fuera. Podés seguir mirando.</Titular>;
   if (enTurno(e).id !== yo) return <Titular>Juega {nombre(enTurno(e).id)}</Titular>;

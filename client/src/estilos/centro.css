@@ -1,0 +1,127 @@
+/* Dados: cubos de verdad que entran rodando, rebotan y quedan con su cara al frente. */
+.dados {
+  --dado: var(--lado-dado, 10.5cqw);
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--dado) * 0.5);
+}
+.dado {
+  position: relative;
+  width: var(--dado);
+  height: var(--dado);
+}
+.dado::before {
+  content: '';
+  position: absolute;
+  inset: 88% -8% -22%;
+  border-radius: 50%;
+  background: rgb(1 30 27 / 0.6);
+  animation: asentar 1.05s ease-out backwards;
+}
+.dado .salto,
+.dado .pose,
+.dado .cubo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dado .salto {
+  --desde: calc(var(--dado) * -2.8);
+  animation: rebotar 1.05s backwards;
+}
+.dado .pose {
+  transform: perspective(calc(var(--dado) * 5)) rotateX(-20deg) rotateY(20deg);
+  transform-style: preserve-3d;
+}
+.dado .cubo {
+  position: relative;
+  transform: rotateX(var(--x)) rotateY(var(--y));
+  transform-style: preserve-3d;
+  animation: rodar 1.05s cubic-bezier(0.2, 0.55, 0.35, 1) backwards;
+}
+.dado:nth-child(2) .salto {
+  --desde: calc(var(--dado) * 2.8);
+}
+.dado:nth-child(2) .pose {
+  transform: perspective(calc(var(--dado) * 5)) rotateX(-20deg) rotateY(-20deg);
+}
+.dado:nth-child(2) :is(.salto, .cubo),
+.dado:nth-child(2)::before {
+  animation-duration: 1.2s;
+}
+.dado svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14%;
+  background: linear-gradient(140deg, #fff 35%, #d5e8df);
+  box-shadow: inset 0 0 0 calc(var(--dado) * 0.025) #b9d3c8;
+  fill: var(--color-bosque-hondo);
+}
+
+@keyframes rodar {
+  from {
+    transform: rotateX(calc(var(--x) + 900deg)) rotateY(calc(var(--y) - 630deg));
+  }
+}
+@keyframes rebotar {
+  0% {
+    transform: translate(var(--desde), calc(var(--dado) * -1.2)) scale(1.5);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  10% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(calc(var(--desde) * 0.45), calc(var(--dado) * 0.1)) scale(1.12);
+    animation-timing-function: ease-out;
+  }
+  58% {
+    transform: translate(calc(var(--desde) * 0.18), calc(var(--dado) * -0.7)) scale(1.2);
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  88% {
+    transform: translateY(calc(var(--dado) * -0.18));
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes asentar {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes estampar {
+  from {
+    transform: translateX(-50%) rotate(-4deg) scale(2.2);
+    opacity: 0;
+  }
+}
+.doble {
+  transform: translateX(-50%) rotate(-4deg);
+  animation: estampar 0.25s ease-in 1.15s backwards;
+}
+@keyframes aparecer {
+  from {
+    transform: translateY(8px) rotate(-3deg);
+    opacity: 0;
+  }
+}
+.carta {
+  animation: aparecer 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dado::before,
+  .dado *,
+  .doble,
+  .carta {
+    animation: none !important;
+  }
+}

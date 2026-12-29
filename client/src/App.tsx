@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { interrupcionActual } from '@malo-bank/shared';
 import { Carga } from './Carga';
 import { Controles } from './Controles';
 import { type Pista, pieza, ponerPista } from './musica';
 import { sonarEventos } from './sonidos';
-import { useMesa } from './conexion';
+import { type Suceso, useMesa } from './conexion';
 import { Inicio } from './Inicio';
 import { Juego } from './Juego';
 import { SalaEspera } from './SalaEspera';
+import { useSecuencia } from './secuencia';
+
+const NADA: Suceso[] = [];
 
 export function App() {
   const mesa = useMesa();
@@ -20,15 +23,22 @@ export function App() {
     scrollTo(0, 0);
     if (pantalla !== 'inicio') setCargando(false);
   }, [pantalla]);
+  const secuencia = useSecuencia(sala?.partida ?? null, mesa.historia);
+  const partida = secuencia?.e;
+  // Los dados y la carta suenan cuando empiezan; lo demás, cuando se ve.
+  const actual = secuencia?.actual;
+  const visto = secuencia?.historia ?? NADA;
+  const historia = useMemo(
+    () => (actual && (actual.evento.tipo === 'dados' || actual.evento.tipo === 'carta') ? [...visto, actual] : visto),
+    [visto, actual],
+  );
   // Suena lo que pasó desde la última vez; al volver a una partida no se repite lo viejo.
   const ultimo = useRef(-1);
-  const historia = mesa.historia;
   useEffect(() => {
     const nuevos = historia.filter((s) => s.id > ultimo.current);
     if (historia.length > 0) ultimo.current = historia[historia.length - 1]!.id;
     if (nuevos.length > 0 && nuevos.length <= 12) sonarEventos(nuevos.map((s) => s.evento), yo);
   }, [historia, yo]);
-  const partida = sala?.partida;
   const pista: Pista | null = cargando && pantalla === 'inicio'
     ? null // La presentación tiene sus propios sonidos.
     : !sala || !yo || !partida
@@ -54,8 +64,8 @@ export function App() {
       {!sala?.partida && <Controles flotante />}
       {!sala || !yo ? (
         <Inicio mesa={mesa} />
-      ) : sala.partida ? (
-        <Juego mesa={mesa} sala={sala} partida={sala.partida} yo={yo} />
+      ) : secuencia ? (
+        <Juego mesa={mesa} sala={sala} secuencia={secuencia} yo={yo} />
       ) : (
         <SalaEspera mesa={mesa} sala={sala} yo={yo} />
       )}

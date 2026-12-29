@@ -1,0 +1,26 @@
+/* Tablero: todo se mide contra su ancho para que crezca parejo. */
+.tablero {
+  container-type: inline-size;
+  aspect-ratio: 1;
+}
+.casillas {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template: 1.5fr repeat(9, 1fr) 1.5fr / 1.5fr repeat(9, 1fr) 1.5fr;
+  gap: 0.25cqw;
+  padding: 0.6cqw;
+}
+.casilla {
+  font-size: 1.32cqw;
+  line-height: 1.08;
+  font-stretch: 75%;
+}
+.casilla .detalle {
+  display: flex;
+}
+@container (max-width: 560px) {
+  .casilla .detalle {
+    display: none;
+  }
+}

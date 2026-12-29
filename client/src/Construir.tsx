@@ -11,7 +11,7 @@ import {
 } from '@malo-bank/shared';
 import { useState } from 'react';
 import { usePartida } from './contexto';
-import { Construido } from './piezas';
+import { Construido } from './Construcciones';
 import { nombreCorto } from './textos';
 
 /** Terrenos donde el jugador puede construir hoy: grupos completos y sin hipotecas. */

@@ -11,7 +11,8 @@ import {
 } from '@malo-bank/shared';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { Dados, DURACION_DADOS } from './Dados';
-import { COLORES, Construido, Icono, NOMBRES_FICHAS, Personaje } from './piezas';
+import { Construido } from './Construcciones';
+import { COLORES, Icono, NOMBRES_FICHAS, Personaje } from './piezas';
 import { SumaBotones } from './SumaBotones';
 import { nombreCasilla, nombreCorto } from './textos';
 

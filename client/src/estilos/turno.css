@@ -1,0 +1,9 @@
+@keyframes vaciar {
+  to {
+    transform: scaleX(0);
+  }
+}
+.cuenta {
+  transform-origin: left;
+  animation: vaciar linear forwards;
+}

@@ -1,6 +1,5 @@
 import {
   enTurno,
-  type EstadoPublico,
   formatearGs,
   interrupcionActual,
   jugadorDe,
@@ -9,29 +8,31 @@ import {
   type VistaSala,
 } from '@malo-bank/shared';
 import { useEffect, useMemo, useState } from 'react';
+import { Ajustes } from './Ajustes';
 import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import { Construir, terrenosEdificables } from './Construir';
 import { ContextoPartida, type Partida, usePartida, useSegundos } from './contexto';
-import { Controles } from './Controles';
 import { Dialogo } from './Dialogo';
 import { DialogoTitulo } from './DialogoTitulo';
 import { describirParte, DialogoTrato } from './DialogoTrato';
 import { BotonHistorial, DialogoHistorial } from './Historial';
 import { PanelAccion, TitulosPropios } from './PanelAccion';
 import { Ficha } from './piezas';
+import type { Secuencia } from './secuencia';
 import { Tablero } from './Tablero';
 
 interface Props {
   mesa: Mesa;
   sala: VistaSala;
-  partida: EstadoPublico;
+  secuencia: Secuencia;
   yo: string;
 }
 
 type Abierto = { tipo: 'titulo'; numero: number } | { tipo: 'trato' | 'construir' | 'historial' | 'ayuda' } | null;
 
-export function Juego({ mesa, sala, partida: e, yo }: Props) {
+export function Juego({ mesa, sala, secuencia, yo }: Props) {
+  const { e, historia, posiciones, actual } = secuencia;
   const [abierto, setAbierto] = useState<Abierto>(null);
   const cerrar = () => setAbierto(null);
   const { jugar, desfase } = mesa;
@@ -39,6 +40,8 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
   const contexto = useMemo<Partida>(
     () => ({
       e,
+      posiciones,
+      actual,
       yo,
       mio: jugadorDe(e, yo),
       nombre: (id) => e.jugadores.find((j) => j.id === id)?.nombre ?? '',
@@ -48,7 +51,7 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
       verTitulo: (numero) => setAbierto({ tipo: 'titulo', numero }),
     }),
     // `jugar` se crea de nuevo en cada render, pero siempre usa la misma conexión.
-    [e, yo, desfase, sala.miembros],
+    [e, posiciones, actual, yo, desfase, sala.miembros],
   );
 
   // En una subasta hay que ver los botones: se cierra lo que esté tapando.
@@ -69,7 +72,7 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
               interrupcion ? 'max-w-[max(12rem,calc(100svh-29.5rem))]' : 'max-w-[calc(100svh-17rem)] sm:max-w-[calc(100svh-22rem)]'
             }`}
           >
-            <Tablero historia={mesa.historia} />
+            <Tablero historia={historia} />
           </div>
         </div>
         <aside className="flex min-w-0 flex-1 flex-col gap-2 lado:max-h-full lado:self-stretch lado:overflow-y-auto lg:gap-3">
@@ -92,22 +95,14 @@ export function Juego({ mesa, sala, partida: e, yo }: Props) {
             )}
           </section>
           <Jugadores sala={sala} />
-          <BotonHistorial historia={mesa.historia} abrir={() => setAbierto({ tipo: 'historial' })} />
-          <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-6">
-            <Controles />
-            <button className="min-h-11 font-semibold text-bosque underline" onClick={() => setAbierto({ tipo: 'ayuda' })}>
-              ¿Cómo se juega?
-            </button>
-            <button className="min-h-11 font-semibold text-bosque underline" onClick={() => void mesa.salir()}>
-              Salir de la partida
-            </button>
-          </div>
+          <BotonHistorial historia={historia} abrir={() => setAbierto({ tipo: 'historial' })} />
+          <Ajustes verAyuda={() => setAbierto({ tipo: 'ayuda' })} salir={() => void mesa.salir()} />
         </aside>
       </main>
 
       {abierto?.tipo === 'titulo' && <DialogoTitulo numero={abierto.numero} cerrar={cerrar} />}
       {abierto?.tipo === 'trato' && <DialogoTrato cerrar={cerrar} />}
-      {abierto?.tipo === 'historial' && <DialogoHistorial historia={mesa.historia} cerrar={cerrar} />}
+      {abierto?.tipo === 'historial' && <DialogoHistorial historia={historia} cerrar={cerrar} />}
       {abierto?.tipo === 'ayuda' && <Ayuda cerrar={cerrar} />}
       {abierto?.tipo === 'construir' && (
         <Dialogo titulo="Construir" cerrar={cerrar}>

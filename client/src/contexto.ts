@@ -1,8 +1,14 @@
 import type { AccionCliente, EstadoPublico, Jugador } from '@malo-bank/shared';
+import type { Suceso } from './conexion';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 export interface Partida {
+  /** Lo que se muestra: queda quieto mientras ruedan los dados, camina una ficha o se lee una carta. */
   e: EstadoPublico;
+  /** Casilla en la que se ve cada ficha ahora, por id de jugador. */
+  posiciones: ReadonlyMap<string, number>;
+  /** Lo que se está viendo (dados, caminata o carta), o `null` si ya se puede jugar. */
+  actual: Suceso | null;
   /** Id de quien mira. */
   yo: string;
   /** Jugador de quien mira. */
