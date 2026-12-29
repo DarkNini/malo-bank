@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { interrupcionActual } from '@malo-bank/shared';
+import { Carga } from './Carga';
 import { Controles } from './Controles';
 import { type Pista, pieza, ponerPista } from './musica';
 import { sonarEventos } from './sonidos';
@@ -12,9 +13,12 @@ export function App() {
   const mesa = useMesa();
   const { sala, yo } = mesa;
   const pantalla = !sala || !yo ? 'inicio' : sala.partida ? 'juego' : 'espera';
+  const [cargando, setCargando] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const terminarCarga = useCallback(() => setCargando(false), []);
   // En el celular la pantalla anterior puede haber quedado desplazada.
   useEffect(() => {
     scrollTo(0, 0);
+    if (pantalla !== 'inicio') setCargando(false);
   }, [pantalla]);
   // Suena lo que pasó desde la última vez; al volver a una partida no se repite lo viejo.
   const ultimo = useRef(-1);
@@ -44,6 +48,7 @@ export function App() {
   }, [historia, yo]);
   return (
     <>
+      {cargando && pantalla === 'inicio' && <Carga cerrar={terminarCarga} />}
       {!sala?.partida && <Controles flotante />}
       {!sala || !yo ? (
         <Inicio mesa={mesa} />
