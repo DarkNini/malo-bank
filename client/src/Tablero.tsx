@@ -13,7 +13,7 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
         <Casillas />
       </div>
       <div className="pointer-events-none absolute inset-[.6cqw]">
-        <Fichas />
+        <Fichas historia={historia} />
       </div>
       <Escenas historia={historia} />
     </div>

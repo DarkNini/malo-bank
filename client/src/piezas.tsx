@@ -44,7 +44,9 @@ export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number
   );
 }
 
-/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilo.css. */
+type Gesto = 'respira' | 'salta' | 'camina' | 'habla' | 'festeja' | 'triste' | 'preso';
+
+/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilos/fichas.css. */
 export function Personaje({
   indice,
   gesto = 'respira',
@@ -52,7 +54,7 @@ export function Personaje({
   className = '',
 }: {
   indice: number;
-  gesto?: 'respira' | 'salta' | 'camina';
+  gesto?: Gesto;
   /** Solo cambia algo al caminar: parados miran al frente. */
   haciaIzquierda?: boolean;
   className?: string;
@@ -60,6 +62,7 @@ export function Personaje({
   const { color, cuerpo } = PERSONAJES[indice]!;
   return (
     <span className={`relative inline-block aspect-[264/420] shrink-0 ${className}`} aria-hidden>
+      {gesto === 'preso' && <span className="absolute inset-0 rounded-[6%] bg-[#93aaa4]" />}
       <svg viewBox="0 0 264 420" className="absolute inset-0 size-full">
         <ellipse cx="132" cy="370" rx="130" ry="50" fill="#0d2624" opacity=".35" />
         <ellipse cx="132" cy="364" rx="124" ry="50" fill="#fff" />
@@ -68,9 +71,74 @@ export function Personaje({
       {gesto === 'camina' ? (
         <Caminata indice={indice} haciaIzquierda={haciaIzquierda} className="absolute top-0 left-1/2 w-[121.2%] -translate-x-1/2" />
       ) : (
-        <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+        <img
+          src={cuerpo}
+          alt=""
+          draggable={false}
+          className={`personaje ${gesto}`}
+          // Al respirar y al saltar, cada uno va a su ritmo.
+          style={gesto === 'festeja' ? undefined : { animationDelay: `${indice * -0.7}s` }}
+        />
       )}
+      {gesto === 'festeja' && <Brillo />}
+      {gesto === 'triste' && <Nube />}
+      {(gesto === 'triste' || gesto === 'preso') && <Lagrima />}
+      {gesto === 'preso' && <Rejas />}
     </span>
+  );
+}
+
+/** Destellos y un corazón de billete, para quien festeja. */
+function Brillo() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible">
+      {[[8, 96, 1], [262, 150, 0.8], [238, 20, 1.1], [-6, 236, 0.75]].map(([x, y, t], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${t})`}>
+          <path className="ficha-destello" style={{ animationDelay: `${i * 0.16}s` }} d="M0-34 8-8 34 0 8 8 0 34-8 8-34 0-8-8Z" fill="#ffc83a" stroke="#fff" strokeWidth="6" paintOrder="stroke" />
+        </g>
+      ))}
+      <g transform="translate(26 26)">
+        <g className="ficha-corazon">
+          <path d="M0 40C-58 0-40-40-16-34-6-32 0-20 0-20S6-32 16-34C40-40 58 0 0 40Z" fill="#22ce83" stroke="#fff" strokeWidth="12" paintOrder="stroke" strokeLinejoin="round" />
+          <text y="11" textAnchor="middle" fontSize="28" fill="#024f48" className="font-rotulo">Gs</text>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** Una nube con lluvia, para quien está triste. */
+function Nube() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible">
+      <g className="ficha-nube">
+        <path d="M62 14a30 30 0 0 1 8-58 44 44 0 0 1 82-14 36 36 0 0 1 48 28 23 23 0 0 1-2 44Z" fill="#c3d2d6" stroke="#0d2624" strokeWidth="7" strokeLinejoin="round" />
+        {[84, 130, 176].map((x, i) => (
+          <path key={x} className="ficha-gota" style={{ animationDelay: `${i * -0.35}s` }} d={`M${x} 26l-8 24`} stroke="#35a7e0" strokeWidth="11" strokeLinecap="round" />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function Lagrima() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible">
+      <path className="ficha-lagrima" d="M150 92q21 30 0 40-21-10 0-40Z" fill="#4cc3ff" stroke="#fff" strokeWidth="7" paintOrder="stroke" />
+    </svg>
+  );
+}
+
+/** La celda de quien está preso. Los barrotes le dejan libre la cara. */
+function Rejas() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible" fill="#5c7470" stroke="#0d2624" strokeWidth="6">
+      {[0, 66, 198, 264].map((x) => (
+        <rect key={x} x={x - 7} y="0" width="14" height="410" />
+      ))}
+      <rect x="-10" y="-14" width="284" height="24" rx="6" />
+      <rect x="-10" y="400" width="284" height="24" rx="6" />
+    </svg>
   );
 }
 
@@ -78,7 +146,9 @@ export function Personaje({
 export function Caminata({ indice, haciaIzquierda = false, className = '' }: { indice: number; haciaIzquierda?: boolean; className?: string }) {
   return (
     <span className={`block aspect-[320/382] ${className}`} aria-hidden>
-      <span className={`caminata block size-full ${haciaIzquierda ? '-scale-x-100' : ''}`} style={{ backgroundImage: `url(${PERSONAJES[indice]!.camina})` }} />
+      <span className={`block size-full ${haciaIzquierda ? '-scale-x-100' : ''}`}>
+        <span className="caminata block size-full" style={{ backgroundImage: `url(${PERSONAJES[indice]!.camina})` }} />
+      </span>
     </span>
   );
 }
