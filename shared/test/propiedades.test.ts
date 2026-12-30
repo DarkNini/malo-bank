@@ -432,4 +432,13 @@ describe('límite de tiempo', () => {
     expect(p.e.fase.tipo).toBe('fin');
     expect(p.fin('a').e.fase).toEqual({ tipo: 'terminada', ganadores: ['b'] });
   });
+
+  it('si terminan con la misma fortuna es un empate', () => {
+    const p = new Partida(3, { limiteMinutos: 30 });
+    p.j('c').efectivo -= 500;
+    p.ahora = 30 * 60_000;
+    p.e.turnoVence = p.ahora + 60_000;
+    p.e.fase = { tipo: 'fin' };
+    expect(p.fin('a').e.fase).toEqual({ tipo: 'terminada', ganadores: ['a', 'b'] });
+  });
 });
