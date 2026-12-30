@@ -1,4 +1,4 @@
-import type { Evento } from '@malo-bank/shared';
+import { type Evento, HOTEL } from '@malo-bank/shared';
 import { alPrimerGesto } from './gestos';
 
 /**
@@ -60,18 +60,13 @@ function tono(c: AudioContext, t: number, frec: number, dur: number, o: { tipo?:
   osc.stop(t + dur + 0.05);
 }
 
-/** Un rato de ruido parejo; con `apagado` mayor que 0, va bajando hasta el silencio. */
-function siseo(c: AudioContext, dur: number, apagado = 0) {
+function ruido(c: AudioContext, t: number, dur: number, o: { vol?: number; filtro?: number; q?: number } = {}) {
   const largo = Math.max(1, Math.floor(c.sampleRate * dur));
   const buf = c.createBuffer(1, largo, c.sampleRate);
   const datos = buf.getChannelData(0);
-  for (let i = 0; i < largo; i++) datos[i] = (Math.random() * 2 - 1) * (1 - i / largo) ** apagado;
-  return buf;
-}
-
-function ruido(c: AudioContext, t: number, dur: number, o: { vol?: number; filtro?: number; q?: number } = {}) {
+  for (let i = 0; i < largo; i++) datos[i] = Math.random() * 2 - 1;
   const fuente = c.createBufferSource();
-  fuente.buffer = siseo(c, dur);
+  fuente.buffer = buf;
   const f = c.createBiquadFilter();
   f.type = 'bandpass';
   f.frequency.value = o.filtro ?? 2000;
@@ -88,7 +83,8 @@ const notas = (c: AudioContext, t: number, frecs: number[], paso: number, dur: n
 
 export type Sonido =
   | 'dados' | 'paso' | 'salida' | 'carta' | 'preso' | 'libre' | 'cobro' | 'pago' | 'compra' | 'subasta'
-  | 'oferta' | 'sinOfertas' | 'alquiler' | 'construir' | 'hipoteca' | 'trato' | 'quiebra' | 'turno' | 'fin' | 'ding';
+  | 'oferta' | 'sinOfertas' | 'alquiler' | 'construir' | 'hipoteca' | 'trato' | 'quiebra' | 'turno' | 'fin' | 'ding'
+  | 'globo' | 'reja' | 'alarma' | 'martillo';
 
 const sintesis: Record<Sonido, (c: AudioContext, t: number) => void> = {
   dados(c, t) {
@@ -143,6 +139,27 @@ const sintesis: Record<Sonido, (c: AudioContext, t: number) => void> = {
     notas(c, t, [523, 523, 523, 659, 784, 1047], 0.15, 0.4, { tipo: 'triangle', vol: 0.25 });
   },
   ding: (c, t) => tono(c, t, 1047, 0.3, { vol: 0.25 }),
+  // Un «plop» de burbuja: la nota sube de golpe.
+  globo: (c, t) => tono(c, t, 260, 0.09, { vol: 0.22, hasta: 780 }),
+  reja(c, t) {
+    ruido(c, t, 0.05, { filtro: 2800, q: 0.7, vol: 0.6 });
+    tono(c, t, 130, 0.18, { tipo: 'triangle', vol: 0.4, hasta: 60 });
+    // El hierro suena con varias notas que no combinan entre sí; las graves quedan más tiempo.
+    [287, 463, 742, 1186, 1871, 2790].forEach((f, i) => tono(c, t, f, 0.9 - i * 0.13, { vol: 0.17 - i * 0.02 }));
+    // Rebota una vez contra el marco.
+    ruido(c, t + 0.13, 0.04, { filtro: 3200, q: 1, vol: 0.25 });
+    tono(c, t + 0.13, 463, 0.3, { vol: 0.07 });
+  },
+  alarma(c, t) {
+    for (let i = 0; i < 2; i++) notas(c, t + i * 0.24, [988, 740], 0.12, 0.13, { tipo: 'square', vol: 0.11 });
+  },
+  martillo(c, t) {
+    // Cada golpe sale un poco distinto, como a mano.
+    const f = 0.92 + Math.random() * 0.16;
+    ruido(c, t, 0.03, { filtro: 1900 * f, q: 0.8, vol: 0.6 });
+    tono(c, t, 420 * f, 0.07, { tipo: 'triangle', vol: 0.35, hasta: 170 });
+    tono(c, t, 2600 * f, 0.12, { vol: 0.05 });
+  },
 };
 
 export function reproducir(s: Sonido, retraso = 0) {
@@ -158,107 +175,6 @@ export async function puedeSonar(): Promise<boolean> {
   if (!c) return false;
   // Sin permiso, `resume` queda esperando y no contesta nunca.
   return Promise.race([c.resume().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 200, false))]);
-}
-
-/**
- * La risa de la presentación. Cada sílaba dice cuándo empieza y cuánto dura (en segundos): cada vez más
- * seguidas y más graves. Carga.tsx usa los mismos tiempos para mover al personaje.
- */
-export const RISA = {
-  inicio: 3.25,
-  dura: 1.6,
-  silabas: [
-    { t: 0, dura: 0.33, nota: 136 },
-    { t: 0.42, dura: 0.16, nota: 150 },
-    { t: 0.64, dura: 0.15, nota: 138 },
-    { t: 0.84, dura: 0.14, nota: 125 },
-    { t: 1.02, dura: 0.13, nota: 113 },
-    { t: 1.18, dura: 0.42, nota: 100 },
-  ],
-};
-
-/**
- * «¡Mua, ja, ja, ja, jaaa!»: una voz ronca (diente de sierra) y su aire (ruido) pasan por los cuatro
- * tonos de la boca, que se corren para decir "m", "u" y "a".
- */
-function reirse(c: AudioContext, inicio: number) {
-  const { silabas, dura } = RISA;
-  const salida = c.createGain();
-  salida.gain.value = 2.9;
-  salida.connect(maestro!);
-  // Eco de salón grande.
-  const sala = c.createConvolver();
-  sala.buffer = siseo(c, 0.7, 3);
-  const eco = c.createGain();
-  eco.gain.value = 0.22;
-  salida.connect(sala).connect(eco).connect(maestro!);
-
-  // Tonos de la boca: [m, u, a], qué tan angosto es cada uno y cuánto pesa.
-  const boca = [
-    { tonos: [260, 330, 710], q: 5, vol: 1 },
-    { tonos: [900, 760, 1120], q: 7, vol: 0.7 },
-    { tonos: [2200, 2200, 2400], q: 9, vol: 0.32 },
-    { tonos: [3300, 3300, 3400], q: 9, vol: 0.16 },
-  ].map(({ tonos: [m, u, a], q, vol }) => {
-    const f = c.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = q;
-    f.frequency.setValueAtTime(m!, inicio);
-    f.frequency.setValueAtTime(m!, inicio + 0.07);
-    f.frequency.linearRampToValueAtTime(u!, inicio + 0.12);
-    f.frequency.linearRampToValueAtTime(a!, inicio + 0.2);
-    const g = c.createGain();
-    g.gain.value = vol;
-    f.connect(g).connect(salida);
-    return f;
-  });
-
-  const voz = c.createOscillator();
-  voz.type = 'sawtooth';
-  const garganta = c.createGain();
-  garganta.gain.value = 0;
-  voz.connect(garganta);
-  // Carraspera: la voz tiembla a la mitad de su tono.
-  const ronca = c.createOscillator();
-  const cuanto = c.createGain();
-  cuanto.gain.value = 0.35;
-  const temblor = c.createGain();
-  ronca.connect(cuanto).connect(temblor.gain);
-  garganta.connect(temblor);
-
-  const aire = c.createBufferSource();
-  aire.buffer = siseo(c, dura);
-  const soplo = c.createGain();
-  soplo.gain.value = 0;
-  aire.connect(soplo);
-  for (const f of boca) {
-    temblor.connect(f);
-    soplo.connect(f);
-  }
-
-  silabas.forEach(({ t, dura, nota }, i) => {
-    const ya = inicio + t;
-    const fin = ya + dura;
-    // La "j" es puro aire, justo antes de la voz.
-    const j = i === 0 ? 0 : 0.045;
-    soplo.gain.setValueAtTime(0, ya);
-    soplo.gain.linearRampToValueAtTime(i === 0 ? 0.04 : 0.5, ya + 0.02);
-    soplo.gain.linearRampToValueAtTime(0.06, ya + j + 0.03);
-    soplo.gain.linearRampToValueAtTime(0, fin);
-    garganta.gain.setValueAtTime(0, ya + j);
-    garganta.gain.linearRampToValueAtTime(i === 0 ? 0.35 : 0.9, ya + j + 0.025);
-    garganta.gain.linearRampToValueAtTime(0.8, ya + dura * 0.6);
-    garganta.gain.linearRampToValueAtTime(0, fin);
-    for (const [osc, veces] of [[voz, 1], [ronca, 0.5]] as const) {
-      osc.frequency.setValueAtTime(nota * veces * 0.92, ya);
-      osc.frequency.linearRampToValueAtTime(nota * veces, ya + dura * 0.3);
-      osc.frequency.linearRampToValueAtTime(nota * veces * 0.72, fin);
-    }
-  });
-  for (const fuente of [voz, ronca, aire]) {
-    fuente.start(inicio);
-    fuente.stop(inicio + dura);
-  }
 }
 
 /** Los sonidos de Carga.tsx, con los mismos momentos que su animación en estilos/inicio.css. Devuelve cómo callarlos. */
@@ -290,7 +206,8 @@ export function sonarPresentacion(): () => void {
   ruido(c, t + 2.42, 0.16, { filtro: 2400, q: 0.8, vol: 0.5 });
   tono(c, t + 2.42, 190, 0.12, { tipo: 'triangle', vol: 0.3, hasta: 90 });
   [2.56, 2.66, 2.73, 2.84, 2.9].forEach((m, i) => ruido(c, t + m, 0.03, { filtro: 3000 + i * 350, q: 4, vol: 0.35 }));
-  reirse(c, t + RISA.inicio);
+  // Aparece el globo de la risa.
+  sintesis.globo(c, t + 3.25);
   maestro = general;
   return () => {
     propio.gain.setTargetAtTime(0, c.currentTime, 0.03);
@@ -313,7 +230,8 @@ export function sonidoDe(e: Evento, yo: string | null): Sonido | null {
     case 'oferta': return 'oferta';
     case 'sinOfertas': return 'sinOfertas';
     case 'alquilerPendiente': return 'alquiler';
-    case 'construccion': return 'construir';
+    // El hotel tiene su escena, con sus martillazos.
+    case 'construccion': return e.nivel === HOTEL ? null : 'construir';
     case 'hipoteca': return 'hipoteca';
     case 'trato': return 'trato';
     case 'quiebra': return 'quiebra';

@@ -1,4 +1,19 @@
+import { useEffect } from 'react';
+import { reproducir, type Sonido } from './sonidos';
+
 /** Lo que comparten los dibujos de las escenas. Todas usan un lienzo de 400 × 400. */
+
+/**
+ * Hace sonar algo en esos momentos (en segundos) desde que aparece el dibujo; si se cierra antes, no suena.
+ * `momentos` tiene que ser una constante de afuera del componente. Sin animación, suena una vez y enseguida.
+ */
+export function useSonido(sonido: Sonido, momentos: readonly number[]) {
+  useEffect(() => {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const relojes = (quieto ? [0] : momentos).map((s) => setTimeout(reproducir, s * 1000, sonido));
+    return () => relojes.forEach(clearTimeout);
+  }, [sonido, momentos]);
+}
 
 const regla = document.createElement('canvas').getContext('2d');
 

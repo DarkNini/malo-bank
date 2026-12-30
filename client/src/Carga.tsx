@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import santini from './imagenes/fichas/1-cuerpo.webp';
 import { Nanduti } from './piezas';
-import { puedeSonar, RISA, sonarPresentacion, sonidoActivo } from './sonidos';
+import { puedeSonar, sonarPresentacion, sonidoActivo } from './sonidos';
 
 /** Lo que dura la animación, con el fundido del final. Los momentos están en estilos/inicio.css. */
 const DURACION = 5_150;
@@ -65,15 +65,40 @@ const Estrella = ({ x, y, r, t }: { x: number; y: number; r: number; t: number }
   />
 );
 
-/** Los "JA" que saltan alrededor, uno por sílaba: también se entiende la risa cuando no hay sonido. */
-const JAS = [
-  { texto: '¡MUA', x: 84, y: 66, giro: -14, talla: 32 },
-  { texto: 'JA', x: 312, y: 50, giro: 10, talla: 30 },
-  { texto: 'JA', x: 70, y: 112, giro: -8, talla: 28 },
-  { texto: 'JA', x: 330, y: 92, giro: 14, talla: 26 },
-  { texto: 'JA', x: 88, y: 20, giro: -4, talla: 24 },
-  { texto: 'JAAA!', x: 312, y: 138, giro: -6, talla: 30 },
-];
+/**
+ * La risa, escrita en un globo. Cada sílaba dice cuándo empieza y cuánto dura (en segundos): aparece su
+ * texto y el personaje se sacude. Empieza junto con el «plop» de `sonarPresentacion`.
+ */
+const RISA = {
+  inicio: 3.25,
+  dura: 1.6,
+  silabas: [
+    { t: 0, dura: 0.33, texto: '¡Mua,' },
+    { t: 0.42, dura: 0.16, texto: 'ja,' },
+    { t: 0.64, dura: 0.15, texto: 'ja,' },
+    { t: 0.84, dura: 0.14, texto: 'ja,' },
+    { t: 1.02, dura: 0.13, texto: 'ja,' },
+    { t: 1.18, dura: 0.42, texto: 'jaaa!' },
+  ],
+};
+
+function GloboRisa() {
+  return (
+    <g className="globo-risa">
+      <path d="M262 4H342A14 14 0 0 1 356 18V74A14 14 0 0 1 342 88H262A14 14 0 0 1 248 74V66L232 62 248 48V18A14 14 0 0 1 262 4Z" fill="#fff" stroke="#0d2624" strokeWidth="3" strokeLinejoin="round" />
+      {[0, 1, 2].map((renglon) => (
+        <text key={renglon} x="302" y={31 + renglon * 23} textAnchor="middle" fontSize="21" fill="#0d2624" className="font-rotulo">
+          {RISA.silabas.slice(renglon * 2, renglon * 2 + 2).map(({ t, texto }, i) => (
+            <tspan key={t} className="silaba" style={{ animationDelay: `${RISA.inicio + t}s` }}>
+              {i > 0 && ' '}
+              {texto}
+            </tspan>
+          ))}
+        </text>
+      ))}
+    </g>
+  );
+}
 
 /** Un sacudón por cada sílaba: de `quieto` a `riendo` y de vuelta. */
 function reir(parte: Element | null, quieto: Keyframe, riendo: Keyframe) {
@@ -266,15 +291,7 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
                 </g>
               </g>
             </g>
-            <g className="font-rotulo" fill="#ffc83a" stroke="#0d2624" strokeWidth="6" strokeLinejoin="round" paintOrder="stroke" textAnchor="middle">
-              {JAS.map(({ texto, x, y, giro, talla }, i) => (
-                <g key={i} transform={`translate(${x} ${y}) rotate(${giro})`}>
-                  <text className="ja" fontSize={talla} style={{ animationDelay: `${RISA.inicio + RISA.silabas[i]!.t}s` }}>
-                    {texto}
-                  </text>
-                </g>
-              ))}
-            </g>
+            <GloboRisa />
           </g>
 
           <g className="moneda">

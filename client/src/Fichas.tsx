@@ -9,8 +9,8 @@ import { ubicar } from './ubicaciones';
 
 const LARGO = TABLERO.length;
 
-/** Los personajes sobre el tablero, con lo que cobran, lo que pagan y lo que se dicen. */
-export function Fichas({ historia }: { historia: Suceso[] }) {
+/** Los personajes sobre el tablero, con lo que cobran, lo que pagan y lo que se dicen. `tapado` es que hay una escena encima. */
+export function Fichas({ historia, tapado }: { historia: Suceso[]; tapado: boolean }) {
   const { e, indice, posiciones, actual } = usePartida();
   const cobro = useCobro(historia);
   const activos = e.jugadores.filter((j) => !j.quebrado);
@@ -28,7 +28,7 @@ export function Fichas({ historia }: { historia: Suceso[] }) {
   const terminada = e.fase.tipo === 'terminada';
   const ultimaVista = historia.findLast((s) => s.evento.tipo === 'dados' || s.evento.tipo === 'carta')?.evento.tipo;
   // Con una carta a la vista tampoco se charla, para no taparla.
-  const tranquilo = !actual && !cobro && !terminada && !interrupcionActual(e) && ultimaVista !== 'carta';
+  const tranquilo = !tapado && !actual && !cobro && !terminada && !interrupcionActual(e) && ultimaVista !== 'carta';
   const dicho = useCharla(activos, casilla, tranquilo);
   const habla = dicho && ubicaciones.get(dicho.jugador);
   return (

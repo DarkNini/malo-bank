@@ -1,5 +1,6 @@
 import type { Jugador } from '@malo-bank/shared';
 import { useEffect, useState } from 'react';
+import { useSonido } from './EscenasComun';
 import { porCasilla, type Ubicacion } from './ubicaciones';
 
 /** Lo que se dicen dos personajes: uno habla y el otro contesta. */
@@ -133,8 +134,10 @@ export function useCharla(jugadores: Jugador[], casilla: (id: string) => number,
 
 /** Los globitos van siempre del lado del medio, para no tapar los nombres de las casillas. */
 const BORDE = 13.5;
+const YA = [0];
 
 export function Globo({ texto, x, y, escala }: Ubicacion & { texto: string }) {
+  useSonido('globo', YA);
   const abajo = y < 40;
   const cabeza = `var(--ancho-ficha) * ${escala * 0.8} + 1cqw`;
   const alto = `max(${BORDE}%, calc(${abajo ? y : 100 - y}% + ${cabeza}))`;

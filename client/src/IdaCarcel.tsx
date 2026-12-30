@@ -1,6 +1,6 @@
 import { formatearGs, MULTA_CARCEL } from '@malo-bank/shared';
 import { usePartida } from './contexto';
-import { letra } from './EscenasComun';
+import { letra, useSonido } from './EscenasComun';
 import { CUERPOS } from './piezas';
 
 function Escudo({ x, y, sol }: { x: number; y: number; sol: boolean }) {
@@ -52,10 +52,14 @@ function Preso({ indice }: { indice: number }) {
   );
 }
 
+/** Cuando las rejas tocan el piso, según `.rejas` en escenas.css. */
+const GOLPE = [1.76];
+
 /** Foto policial del jugador que va preso: flash, caen las rejas y sale el sello. */
 export function IdaCarcel({ jugador }: { jugador: string }) {
   const { nombre, indice } = usePartida();
   const quien = nombre(jugador);
+  useSonido('reja', GOLPE);
   return (
     <g className="ida-carcel">
       {/* Todo sobra un poco de los bordes, para cuando tiembla. */}

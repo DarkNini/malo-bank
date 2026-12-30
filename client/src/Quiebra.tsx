@@ -1,9 +1,11 @@
 import { tituloDe } from '@malo-bank/shared';
 import type { CSSProperties } from 'react';
 import { usePartida } from './contexto';
-import { Billete, FUENTE_TEXTO, letra } from './EscenasComun';
+import { Billete, FUENTE_TEXTO, letra, useSonido } from './EscenasComun';
 import { CUERPOS, Ficha } from './piezas';
 
+/** Cuando la persiana toca el piso, según `.persiana` en escenas.css. */
+const GOLPE = [1.77];
 /** Con más bienes que estos ya no se distingue nada. */
 const MAXIMO_BIENES = 10;
 
@@ -77,6 +79,7 @@ const Banco = () => (
 export function Quiebra({ jugador, acreedor, titulos }: { jugador: string; acreedor: string | null; titulos: number[] }) {
   const { nombre, indice } = usePartida();
   const quien = nombre(jugador);
+  useSonido('reja', GOLPE);
   const cartel = `LO DE ${quien.toUpperCase()}`;
   const titular = `¡${quien} quebró!`;
   const destino = acreedor === null ? 'Sus bienes vuelven al banco' : `Se queda con todo: ${nombre(acreedor)}`;

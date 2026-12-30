@@ -113,7 +113,7 @@
     transform: translateX(5px);
   }
 }
-@keyframes carga-ja {
+@keyframes carga-globo {
   0% {
     transform: scale(0.2);
     opacity: 0;
@@ -181,8 +181,12 @@
   transform-origin: 141px 117px;
   opacity: 0;
 }
-.carga .ja {
-  animation: carga-ja 0.22s ease-out backwards;
+.carga .globo-risa {
+  transform-origin: 232px 62px;
+  animation: carga-globo 0.22s ease-out 3.25s backwards;
+}
+.carga .silaba {
+  animation: carga-ver 0.01s backwards;
 }
 .carga .moneda {
   transform-origin: 0 0;

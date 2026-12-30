@@ -2,7 +2,7 @@ import { alquilerDe, CARTAS, type EstadoPublico, formatearGs, jugadorDe, situaci
 import { type CSSProperties, useEffect, useState } from 'react';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
-import { letra } from './EscenasComun';
+import { letra, useSonido } from './EscenasComun';
 import { centro, type Lado, lugar } from './geometria';
 import { miles } from './textos';
 
@@ -79,6 +79,13 @@ function Senal({ posicion, monto, estado }: { posicion: number; monto: number | 
   );
 }
 
+const YA = [0];
+/** Suena una vez cuando aparece una señal, y de nuevo solo si antes no quedó ninguna a la vista. */
+function Alarma() {
+  useSonido('alarma', YA);
+  return null;
+}
+
 /** Avisa mientras alguien camina si a 2 casillas hay una propiedad ajena con alquiler caro. */
 export function Peligro({ historia }: { historia: Suceso[] }) {
   const { e, actual, posiciones } = usePartida();
@@ -120,6 +127,7 @@ export function Peligro({ historia }: { historia: Suceso[] }) {
   const primera = Math.min(...visibles.filter(([p]) => estadoDe(p) !== 'pasada').map(([p]) => faltan(p)));
   return (
     <svg viewBox="0 0 100 100" className="peligro pointer-events-none absolute inset-[.6cqw] z-[5]" aria-hidden>
+      {Number.isFinite(primera) && <Alarma />}
       {visibles.map(([p, monto]) => (
         <Senal key={p} posicion={p} estado={estadoDe(p)} monto={faltan(p) === primera ? monto : null} />
       ))}

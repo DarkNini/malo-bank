@@ -40,6 +40,10 @@ Formato pedido: MP3 o WAV, mono o estéreo, sin silencio al principio ni al fina
 | Cerrar un trato | 1 s | "Dos notas amistosas ascendentes, como un apretón de manos." |
 | Quiebra | 2 s | "Trombón triste descendente, estilo dibujo animado." |
 | Es tu turno | 0,6 s | "Dos notas cortas ascendentes tipo aviso amable." |
+| Globo de charla | 0,1 s | "Un 'plop' de burbuja, suave y corto." |
+| Reja de la Cárcel o persiana de la quiebra | 0,9 s | "Golpe de una reja de hierro que se cierra, con un poco de resonancia." |
+| Señal de peligro | 0,5 s | "Alarma corta de dibujo animado, dos veces dos notas, sin asustar." |
+| Martillazo del hotel | 0,1 s | "Un solo martillazo sobre madera, seco y simpático." |
 | Ganar la partida | 4 s | "Fanfarria festiva con arpa paraguaya y guitarra, alegre, termina limpio." |
 | Música de inicio (opcional) | 30 s | "Polka paraguaya instrumental, arpa y guitarra, ritmo alegre y tranquilo, que se pueda repetir en bucle." |
 

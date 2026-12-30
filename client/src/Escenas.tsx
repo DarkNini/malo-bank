@@ -87,7 +87,7 @@ function Marco({ duracion, terminar, children }: { duracion: number; terminar: (
 }
 
 /** Lo que se muestra encima del tablero en los momentos fuertes. Si coinciden varias escenas, van de a una. */
-export function Escenas({ historia }: { historia: Suceso[] }) {
+export function Escenas({ historia, alTapar }: { historia: Suceso[]; alTapar: (tapado: boolean) => void }) {
   const { e } = usePartida();
   const [cola, setCola] = useState<Escena[]>([]);
   // Al entrar a una partida empezada no se repite lo viejo.
@@ -103,6 +103,8 @@ export function Escenas({ historia }: { historia: Suceso[] }) {
 
   const terminar = useCallback(() => setCola((c) => c.slice(1)), []);
   const escena = cola[0];
+  const tapa = escena !== undefined;
+  useEffect(() => alTapar(tapa), [tapa, alTapar]);
   return (
     <>
       <Peligro historia={historia} />

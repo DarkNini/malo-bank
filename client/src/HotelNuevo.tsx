@@ -1,10 +1,12 @@
 import { terrenoDe, tituloDe } from '@malo-bank/shared';
 import { usePartida } from './contexto';
-import { FUENTE_TEXTO, letra } from './EscenasComun';
+import { FUENTE_TEXTO, letra, useSonido } from './EscenasComun';
 import { CUERPOS, Ficha } from './piezas';
 import { nombreCorto } from './textos';
 
 const PISOS = 5;
+/** Un martillazo cuando cae cada piso y otros sueltos entre medio, según `.piso` en escenas.css. */
+const MARTILLAZOS = [0.5, 0.64, 0.88, 1.08, 1.17, 1.28, 1.48, 1.57, 1.68, 1.94];
 const ALTO_PISO = 34;
 /** Altura de la vereda, donde se apoya todo. */
 const SUELO = 334;
@@ -77,6 +79,7 @@ const Tapial = () => (
 /** El hotel se levanta en cámara rápida, con los días y las noches pasando de largo. */
 export function HotelNuevo({ jugador, titulos }: { jugador: string; titulos: number[] }) {
   const { nombre, indice } = usePartida();
+  useSonido('martillo', MARTILLAZOS);
   const calles = titulos.length > 1 ? new Intl.ListFormat('es').format(titulos.map(nombreCorto)) : tituloDe(titulos[0]!).nombre;
   const quien = titulos.length > 1 ? `${titulos.length} hoteles de ${nombre(jugador)}` : `Hotel de ${nombre(jugador)}`;
   return (
