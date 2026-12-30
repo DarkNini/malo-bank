@@ -112,7 +112,7 @@ describe('orden de lo que se ve', () => {
       e.jugadores[0]!.posicion = 30;
       e.mazos.caja.unshift(carta('caja', 'irATitulo'));
     });
-    m.tirar(2, 1);
+    m.tirar(4, 2);
     vi.advanceTimersByTime(12_000);
     expect(m.vistas.some((v) => v.posiciones.get('a') === 0)).toBe(true);
     m.alDia();

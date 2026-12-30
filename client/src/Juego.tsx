@@ -79,14 +79,14 @@ export function Juego({ mesa, sala, secuencia, yo }: Props) {
     <ContextoPartida value={contexto}>
       {/* `me-toca` pinta de tu color el borde de la pantalla, también detrás de una ventana abierta. */}
       <div className={`contents ${esperaA(e, yo) ? 'me-toca' : ''}`} style={{ '--turno': COLORES[contexto.indice(yo)] } as CSSProperties}>
-        <main className="mx-auto flex min-h-full max-w-[1900px] flex-col gap-2 p-2 lado:h-dvh lado:flex-row lado:items-start lg:gap-4 lg:p-4">
+        <main className="mx-auto flex min-h-full max-w-[1900px] flex-col gap-2 p-2 lado:h-(--alto) lado:flex-row lado:items-start lg:gap-4 lg:p-4">
           {/* Parado, el tablero queda fijo arriba y el panel se desliza por debajo. */}
-          <div className="sticky top-0 z-30 -mx-2 -mt-2 bg-niebla p-2 pb-1 lado:static lado:m-0 lado:p-0">
+          <div className="sticky top-[env(safe-area-inset-top,0px)] z-30 -mx-2 -mt-2 bg-niebla p-2 pb-1 lado:static lado:m-0 lado:p-0">
             <div
-              className={`relative mx-auto transition-[max-width,width] duration-300 lado:w-[min(calc(100dvh-1rem),calc(100vw-20rem))] lado:max-w-none lg:w-[min(calc(100dvh-2rem),calc(100vw-25rem))] ${
+              className={`relative mx-auto transition-[max-width,width] duration-300 lado:w-[min(calc(var(--alto)-1rem),calc(100vw-20rem))] lado:max-w-none lg:w-[min(calc(var(--alto)-2rem),calc(100vw-25rem))] ${
                 // En una subasta el tablero se achica para que entren todos los botones.
                 interrupcion
-                  ? 'max-w-[max(7rem,calc(100svh-29.5rem))] bajo:w-[min(calc(100dvh-1rem),max(8rem,calc(100vw-29.5rem)))]'
+                  ? 'max-w-[max(7rem,calc(100svh-29.5rem))] bajo:w-[min(calc(var(--alto)-1rem),max(8rem,calc(100vw-29.5rem)))]'
                   : 'max-w-[calc(100svh-17rem)] sm:max-w-[calc(100svh-22rem)]'
               }`}
             >

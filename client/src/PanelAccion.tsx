@@ -14,10 +14,11 @@ import {
 } from '@malo-bank/shared';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import type { Suceso } from './conexion';
+import { Construido } from './Construcciones';
 import { Construir } from './Construir';
 import { usePartida } from './contexto';
 import { EnCurso, JuegaOtro, Renglon } from './EnCurso';
-import { Ficha } from './piezas';
+import { COLORES, Ficha } from './piezas';
 import { Subasta } from './Subasta';
 import { nombreCorto } from './textos';
 
@@ -240,8 +241,9 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
 }
 
 export function TitulosPropios({ id }: { id?: string }) {
-  const { e, yo, verTitulo } = usePartida();
-  return titulosDe(e, id ?? yo).map((t) => {
+  const { e, yo, indice, verTitulo } = usePartida();
+  const dueno = id ?? yo;
+  return titulosDe(e, dueno).map((t) => {
     const { hipotecado, nivel } = situacion(e, t.numero);
     return (
       <button
@@ -255,7 +257,7 @@ export function TitulosPropios({ id }: { id?: string }) {
           style={{ background: t.tipo === 'terreno' ? `var(--color-${t.grupo})` : 'var(--color-bosque)' }}
         />
         {nombreCorto(t.numero)}
-        {nivel > 0 && <span className={nivel === 5 ? 'text-hotel' : 'text-casa'}>{nivel === 5 ? 'H' : nivel}</span>}
+        {nivel > 0 && <Construido nivel={nivel} color={COLORES[indice(dueno)]!} className="[--casa:1rem]" />}
       </button>
     );
   });

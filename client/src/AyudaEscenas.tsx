@@ -529,7 +529,7 @@ function Carcel({ guia, lograr }: Props) {
       }
     >
       <div className="relative grid h-32 w-44 place-items-center overflow-hidden rounded-lg bg-[#cddad5]">
-        <Personaje indice={guia} gesto={libre ? 'salta' : 'respira'} className="h-28" />
+        <Personaje indice={guia} gesto={libre ? 'festeja' : 'triste'} className="h-28" />
         <span
           className={`absolute inset-0 flex justify-between px-2 transition-transform duration-500 ${libre ? '-translate-y-full' : ''}`}
           aria-hidden

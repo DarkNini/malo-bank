@@ -8,7 +8,7 @@ export const PASO = 200;
 /** Lo mismo mientras falten más casillas que las que dan los dados: los traslados de las cartas van más rápido. */
 const PASO_RAPIDO = 70;
 /** Lo que queda la carta a la vista antes de que se cumpla lo que dice. */
-export const LECTURA_CARTA = 2_200;
+export const LECTURA_CARTA = 3_000;
 /**
  * El plazo de una subasta (15 s) o de un aviso de casas (10 s) ya corre en el servidor. Esto es lo máximo que
  * tardan en aparecer: alcanza para ver los dados y la caminata de una tirada, y lo que falte se saltea.
