@@ -1,7 +1,26 @@
+.fichas {
+  --ancho-ficha: 5.2cqw;
+  pointer-events: none;
+}
+@container (max-width: 560px) {
+  .fichas {
+    --ancho-ficha: 6.6cqw;
+  }
+}
 .ficha {
-  transition:
-    left 0.2s linear,
-    top 0.2s linear;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: 0.3s ease-out;
+  transition-property: left, top, width;
+}
+/* Dura un poco más que PASO (secuencia.ts) y arranca un cuadro adelantada: así enlaza las casillas sin frenarse. */
+.ficha.camina {
+  transition-duration: 0.24s;
+  transition-delay: -0.017s;
+  transition-timing-function: linear;
+}
+.ficha.corre {
+  transition-duration: 0.1s;
 }
 
 /* Gestos de los personajes: solo se mueve el cuerpo, la base queda quieta. */
@@ -33,28 +52,297 @@
     transform: scale(1.06, 0.94);
   }
 }
+@keyframes ficha-hablar {
+  25% {
+    transform: rotate(-4deg) scale(0.99, 1.03);
+  }
+  75% {
+    transform: rotate(4deg) scale(0.99, 1.03);
+  }
+}
+@keyframes ficha-festejar {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.09, 0.88);
+  }
+  32% {
+    transform: translateY(-20%) scale(0.95, 1.06) rotate(-6deg);
+  }
+  50% {
+    transform: scale(1.09, 0.88);
+  }
+  70% {
+    transform: translateY(-20%) scale(0.95, 1.06) rotate(6deg);
+  }
+  88% {
+    transform: scale(1.05, 0.94);
+  }
+}
+/* Encogido, inclinado y con un sollozo cada tanto. */
+@keyframes ficha-sollozar {
+  0%,
+  50%,
+  100% {
+    transform: rotate(-5deg) scale(0.97, 0.89);
+  }
+  10%,
+  30% {
+    transform: rotate(-5deg) scale(0.99, 0.86);
+  }
+  20% {
+    transform: rotate(-5deg) scale(0.96, 0.91);
+  }
+}
 .personaje.respira {
   animation: respirar 2.4s ease-in-out infinite;
 }
 .personaje.salta {
   animation: saltar 1.7s ease-in-out infinite;
 }
-/* Tira de 4 dibujos: va mostrando de a uno. */
+.personaje.habla {
+  animation: ficha-hablar 0.65s ease-in-out infinite;
+}
+.personaje.festeja {
+  animation: ficha-festejar 1s ease-in-out infinite;
+}
+.personaje:is(.triste, .preso) {
+  filter: saturate(0.65) brightness(0.9);
+  transform: rotate(-5deg) scale(0.97, 0.89);
+  animation: ficha-sollozar 2.2s ease-in-out infinite;
+}
+
+/* Tira de 4 dibujos: va mostrando de a uno. Da un paso (dos dibujos) por casilla, ver PASO en secuencia.ts. */
 @keyframes dar-pasos {
   to {
     background-position-x: 133.333%;
   }
 }
+/* Con las piernas juntas el cuerpo sube un poco. */
+@keyframes ficha-trotar {
+  50% {
+    transform: translateY(-3.5%) rotate(2deg);
+  }
+}
 .caminata {
   background-size: 400% 100%;
-  animation: dar-pasos 0.6s steps(4) infinite;
+  transform-origin: 50% 96%;
+  animation:
+    dar-pasos 0.4s steps(4) infinite,
+    ficha-trotar 0.2s ease-in-out infinite;
+}
+
+.corre .caminata {
+  animation-duration: 0.24s, 0.12s;
+}
+
+/* Adornos del ánimo. */
+@keyframes ficha-destellar {
+  0%,
+  100% {
+    transform: scale(0) rotate(-40deg);
+  }
+  50% {
+    transform: none;
+  }
+}
+@keyframes ficha-latir {
+  0% {
+    transform: scale(0);
+  }
+  14% {
+    transform: scale(1.3);
+  }
+  22%,
+  50%,
+  80% {
+    transform: none;
+  }
+  36%,
+  65% {
+    transform: scale(1.18);
+  }
+}
+@keyframes ficha-flotar {
+  0%,
+  100% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes ficha-gotear {
+  from {
+    transform: translate(3px, -8px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-12px, 40px);
+    opacity: 0;
+  }
+}
+@keyframes ficha-lagrimear {
+  0%,
+  30% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  45% {
+    transform: none;
+  }
+  85% {
+    transform: translateY(70px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(86px);
+    opacity: 0;
+  }
+}
+.ficha-destello {
+  animation: ficha-destellar 0.7s ease-in-out infinite backwards;
+}
+.ficha-corazon {
+  animation: ficha-latir 1.9s ease-out;
+}
+.ficha-nube {
+  animation: ficha-flotar 2.6s ease-in-out infinite;
+}
+.ficha-gota {
+  animation: ficha-gotear 1.05s linear infinite;
+}
+.ficha-lagrima {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ficha-lagrimear 2.2s ease-in infinite;
+}
+
+/* Cuánto se cobra o se paga. Dura lo que DURACION en Cobros.tsx. */
+@keyframes ficha-mostrar-cobro {
+  0% {
+    transform: translate(-50%, 30%) scale(0.3);
+    opacity: 0;
+  }
+  9% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 1;
+  }
+  15%,
+  80% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -130%);
+    opacity: 0;
+  }
+}
+.ficha-cobro {
+  position: absolute;
+  z-index: 400;
+  transform: translate(-50%, -50%);
+  border: max(0.35cqw, 2px) solid;
+  border-radius: 99px;
+  background: #fff;
+  padding: 0.35em 0.6em 0.3em;
+  font-size: max(2.5cqw, 14px);
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0.5cqw 0 rgb(1 30 27 / 0.45);
+  animation: ficha-mostrar-cobro 2s ease-out both;
+}
+/* Quien cobra se entera cuando le llega la plata. */
+.ficha-cobro.gana {
+  animation-duration: 1.6s;
+  animation-delay: 0.4s;
+}
+@keyframes ficha-llevar {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes ficha-arquear {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 7cqw)) rotate(calc(var(--giro) * 2)) scale(1.15);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--giro)) scale(0.6);
+    opacity: 0;
+  }
+}
+.ficha-plata {
+  position: absolute;
+  z-index: 300;
+  width: max(4cqw, 20px);
+  animation: ficha-llevar 0.75s ease-in-out var(--espera) both;
+}
+.ficha-plata svg {
+  animation: ficha-arquear 0.75s ease-in-out var(--espera) both;
+}
+
+/* Charlas. */
+.ficha-globo,
+.ficha-cola {
+  position: absolute;
+  z-index: 250;
+}
+.ficha-globo {
+  width: max-content;
+  max-width: max(24cqw, 128px);
+  border-radius: max(1.4cqw, 8px);
+  background: #fff;
+  padding: 0.45em 0.7em;
+  font-size: max(2.05cqw, 12px);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 0.4cqw 0 rgb(1 30 27 / 0.4);
+  animation: ficha-asomar 0.22s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.ficha-cola {
+  translate: -50% -88%;
+  border: max(0.8cqw, 5px) solid transparent;
+  border-top-width: 0;
+  border-bottom-color: #fff;
+}
+.ficha-cola.invertida {
+  translate: -50% 88%;
+  rotate: 180deg;
+}
+@keyframes ficha-asomar {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ficha,
   .personaje,
-  .caminata {
+  .caminata,
+  [class^='ficha-'],
+  .ficha-plata svg {
     animation: none !important;
     transition: none;
+  }
+  .ficha-plata {
+    display: none;
   }
 }

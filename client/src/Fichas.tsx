@@ -1,47 +1,79 @@
-import { enTurno } from '@malo-bank/shared';
+import { CARTAS, enTurno, interrupcionActual, jugadorDe, TABLERO } from '@malo-bank/shared';
+import { CobroEnVuelo, useCobro } from './Cobros';
+import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
-import { centro, type Lado, lugar } from './geometria';
+import { lugar } from './geometria';
+import { Globo, useCharla } from './Globos';
 import { Personaje } from './piezas';
+import { ubicar } from './ubicaciones';
 
-/** Cuánto se corre la ficha hacia el centro para no tapar el nombre de la casilla. */
-const ADENTRO: Record<Lado, [number, number]> = {
-  arriba: [0, 9.4],
-  abajo: [0, -9.4],
-  derecha: [-8, 0],
-  izquierda: [8, 0],
-};
+const LARGO = TABLERO.length;
 
-/** Los personajes sobre el tablero. Van de casilla en casilla según `posiciones`. */
-export function Fichas() {
+/** Los personajes sobre el tablero, con lo que cobran, lo que pagan y lo que se dicen. */
+export function Fichas({ historia }: { historia: Suceso[] }) {
   const { e, indice, posiciones, actual } = usePartida();
-  const caminante = actual?.evento.tipo === 'movimiento' ? actual.evento.jugador : null;
+  const cobro = useCobro(historia);
   const activos = e.jugadores.filter((j) => !j.quebrado);
-  return activos.map((j) => {
-    const posicion = posiciones.get(j.id) ?? j.posicion;
-    const juntas = activos.filter((x) => (posiciones.get(x.id) ?? x.posicion) === posicion);
-    const n = juntas.findIndex((x) => x.id === j.id);
-    // Hasta dos fichas van una al lado de la otra; si son más, se achican y van en filas de tres.
-    const muchas = juntas.length > 2;
-    const enFila = muchas ? 3 : juntas.length;
-    const filas = Math.ceil(juntas.length / enFila);
-    const deEstaFila = Math.min(enFila, juntas.length - Math.floor(n / enFila) * enFila);
-    const dx = ((n % enFila) - (deEstaFila - 1) / 2) * (muchas ? 3.9 : 4.6);
-    const dy = (Math.floor(n / enFila) - (filas - 1) / 2) * 4.6;
-    const { fila, columna, lado } = lugar(posicion);
-    const [haciaX, adentroY] = posicion % 10 === 0 ? [0, 0] : ADENTRO[lado];
-    const adentroX = muchas ? haciaX * 1.45 : haciaX;
-    const suTurno = e.fase.tipo !== 'terminada' && enTurno(e).id === j.id;
-    const camina = caminante === j.id;
-    // Arriba se avanza hacia la derecha y abajo, hacia la izquierda.
-    const haciaIzquierda = lado === 'abajo';
-    return (
-      <span
-        key={j.id}
-        className={`ficha pointer-events-none absolute ${muchas ? 'w-[3.7cqw] @max-[560px]:w-[4.3cqw]' : 'w-[5.2cqw] @max-[560px]:w-[6.6cqw]'} -translate-x-1/2 -translate-y-1/2 ${suTurno ? 'z-20' : 'z-10'}`}
-        style={{ left: `calc(${centro(columna)}% + ${dx + adentroX}cqw)`, top: `calc(${centro(fila)}% + ${dy + adentroY}cqw)` }}
-      >
-        <Personaje indice={indice(j.id)} gesto={camina ? 'camina' : suTurno ? 'salta' : 'respira'} haciaIzquierda={haciaIzquierda} className="w-full" />
-      </span>
-    );
-  });
+  const casilla = (id: string) => posiciones.get(id) ?? jugadorDe(e, id).posicion;
+
+  const camino = actual?.evento.tipo === 'movimiento' ? actual.evento : null;
+  const caminante = camino?.jugador ?? null;
+  // La única caminata hacia atrás es la de la carta que hace volver casillas.
+  const ultimo = historia.at(-1)?.evento;
+  const atras = ultimo?.tipo === 'carta' && CARTAS[ultimo.mazo][ultimo.carta]!.efecto.tipo === 'retroceder';
+  const faltan = camino ? ((camino.posicion - casilla(camino.jugador)) * (atras ? -1 : 1) + LARGO) % LARGO : 0;
+  // En la última casilla ya va directo a su lugar y los demás le hacen espacio.
+  const ubicaciones = ubicar(activos, casilla, faltan > 0 ? caminante : null);
+
+  const terminada = e.fase.tipo === 'terminada';
+  const ultimaVista = historia.findLast((s) => s.evento.tipo === 'dados' || s.evento.tipo === 'carta')?.evento.tipo;
+  // Con una carta a la vista tampoco se charla, para no taparla.
+  const tranquilo = !actual && !cobro && !terminada && !interrupcionActual(e) && ultimaVista !== 'carta';
+  const dicho = useCharla(activos, casilla, tranquilo);
+  const habla = dicho && ubicaciones.get(dicho.jugador);
+  return (
+    <div className="fichas absolute inset-0 z-10" aria-hidden>
+      {activos.map((j) => {
+        const { x, y, escala } = ubicaciones.get(j.id)!;
+        const camina = caminante === j.id;
+        const preso = j.preso && !camina;
+        const suTurno = !terminada && enTurno(e).id === j.id;
+        const paga = cobro?.de.includes(j.id);
+        const gesto = camina
+          ? 'camina'
+          : preso
+            ? 'preso'
+            : paga && !cobro?.compra
+              ? 'triste'
+              : paga || cobro?.a === j.id
+                ? 'festeja'
+                : dicho?.jugador === j.id
+                  ? 'habla'
+                  : suTurno
+                    ? 'salta'
+                    : 'respira';
+        // Arriba se avanza hacia la derecha y abajo, hacia la izquierda. A los costados se mira hacia el medio.
+        const { lado } = lugar((casilla(j.id) + (atras ? 1 : 0)) % LARGO);
+        const haciaIzquierda = (lado === 'derecha' || lado === 'abajo') !== atras;
+        return (
+          <span
+            key={j.id}
+            // Las cartas que mandan lejos hacen correr (ver PASO_RAPIDO en secuencia.ts).
+            className={`ficha ${camina ? 'camina' : ''} ${camina && faltan >= 12 ? 'corre' : ''}`}
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              width: `calc(var(--ancho-ficha) * ${escala})`,
+              // Los de adelante tapan a los de atrás; quien juega y quien camina, a todos.
+              zIndex: Math.round(y) + (camina ? 200 : suTurno && !preso ? 100 : 0),
+            }}
+          >
+            <Personaje indice={indice(j.id)} gesto={gesto} haciaIzquierda={haciaIzquierda} className="w-full" />
+          </span>
+        );
+      })}
+      {cobro && <CobroEnVuelo key={cobro.id} cobro={cobro} ubicaciones={ubicaciones} casilla={casilla} />}
+      {habla && <Globo key={dicho.texto} texto={dicho.texto} {...habla} />}
+    </div>
+  );
 }
