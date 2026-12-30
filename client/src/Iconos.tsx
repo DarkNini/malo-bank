@@ -23,6 +23,12 @@ const DIBUJOS = {
       <path d="M15 9Q17 12 15 15M18 6.5Q21.5 12 18 17.5" />
     </>
   ),
+  animaciones: (
+    <>
+      <path d="M10 3.5L11.8 9.2L17.5 11L11.8 12.8L10 18.5L8.2 12.8L2.5 11L8.2 9.2Z" fill="currentColor" />
+      <path d="M18.5 15V20.5M15.8 17.8H21.2M18.5 3V6.5M16.8 4.8H20.2" />
+    </>
+  ),
   pantalla: <path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" />,
   ventana: <path d="M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20" />,
   ayuda: (

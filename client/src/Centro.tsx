@@ -15,7 +15,7 @@ export function Centro({ historia }: { historia: Suceso[] }) {
   return (
     <div className="relative overflow-hidden rounded-[.6cqw] bg-bosque" style={{ gridArea: '2 / 2 / 11 / 11' }}>
       <img src={fondo} alt="" className="absolute inset-0 size-full" />
-      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] transition-opacity duration-300 motion-reduce:transition-none ${enMedio === null ? '' : 'opacity-0'}`}>
+      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] transition-opacity duration-300 quieto:transition-none ${enMedio === null ? '' : 'opacity-0'}`}>
         <p className="font-rotulo text-center text-[7.4cqw] leading-[.86] text-white drop-shadow-[0_.6cqw_0_#0f9a60]">
           Malo
           <br />

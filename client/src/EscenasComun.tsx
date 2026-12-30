@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { animado } from './movimiento';
 import { reproducir, type Sonido } from './sonidos';
 
 /** Lo que comparten los dibujos de las escenas. Todas usan un lienzo de 400 × 400. */
@@ -9,8 +10,7 @@ import { reproducir, type Sonido } from './sonidos';
  */
 export function useSonido(sonido: Sonido, momentos: readonly number[]) {
   useEffect(() => {
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const relojes = (quieto ? [0] : momentos).map((s) => setTimeout(reproducir, s * 1000, sonido));
+    const relojes = (animado() ? momentos : [0]).map((s) => setTimeout(reproducir, s * 1000, sonido));
     return () => relojes.forEach(clearTimeout);
   }, [sonido, momentos]);
 }

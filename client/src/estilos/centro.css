@@ -232,7 +232,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:where([data-quieto]) {
   .dado::before,
   .dado *,
   .doble,

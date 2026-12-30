@@ -156,7 +156,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:where([data-quieto]) {
   .novedad,
   .hoja,
   .borde-turno,
