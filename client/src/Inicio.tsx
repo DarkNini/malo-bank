@@ -6,7 +6,8 @@ import fachada from './imagenes/fachada.webp';
 import personaje from './imagenes/personaje.webp';
 import { Vereda } from './Vereda';
 
-export function Inicio({ mesa }: { mesa: Mesa }) {
+/** `tapado`: todavía se ve la presentación, así que nadie sale a pasear. */
+export function Inicio({ mesa, tapado }: { mesa: Mesa; tapado: boolean }) {
   const invitacion = new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '';
   const [nombre, setNombre] = useState('');
   const [codigo, setCodigo] = useState(invitacion);
@@ -38,7 +39,7 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
             Comprá calles de Asunción, cobrá alquiler y dejá a tus amigos sin un guaraní.
           </p>
         </div>
-        <Vereda />
+        {!tapado && <Vereda />}
       </div>
 
       {/* El formulario va abajo para no tapar la cara ni los billetes. */}

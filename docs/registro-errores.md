@@ -81,3 +81,9 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** el motor ponía el vencimiento al momento de tirar, sin contar lo que tarda la pantalla en mostrar la jugada.
 - **Arreglo:** PR 6: `esperarPantalla` (`shared/src/motor.ts`) suma ese tiempo, calculado en `shared/src/tiempos.ts`. Dani decidió que el reloj corra recién cuando el personaje llega.
 - **Para que no se repita:** las duraciones que afectan al reloj se cambian solo en `shared/src/tiempos.ts`, de donde las toman la pantalla y el motor.
+
+### E-12 · Los diálogos del inicio tapaban la presentación (2026-12-29)
+- **Qué pasó:** mientras se veía la presentación aparecían encima los globos de los personajes de la vereda (lo notó Dani).
+- **Causa:** los globos usaban `z-index: 70` y la presentación 60, y los personajes ya paseaban detrás. Desde que la presentación espera el primer toque (PR 8) se notaba más, porque había tiempo de sobra para que charlaran.
+- **Arreglo:** la vereda tiene su propio contexto (`isolation: isolate`) y sale recién cuando termina la presentación.
+- **Para que no se repita:** un componente que usa `z-index` adentro lleva `isolation: isolate`, y al cambiar cuánto dura la presentación se mira qué pasa detrás.

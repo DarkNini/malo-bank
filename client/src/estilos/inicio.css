@@ -227,6 +227,8 @@
   }
 }
 .vereda {
+  /* Sus niveles valen solo acá adentro: si no, los globos tapan la presentación y las ventanas. */
+  isolation: isolate;
   container-type: inline-size;
   overflow-x: clip;
 }

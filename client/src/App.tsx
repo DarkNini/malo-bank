@@ -74,7 +74,7 @@ export function App() {
           <AvisoIphone />
           <div className="pantalla-inicio relative h-full">
             <Controles />
-            <Inicio mesa={mesa} />
+            <Inicio mesa={mesa} tapado={cargando} />
           </div>
         </>
       ) : secuencia ? (
