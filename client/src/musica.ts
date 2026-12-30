@@ -1,3 +1,5 @@
+import { alPrimerGesto } from './gestos';
+
 /** Música de fondo (archivos en `public/musica`). Tiene su propio silencio, aparte de los efectos. */
 export type Pista = 'inicio' | 'partida' | 'subasta' | 'victoria';
 
@@ -7,6 +9,8 @@ let activa = typeof localStorage === 'undefined' ? true : localStorage.getItem(C
 const oyentes = new Set<() => void>();
 let actual: { pista: Pista; audio: HTMLAudioElement } | null = null;
 let deseada: Pista | null = null;
+/** Está prendida, pero el navegador espera un gesto para dejarla sonar. */
+let bloqueada = false;
 
 export const musicaActiva = () => activa;
 export function suscribirMusica(f: () => void) {
@@ -14,6 +18,8 @@ export function suscribirMusica(f: () => void) {
   return () => void oyentes.delete(f);
 }
 export function alternarMusica() {
+  // Si todavía no sonaba, quien toca el botón la quiere escuchar.
+  if (bloqueada) return void arrancar();
   activa = !activa;
   localStorage.setItem(CLAVE, activa ? 'si' : 'no');
   oyentes.forEach((f) => f());
@@ -30,7 +36,18 @@ function desvanecer(audio: HTMLAudioElement) {
   }, 40);
 }
 
-/** Cambia la pista que suena; `null` la apaga. Si el navegador no deja sonar todavía, reintenta al primer toque. */
+/** Hace sonar la pista actual. Da `false` si el navegador todavía no deja. */
+async function arrancar(): Promise<boolean> {
+  try {
+    await actual?.audio.play();
+    bloqueada = false;
+  } catch (e) {
+    bloqueada = (e as Error).name === 'NotAllowedError';
+  }
+  return !bloqueada;
+}
+
+/** Cambia la pista que suena; `null` la apaga. Si el navegador no deja sonar todavía, arranca con el primer gesto. */
 export function ponerPista(pista: Pista | null) {
   deseada = pista;
   if (actual && (!activa || actual.pista !== pista)) {
@@ -42,11 +59,9 @@ export function ponerPista(pista: Pista | null) {
   audio.loop = pista !== 'victoria';
   audio.volume = VOLUMEN;
   actual = { pista, audio };
-  audio.play().catch(() => {
-    // Sin toque previo el navegador lo bloquea: se reintenta con el primero.
-    addEventListener('pointerdown', () => {
-      if (actual?.audio === audio) void audio.play().catch(() => undefined);
-    }, { once: true });
+  if (bloqueada) return; // Ya está esperando un gesto, que va a arrancar esta.
+  void arrancar().then((suena) => {
+    if (!suena) alPrimerGesto(arrancar);
   });
 }
 

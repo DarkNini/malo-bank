@@ -4,7 +4,7 @@ import { Ayuda } from './Ayuda';
 import type { Mesa } from './conexion';
 import fachada from './imagenes/fachada.webp';
 import personaje from './imagenes/personaje.webp';
-import { Personaje } from './piezas';
+import { Vereda } from './Vereda';
 
 export function Inicio({ mesa }: { mesa: Mesa }) {
   const invitacion = new URLSearchParams(location.search).get('sala')?.toUpperCase() ?? '';
@@ -38,11 +38,7 @@ export function Inicio({ mesa }: { mesa: Mesa }) {
             Comprá calles de Asunción, cobrá alquiler y dejá a tus amigos sin un guaraní.
           </p>
         </div>
-        <div className="absolute bottom-[3%] left-[5%] flex gap-2" aria-hidden>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Personaje key={i} indice={i} className="h-18 lg:h-[clamp(6rem,17vh,11rem)]" />
-          ))}
-        </div>
+        <Vereda />
       </div>
 
       {/* El formulario va abajo para no tapar la cara ni los billetes. */}

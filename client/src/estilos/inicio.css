@@ -6,16 +6,7 @@
 }
 @keyframes carga-armar {
   from {
-    transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) rotate(calc(var(--giro) * 0.4)) scale(0.3);
-    opacity: 0;
-  }
-}
-@keyframes carga-romper {
-  30% {
-    opacity: 1;
-  }
-  to {
-    transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--giro)) scale(0.55);
+    transform: translate(var(--x), var(--y)) rotate(var(--giro)) scale(0.3);
     opacity: 0;
   }
 }
@@ -57,43 +48,87 @@
     transform: scale(1) rotate(20deg);
   }
 }
-@keyframes carga-temblar {
-  25% {
-    transform: translate(-3px, 2px) rotate(-1deg);
+/* Golpean desde adentro: el cuadrado pega un saltito. */
+@keyframes carga-golpe {
+  30% {
+    transform: translateY(-7px) scale(0.98, 1.04);
   }
-  75% {
-    transform: translate(3px, -2px) rotate(1deg);
+  65% {
+    transform: translateY(1px) scale(1.02, 0.98);
   }
 }
-@keyframes carga-destello {
-  from {
-    transform: scale(0.2);
-    opacity: 0.95;
+@keyframes carga-saltar {
+  45% {
+    transform: translate(calc(var(--lado) * 34px), -62px) rotate(calc(var(--lado) * 40deg + 15deg));
+    opacity: 1;
+    animation-timing-function: ease-in;
   }
   to {
-    transform: scale(2);
+    transform: translate(calc(var(--lado) * 62px), 20px) rotate(calc(var(--lado) * 90deg + 40deg)) scale(0.4);
     opacity: 0;
   }
 }
-@keyframes carga-salir {
+@keyframes carga-bajar {
+  to {
+    transform: translateY(34px) scale(0.95);
+  }
+}
+/* Primero asoma los ojos, mira a los dos lados y recién ahí sale. */
+@keyframes carga-asomar {
   0% {
-    transform: translateY(20px) scale(0.15);
+    transform: translateY(180px);
+    animation-timing-function: ease-out;
+  }
+  32% {
+    transform: translateY(84px);
+  }
+  38% {
+    transform: translateY(87px) rotate(-3deg);
+  }
+  54% {
+    transform: translateY(87px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(85px) rotate(3deg);
+  }
+  75% {
+    transform: translateY(85px) rotate(3deg);
+    animation-timing-function: ease-in-out;
+  }
+  92% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes carga-mirar {
+  0%,
+  30% {
+    transform: none;
+  }
+  38%,
+  52% {
+    transform: translateX(-5px);
+  }
+  60%,
+  78% {
+    transform: translateX(5px);
+  }
+}
+@keyframes carga-ja {
+  0% {
+    transform: scale(0.2);
     opacity: 0;
   }
-  15% {
+  45% {
+    transform: scale(1.25);
     opacity: 1;
-  }
-  55% {
-    transform: translateY(-34px) scale(1.18);
-  }
-  80% {
-    transform: translateY(6px) scale(1.06, 0.95);
   }
 }
 .carga.lista {
-  animation: carga-irse 0.35s ease-in 3.75s forwards;
+  animation: carga-irse 0.3s ease-in 4.85s forwards;
 }
 .carga svg > *,
+.carga .caja,
+.carga .camara,
 .carga .gira {
   transform-origin: 200px 200px;
 }
@@ -103,20 +138,51 @@
     carga-trazo 0.5s ease-out,
     carga-irse 0.01s 0.8s forwards;
 }
-.carga .pedazo {
+.carga .pieza {
   animation:
     carga-armar 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.25s + var(--orden) * 0.025s) backwards,
-    carga-romper 0.75s cubic-bezier(0.15, 0.6, 0.5, 1) 2.5s forwards;
+    carga-irse 0.01s 0.95s forwards;
 }
-.carga .entero {
+.carga .camara {
+  animation: carga-bajar 0.8s ease-in-out 2.45s forwards;
+}
+.carga .caja {
+  transform-origin: 200px 290px;
   animation:
     carga-ver 0.01s 0.92s backwards,
-    carga-temblar 0.09s linear 2.1s 4,
-    carga-irse 0.01s 2.5s forwards;
+    carga-golpe 0.16s ease-out 1.98s,
+    carga-golpe 0.16s ease-out 2.2s;
+}
+.carga .entero {
+  animation: carga-irse 0.01s 2.42s forwards;
 }
 .carga .grietas path {
   stroke-dasharray: 1;
-  animation: carga-trazo 0.35s ease-in 2.05s backwards;
+  animation: carga-trazo 0.18s ease-out 2s backwards;
+}
+.carga .grietas path + path {
+  animation-delay: 2.22s;
+}
+.carga .trozo {
+  animation: carga-saltar 0.85s ease-out 2.42s both;
+}
+.carga .asomado {
+  transform-origin: 200px 150px;
+  animation: carga-asomar 0.9s linear 2.42s both;
+}
+.carga .pupilas {
+  animation: carga-mirar 0.9s steps(2) 2.42s;
+}
+.carga .cabeza,
+.carga .cuerpo {
+  transform-origin: 145px 150px;
+}
+.carga .boca {
+  transform-origin: 141px 117px;
+  opacity: 0;
+}
+.carga .ja {
+  animation: carga-ja 0.22s ease-out backwards;
 }
 .carga .moneda {
   transform-origin: 0 0;
@@ -130,10 +196,84 @@
   transform: scale(0);
   animation: carga-chispa 0.45s ease-out;
 }
-.carga .destello {
-  opacity: 0;
-  animation: carga-destello 0.6s ease-out 2.48s;
+
+/* Los personajes en la vereda del inicio (Vereda.tsx). Todo se mide contra el ancho del dibujo.
+   Con menos movimiento no se usa: quedan parados en fila. */
+@keyframes vereda-hablar {
+  50% {
+    transform: translateY(-2%) scale(0.98, 1.03) rotate(1.5deg);
+  }
 }
-.carga .presi {
-  animation: carga-salir 0.7s ease-out 2.5s backwards;
+@keyframes vereda-globo {
+  from {
+    transform: translateX(-50%) scale(0.5);
+    opacity: 0;
+  }
+}
+.vereda {
+  container-type: inline-size;
+  overflow-x: clip;
+}
+.vereda .paseante {
+  position: absolute;
+  left: 0;
+  margin-left: -7.1cqw;
+  will-change: transform;
+}
+/* La sombra que los apoya en el piso. */
+.vereda .paseante::before {
+  content: '';
+  position: absolute;
+  inset: auto 18% -3%;
+  height: 9%;
+  border-radius: 50%;
+  background: rgb(13 38 36 / 0.38);
+}
+.vereda .paseante:empty::before {
+  display: none;
+}
+.vereda .caminata {
+  animation-duration: var(--vuelta);
+}
+.vereda .parado {
+  position: relative;
+  width: 82.5%;
+  aspect-ratio: 264 / 382;
+  margin-inline: auto;
+}
+.vereda .personaje.habla {
+  animation: vereda-hablar 0.42s ease-in-out infinite;
+}
+.vereda .globo {
+  position: absolute;
+  z-index: 70;
+  width: max-content;
+  max-width: 28cqw;
+  transform: translateX(-50%);
+  transform-origin: calc(50% + var(--punta)) 110%;
+  border: max(1.5px, 0.35cqw) solid var(--color-tinta);
+  border-radius: 2.4cqw;
+  background: #fff;
+  padding: 1cqw 1.8cqw;
+  color: var(--color-tinta);
+  font-size: clamp(0.75rem, 2.1cqw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  animation: vereda-globo 0.18s ease-out;
+}
+/* La puntita, hacia el que habla. */
+.vereda .globo::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--punta));
+  width: 2.2cqw;
+  height: 2.2cqw;
+  margin: -1.1cqw 0 0 -1.1cqw;
+  border: solid var(--color-tinta);
+  border-width: 0 max(1.5px, 0.35cqw) max(1.5px, 0.35cqw) 0;
+  background: #fff;
+  transform: rotate(45deg);
 }

@@ -1,10 +1,10 @@
-import { type CSSProperties, useEffect, useState } from 'react';
-import presi from './imagenes/fichas/1-cuerpo.webp';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import santini from './imagenes/fichas/1-cuerpo.webp';
 import { Nanduti } from './piezas';
-import { puedeSonar, sonarPresentacion, sonidoActivo } from './sonidos';
+import { puedeSonar, RISA, sonarPresentacion, sonidoActivo } from './sonidos';
 
-/** Lo que dura la animación, con el fundido del final. Los momentos están en estilo.css. */
-const DURACION = 4_100;
+/** Lo que dura la animación, con el fundido del final. Los momentos están en estilos/inicio.css. */
+const DURACION = 5_150;
 /** Con internet lenta se empieza igual, aunque el personaje no haya terminado de llegar. */
 const ESPERA_IMAGEN = 2_500;
 
@@ -16,12 +16,29 @@ const BORDE: Punto[] = [
 const MEDIO: Punto[] = [
   [164, 158], [198, 146], [244, 152], [256, 190], [246, 240], [208, 250], [160, 238], [150, 200],
 ];
-/** Los pedazos en que se quiebra el cuadrado: ocho del borde y cuatro del medio. */
-const PEDAZOS: Punto[][] = [
+/** Las piezas con que se arma el cuadrado: ocho del borde y cuatro del medio. */
+const PIEZAS: Punto[][] = [
   ...BORDE.map((p, i) => [p, BORDE[(i + 1) % 8]!, MEDIO[(i + 1) % 8]!, MEDIO[i]!]),
   ...[0, 2, 4, 6].map((i) => [MEDIO[i]!, MEDIO[i + 1]!, MEDIO[(i + 2) % 8]!, CENTRO]),
 ];
 const enTexto = (puntos: readonly Punto[]) => puntos.map((p) => p.join(' ')).join(' L');
+/** Por dónde se quiebra la tapa, de izquierda a derecha y justo por encima de la "m". */
+const QUIEBRE: Punto[] = [
+  [105, 164], [120, 149], [135, 159], [152, 142], [169, 149], [187, 133], [203, 146], [220, 135], [236, 149], [252, 138], [267, 156], [281, 145], [295, 160],
+];
+/** Lo que queda en pie, y los trozos de la tapa que saltan. */
+const ABAJO: Punto[] = [...QUIEBRE, [295, 295], [105, 295]];
+const TROZOS: Punto[][] = [
+  [[105, 105], [140, 105], [152, 142], [135, 159], [120, 149], [105, 164]],
+  [[140, 105], [178, 105], [187, 133], [169, 149], [152, 142]],
+  [[178, 105], [214, 105], [220, 135], [203, 146], [187, 133]],
+  [[214, 105], [256, 105], [252, 138], [236, 149], [220, 135]],
+  [[256, 105], [295, 105], [295, 160], [281, 145], [267, 156], [252, 138]],
+];
+/** La pared de atrás del cuadrado, que se ve por el hueco. */
+const FONDO: Punto[] = [
+  [116, 172], [116, 146], [129, 133], [144, 143], [160, 127], [178, 135], [196, 121], [213, 132], [229, 124], [246, 134], [261, 125], [274, 141], [284, 136], [284, 172],
+];
 /** La "m" del cartel de la fachada: dos arcos redondos con las patas rectas. */
 const LETRA = 'M156 246V190a22 22 0 0 1 44 0V246M200 190a22 22 0 0 1 44 0V246';
 
@@ -48,9 +65,70 @@ const Estrella = ({ x, y, r, t }: { x: number; y: number; r: number; t: number }
   />
 );
 
+/** Los "JA" que saltan alrededor, uno por sílaba: también se entiende la risa cuando no hay sonido. */
+const JAS = [
+  { texto: '¡MUA', x: 84, y: 66, giro: -14, talla: 32 },
+  { texto: 'JA', x: 312, y: 50, giro: 10, talla: 30 },
+  { texto: 'JA', x: 70, y: 112, giro: -8, talla: 28 },
+  { texto: 'JA', x: 330, y: 92, giro: 14, talla: 26 },
+  { texto: 'JA', x: 88, y: 20, giro: -4, talla: 24 },
+  { texto: 'JAAA!', x: 312, y: 138, giro: -6, talla: 30 },
+];
+
+/** Un sacudón por cada sílaba: de `quieto` a `riendo` y de vuelta. */
+function reir(parte: Element | null, quieto: Keyframe, riendo: Keyframe) {
+  const cuadros = RISA.silabas.flatMap(({ t, dura }) => [
+    { ...quieto, offset: t / RISA.dura },
+    { ...riendo, offset: (t + 0.05) / RISA.dura },
+    { ...riendo, offset: (t + dura * 0.7) / RISA.dura },
+    { ...quieto, offset: (t + dura) / RISA.dura },
+  ]);
+  parte?.animate(cuadros, { delay: RISA.inicio * 1000, duration: RISA.dura * 1000 });
+}
+
+/**
+ * Santini Peñini partido en cabeza y cuerpo, para que se ría moviendo los hombros. Los ojos y la boca
+ * abierta van dibujados encima, en la misma cuadrícula de 3 × 3 de su pixel art.
+ */
+function Santini() {
+  const cabeza = useRef<SVGGElement>(null);
+  const cuerpo = useRef<SVGGElement>(null);
+  const boca = useRef<SVGGElement>(null);
+  useEffect(() => {
+    reir(cabeza.current, { transform: 'none' }, { transform: 'translateY(3px) rotate(-5deg)' });
+    reir(cuerpo.current, { transform: 'none' }, { transform: 'translateY(-7px)' });
+    reir(boca.current, { opacity: 0, transform: 'scaleY(.3)' }, { opacity: 1, transform: 'none' });
+  }, []);
+  return (
+    <>
+      <clipPath id="carga-cabeza">
+        <path d="M50 0H215V112L187 117L179 131L171 138L164 144L157 153H133L121 149L111 144L103 138L91 137L87 120L50 118Z" />
+      </clipPath>
+      <clipPath id="carga-cuerpo">
+        <path d="M0 112L86 116L91 132L103 133L112 139L122 144L133 147H157L163 138L171 132L180 126L188 112H264V382H0Z" />
+      </clipPath>
+      <g ref={cuerpo} className="cuerpo">
+        <image href={santini} width="264" height="382" clipPath="url(#carga-cuerpo)" />
+      </g>
+      <g ref={cabeza} className="cabeza">
+        <image href={santini} width="264" height="382" clipPath="url(#carga-cabeza)" />
+        <path d="M108 84H132V88H108ZM156 84H175V88H156Z" fill="#fff" />
+        <path className="pupilas" d="M115 84H124V88H115ZM161 84H170V88H161Z" fill="#1b1420" />
+        <g ref={boca} className="boca">
+          <path d="M117 115H165V127H162V133H156V139H147V142H135V139H126V133H120V127H117Z" fill="#5c2018" />
+          <path d="M120 118H162V127H159V130H153V136H144V139H138V136H129V130H123V127H120Z" fill="#33090d" />
+          <path d="M120 118H162V124H120Z" fill="#fff6ea" />
+          <path d="M135 133H150V136H144V139H138V136H135Z" fill="#d0605a" />
+        </g>
+      </g>
+    </>
+  );
+}
+
 /**
  * Presentación al abrir la página: se arma el cuadrado con la "m", lo cruza una moneda como estrella
- * fugaz, se quiebra y sale el Presi Corrupto. Se salta tocando la pantalla o con una tecla.
+ * fugaz, se le rompe la tapa y se asoma Santini Peñini, que mira y se ríe. Se salta tocando la pantalla
+ * o con una tecla.
  * Los navegadores suelen bloquear el sonido hasta el primer toque: ahí se ofrece verla de nuevo con sonido.
  */
 export function Carga({ cerrar }: { cerrar: () => void }) {
@@ -74,7 +152,7 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
       if (e.key !== 'Tab' && !(e.target instanceof HTMLButtonElement)) cerrar();
     };
     const imagen = new Image();
-    imagen.src = presi;
+    imagen.src = santini;
     imagen.decode().then(empezar, empezar);
     const tope = setTimeout(empezar, ESPERA_IMAGEN);
     addEventListener('keydown', tecla);
@@ -111,16 +189,23 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
               <stop stopColor="#ffc83a" stopOpacity="0" />
               <stop offset="1" stopColor="#fff3c4" />
             </linearGradient>
-            <radialGradient id="carga-luz">
-              <stop offset=".2" stopColor="#fff3c4" />
-              <stop offset=".6" stopColor="#ffc83a" stopOpacity=".6" />
-              <stop offset="1" stopColor="#ffc83a" stopOpacity="0" />
-            </radialGradient>
             <clipPath id="carga-cuadrado">
               <rect x="110" y="110" width="180" height="180" rx="42" />
             </clipPath>
-            {PEDAZOS.map((p, i) => (
-              <clipPath key={i} id={`carga-pedazo-${i}`}>
+            <clipPath id="carga-abajo">
+              <path d={`M${enTexto(ABAJO)}Z`} />
+            </clipPath>
+            {/* Hasta el fondo del cuadrado: lo de más abajo del personaje no asoma. */}
+            <clipPath id="carga-hueco">
+              <path d="M60-90H340V150H290V284H110V150H60Z" />
+            </clipPath>
+            {PIEZAS.map((p, i) => (
+              <clipPath key={i} id={`carga-pieza-${i}`}>
+                <path d={`M${enTexto(p)}Z`} />
+              </clipPath>
+            ))}
+            {TROZOS.map((p, i) => (
+              <clipPath key={i} id={`carga-trozo-${i}`}>
                 <path d={`M${enTexto(p)}Z`} />
               </clipPath>
             ))}
@@ -128,37 +213,67 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
 
           <rect className="contorno" x="110" y="110" width="180" height="180" rx="42" pathLength="1" fill="none" stroke="#2bd98e" strokeWidth="5" />
 
-          <circle className="destello" cx="200" cy="200" r="120" fill="url(#carga-luz)" />
-          <image className="presi" href={presi} x="117.5" y="68" width="165" height="262.5" />
-
-          {PEDAZOS.map((p, i) => {
+          {PIEZAS.map((p, i) => {
             const x = p.reduce((s, q) => s + q[0], 0) / p.length;
             const y = p.reduce((s, q) => s + q[1], 0) / p.length;
-            const lejos = i < 8 ? 2.6 : 9;
+            const lejos = i < 8 ? 1.3 : 4.5;
             const estilo = {
               transformOrigin: `${x}px ${y}px`,
               '--x': `${(x - 200) * lejos}px`,
               '--y': `${(y - 200) * lejos}px`,
-              '--giro': `${(i % 2 ? 1 : -1) * (110 + i * 17)}deg`,
+              '--giro': `${(i % 2 ? 1 : -1) * (44 + i * 7)}deg`,
               '--orden': i,
             } as CSSProperties;
             return (
-              <g key={i} className="pedazo" style={estilo}>
-                <g clipPath={`url(#carga-pedazo-${i})`}>
+              <g key={i} className="pieza" style={estilo}>
+                <g clipPath={`url(#carga-pieza-${i})`}>
                   <Cuadrado />
                 </g>
               </g>
             );
           })}
 
-          {/* Entero, para que no se noten las uniones hasta que se quiebra. */}
-          <g className="entero">
-            <Cuadrado />
-            <g className="grietas" clipPath="url(#carga-cuadrado)" fill="none" stroke="#0d2624" strokeWidth="3" strokeLinejoin="round">
-              {MEDIO.map((m, i) => (
-                <path key={i} pathLength="1" d={`M${enTexto(i % 2 ? [m, BORDE[i]!] : [CENTRO, m, BORDE[i]!])}`} />
+          <g className="camara">
+            <g className="caja">
+              <path d={`M${enTexto(FONDO)}Z`} fill="#0a4a35" stroke="#0fa566" strokeWidth="3" strokeLinejoin="round" />
+              {TROZOS.map((_, i) => (
+                <g key={i} className="trozo" style={{ transformOrigin: `${125 + i * 38}px 130px`, '--lado': i - 2 } as CSSProperties}>
+                  <g clipPath={`url(#carga-trozo-${i})`}>
+                    <Cuadrado />
+                  </g>
+                </g>
               ))}
-              <path pathLength="1" d={`M${enTexto(MEDIO)}Z`} />
+              <g clipPath="url(#carga-hueco)">
+                <g className="asomado">
+                  <g transform="translate(98.5 -28) scale(.7)">
+                    <Santini />
+                  </g>
+                </g>
+              </g>
+              <g clipPath="url(#carga-abajo)">
+                <Cuadrado />
+              </g>
+              <g clipPath="url(#carga-cuadrado)">
+                <path d={`M${enTexto(QUIEBRE)}`} fill="none" stroke="#0a7a4a" strokeWidth="7" strokeLinejoin="round" />
+                <path d={`M${enTexto(QUIEBRE)}`} fill="none" stroke="#c9ffe4" strokeWidth="2.5" strokeLinejoin="round" />
+              </g>
+              {/* Entero, para que no se noten las uniones hasta que se rompe. */}
+              <g className="entero">
+                <Cuadrado />
+                <g className="grietas" clipPath="url(#carga-cuadrado)" fill="none" stroke="#0d2624" strokeWidth="3" strokeLinejoin="round">
+                  <path pathLength="1" d={`M${enTexto(QUIEBRE.slice(0, 7).reverse())}M187 133L178 108`} />
+                  <path pathLength="1" d={`M${enTexto(QUIEBRE.slice(6))}M252 138L258 108`} />
+                </g>
+              </g>
+            </g>
+            <g className="font-rotulo" fill="#ffc83a" stroke="#0d2624" strokeWidth="6" strokeLinejoin="round" paintOrder="stroke" textAnchor="middle">
+              {JAS.map(({ texto, x, y, giro, talla }, i) => (
+                <g key={i} transform={`translate(${x} ${y}) rotate(${giro})`}>
+                  <text className="ja" fontSize={talla} style={{ animationDelay: `${RISA.inicio + RISA.silabas[i]!.t}s` }}>
+                    {texto}
+                  </text>
+                </g>
+              ))}
             </g>
           </g>
 
