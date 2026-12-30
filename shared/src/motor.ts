@@ -655,6 +655,13 @@ function salirDeSubasta(m: Mesa, j: Jugador): void {
   m.eventos.push({ tipo: 'fueraDeSubasta', jugador: j.id });
 }
 
+/** Se cae la mejor oferta: quienes habían quedado afuera vuelven a poder ofertar. */
+function anularOferta(m: Mesa, subasta: EnSubasta): void {
+  subasta.mejor = null;
+  subasta.fuera = [];
+  subasta.vence = m.ahora + DURACION_SUBASTA;
+}
+
 /** Quienes todavía pueden ofertar, incluido el que va ganando. */
 function postores(e: Estado, subasta: EnSubasta): string[] {
   const todos =
@@ -926,12 +933,7 @@ function sacarDeInterrupciones(m: Mesa, id: string): void {
     if (i.tipo === 'deuda') return i.deudor !== id && i.acreedor !== id;
     if (i.tipo === 'herencia') return i.jugador !== id;
     if (i.tipo !== 'subasta') i.pedidos = i.pedidos.filter((p) => p.jugador !== id);
-    if (i.tipo !== 'avisoCasas' && i.mejor?.jugador === id) {
-      // Se cayó la oferta que los había dejado afuera: vuelven a poder ofertar.
-      i.mejor = null;
-      i.fuera = [];
-      i.vence = m.ahora + DURACION_SUBASTA;
-    }
+    if (i.tipo !== 'avisoCasas' && i.mejor?.jugador === id) anularOferta(m, i);
     return true;
   });
   if (interrupcionActual(m.e) !== antes) reanudar(m);
@@ -983,6 +985,9 @@ function normalizar(m: Mesa): void {
     ) {
       cerrarInterrupcion(m);
       repartirCasas(m, i.pedidos);
+    } else if ('mejor' in i && i.mejor && jugadorDe(m.e, i.mejor.jugador).efectivo < i.mejor.monto) {
+      // En el medio hubo otra subasta (alguien quebró) y ahí gastó lo que había ofrecido acá.
+      anularOferta(m, i);
     } else if ((i.tipo === 'subasta' || i.tipo === 'subastaCasa') && subastaDecidida(m.e, i)) {
       cerrarSubasta(m, i);
     } else {
