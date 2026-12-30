@@ -1,35 +1,7 @@
-import { useEffect, useState } from 'react';
-import type { Suceso } from './conexion';
+import { formatearGs, MULTA_CARCEL } from '@malo-bank/shared';
 import { usePartida } from './contexto';
-import { COLORES, Ficha } from './piezas';
-
-const DURACION = 4_200;
-const PIEL = '#d99a6c';
-const PIEL_SOMBRA = '#b97a50';
-const LINEA = '#0d2624';
-
-/** Jugador que se muestra yendo a la Cárcel, o `null`. */
-export function useIdaCarcel(historia: Suceso[]) {
-  const [visible, setVisible] = useState<{ id: number; jugador: string } | null>(null);
-  const ultimo = historia.findLastIndex((s) => s.evento.tipo === 'preso');
-  const id = historia[ultimo]?.id;
-
-  useEffect(() => {
-    const suceso = historia[ultimo];
-    if (suceso?.evento.tipo !== 'preso') return;
-    const { jugador } = suceso.evento;
-    setVisible({ id: suceso.id, jugador });
-    // Solo importa cuándo alguien nuevo va preso, no cada cambio de la historia.
-  }, [id]);
-
-  useEffect(() => {
-    if (!visible) return;
-    const t = setTimeout(() => setVisible(null), DURACION);
-    return () => clearTimeout(t);
-  }, [visible]);
-
-  return { visible, cerrar: () => setVisible(null) };
-}
+import { letra } from './EscenasComun';
+import { CUERPOS } from './piezas';
 
 function Escudo({ x, y, sol }: { x: number; y: number; sol: boolean }) {
   return (
@@ -51,92 +23,78 @@ function Escudo({ x, y, sol }: { x: number; y: number; sol: boolean }) {
   );
 }
 
-function Preso({ nombre, indice }: { nombre: string; indice: number }) {
-  const color = COLORES[indice];
+/** El personaje, de la cintura para arriba. Con el flash le aparece el traje a rayas. */
+function Preso({ indice }: { indice: number }) {
+  const imagen = { href: CUERPOS[indice], x: 57, y: 62, width: 288, height: 417 };
   return (
-    <g className="preso" stroke={LINEA} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-      {/* Campera inflada */}
-      <path d="M128 420C118 330 122 268 158 246L200 236 242 246C278 268 282 330 272 420Z" fill="#34435a" />
-      <path d="M146 262C120 282 106 330 112 372Q116 388 134 384L160 360 152 300Z" fill="#3d4e68" />
-      <path d="M254 262C280 282 294 330 288 372Q284 388 266 384L240 360 248 300Z" fill="#3d4e68" />
-      <g fill="none" stroke="#1d293b" strokeWidth="2.5">
-        <path d="M160 272Q200 284 240 272M158 296Q200 308 242 296M126 300Q138 308 152 304M117 326Q132 336 152 330M112 352Q130 362 154 354M274 300Q262 308 248 304M283 326Q268 336 248 330M288 352Q270 362 246 354M200 250V420" />
-      </g>
-      <path d="M170 250Q168 228 178 220H222Q232 228 230 250Q200 266 170 250Z" fill="#2a374b" />
-
-      <g className="cabeza">
-        <path d="M184 214H216V236Q200 248 184 236Z" fill={PIEL_SOMBRA} stroke="none" />
-        <ellipse cx="152" cy="172" rx="9" ry="14" fill={PIEL} />
-        <ellipse cx="248" cy="172" rx="9" ry="14" fill={PIEL} />
-        <path d="M154 140Q152 206 172 222Q200 240 228 222Q248 206 246 140Z" fill={PIEL} />
-        {/* Barba de varios días */}
-        <path d="M157 190Q162 226 200 231Q238 226 243 190Q232 208 200 207Q168 208 157 190Z" fill="#8a5a3c" opacity=".45" stroke="none" />
-        {/* Ojos caídos */}
-        <ellipse cx="180" cy="172" rx="10" ry="8" fill="#fff" strokeWidth="2" />
-        <ellipse cx="220" cy="172" rx="10" ry="8" fill="#fff" strokeWidth="2" />
-        <circle cx="181" cy="175" r="3.6" fill={LINEA} stroke="none" />
-        <circle cx="219" cy="175" r="3.6" fill={LINEA} stroke="none" />
-        <path d="M168 174Q176 162 192 169V161H168ZM232 174Q224 162 208 169V161H232Z" fill={PIEL} stroke="none" />
-        <path d="M168 174Q177 164 192 169M232 174Q223 164 208 169" fill="none" strokeWidth="2.5" />
-        <path d="M172 184Q180 189 189 184M228 184Q220 189 211 184" fill="none" stroke={PIEL_SOMBRA} strokeWidth="2.5" />
-        <path d="M167 160 191 152M233 160 209 152" fill="none" strokeWidth="5" />
-        <path d="M200 176Q190 194 196 196H205" fill="none" strokeWidth="2.5" />
-        <path d="M185 215Q200 205 215 215" fill="none" strokeWidth="3.5" />
-        {/* Gorro del color de su ficha */}
-        <path d="M150 144Q146 92 200 90Q254 92 250 144Z" fill={color} />
-        <rect x="145" y="132" width="110" height="19" rx="8" fill={color} />
-        <path d="M162 134V149M178 134V149M222 134V149M238 134V149" stroke="#fff" strokeWidth="2" opacity=".5" />
-        <Ficha indice={indice} x={184} y={96} width={32} height={32} stroke="none" />
-      </g>
-
-      {/* Cartel de la foto */}
-      <rect x="126" y="306" width="148" height="72" rx="6" fill="#0d2624" />
-      <g stroke="none" textAnchor="middle" fill="#fff">
-        <text x="200" y="326" fontSize="13" fill="#2bd98e" fontWeight="700">MALO BANK</text>
-        <text x="200" y="352" fontSize={nombre.length > 12 ? 13 : 23} className="font-rotulo">{nombre}</text>
-        <text x="200" y="370" fontSize="12">Multa: Gs. 25.000</text>
-      </g>
-      <g fill={PIEL}>
-        <path d="M112 336Q112 326 122 327L134 329Q139 332 134 336Q140 339 134 343Q139 347 133 350Q136 356 128 357Q112 358 112 346Z" />
-        <path d="M288 336Q288 326 278 327L266 329Q261 332 266 336Q260 339 266 343Q261 347 267 350Q264 356 272 357Q288 358 288 346Z" />
+    <g className="preso">
+      <defs>
+        {/* Solo lo oscuro, que es la ropa: la piel, la camisa y los billetes quedan sin rayas. */}
+        <filter id="preso-ropa" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -4 0 0 2.4 0" />
+        </filter>
+        <mask id="preso-traje" maskUnits="userSpaceOnUse" x="0" y="224" width="400" height="180">
+          <image {...imagen} filter="url(#preso-ropa)" />
+        </mask>
+        <pattern id="preso-rayas" width="10" height="26" patternUnits="userSpaceOnUse">
+          <rect width="10" height="13" fill="#f3f0e4" />
+        </pattern>
+      </defs>
+      <g className="encoge">
+        <image {...imagen} />
+        <rect className="rayas" y="224" width="400" height="180" fill="url(#preso-rayas)" mask="url(#preso-traje)" />
+        <g className="sudor" fill="#6fc3ee" stroke="#0d2624" strokeWidth="1.5">
+          <path d="M124 118q9 14 0 18t0-18Z" />
+          <path d="M278 104q9 14 0 18t0-18Z" />
+        </g>
       </g>
     </g>
   );
 }
 
-/** Ocupa todo el tablero. Los botones del costado se siguen pudiendo usar. */
-export function IdaCarcel({ jugador, cerrar }: { jugador: string; cerrar: () => void }) {
+/** Foto policial del jugador que va preso: flash, caen las rejas y sale el sello. */
+export function IdaCarcel({ jugador }: { jugador: string }) {
   const { nombre, indice } = usePartida();
+  const quien = nombre(jugador);
   return (
-    <div className="ida-carcel absolute inset-0 z-30 cursor-pointer overflow-hidden rounded-[1.2%]" onClick={cerrar} aria-hidden>
-      <svg viewBox="0 0 400 400" className="escena size-full bg-[#eef5f2]">
-        {[0, 1, 2, 3].flatMap((f) =>
-          [0, 1, 2, 3, 4].map((c) => (
-            <Escudo key={`${f}-${c}`} x={c * 92 + (f % 2 ? 16 : -30) + 30} y={92 + f * 96} sol={(f + c) % 2 === 0} />
-          )),
-        )}
-        <rect width="400" height="42" fill="#024f48" />
-        <text x="200" y="28" textAnchor="middle" fontSize="18" fill="#fff" className="font-rotulo">
-          DEPARTAMENTO DE MALOS PAGADORES
-        </text>
-        <Preso nombre={nombre(jugador)} indice={indice(jugador)} />
-        <rect className="flash" width="400" height="400" fill="#fff" />
-        <g className="rejas" fill="#5c7470" stroke="#0d2624" strokeWidth="2.5">
-          {[20, 92, 164, 236, 308, 380].map((x) => (
-            <rect key={x} x={x - 7} y="-20" width="14" height="440" rx="5" />
+    <g className="ida-carcel">
+      {/* Todo sobra un poco de los bordes, para cuando tiembla. */}
+      <rect x="-10" y="-10" width="420" height="420" fill="#e4eeea" />
+      {[0, 1, 2, 3].flatMap((f) =>
+        [0, 1, 2, 3, 4].map((c) => (
+          <Escudo key={`${f}-${c}`} x={c * 92 + (f % 2 ? 46 : 0)} y={92 + f * 96} sol={(f + c) % 2 === 0} />
+        )),
+      )}
+      <rect x="-10" y="-10" width="420" height="52" fill="#024f48" />
+      <text x="200" y="28" textAnchor="middle" fontSize="18" fill="#fff" className="titulo font-rotulo">
+        DEPARTAMENTO DE MALOS PAGADORES
+      </text>
+      <Preso indice={indice(jugador)} />
+      <rect className="frio" x="-10" y="-10" width="420" height="420" fill="#a6bbe6" />
+      <rect className="flash" width="400" height="400" fill="#fff" />
+      <g className="rejas">
+        <g className="sacudida" fill="#5c7470" stroke="#0d2624" strokeWidth="2.5">
+          {[50, 150, 250, 350].map((x) => (
+            <rect key={x} x={x - 8} y="-20" width="16" height="440" rx="5" />
           ))}
-          <rect x="-10" y="56" width="420" height="16" />
-          <rect x="-10" y="384" width="420" height="16" />
+          <rect x="-10" y="50" width="420" height="16" />
+          <rect x="-10" y="380" width="420" height="16" />
         </g>
-        <g className="sello">
-          <g transform="rotate(-7 200 268)">
-            <rect x="42" y="236" width="316" height="64" rx="8" fill="#ffc83a" stroke="#0d2624" strokeWidth="5" />
-            <text x="200" y="283" textAnchor="middle" fontSize="43" fill="#0d2624" className="font-rotulo">
-              ¡A LA CÁRCEL!
-            </text>
-          </g>
+      </g>
+      <g className="cartel" textAnchor="middle">
+        <path d="M134 314 164 238M266 314 236 238" stroke="#0d2624" strokeWidth="3" />
+        <rect x="108" y="310" width="184" height="70" rx="6" fill="#0d2624" stroke="#fff" strokeWidth="2.5" />
+        <text x="200" y="346" fontSize={letra(quien, 168, 33)} fill="#fff" className="font-rotulo">{quien}</text>
+        <text x="200" y="369" fontSize="16" fontWeight="700" fill="#2bd98e">Multa: {formatearGs(MULTA_CARCEL)}</text>
+      </g>
+      <g className="sello">
+        <g transform="rotate(-4 200 44)">
+          <rect x="42" y="14" width="316" height="60" rx="8" fill="#ffc83a" stroke="#0d2624" strokeWidth="5" />
+          <text x="200" y="59" textAnchor="middle" fontSize="43" fill="#0d2624" className="font-rotulo">
+            ¡A LA CÁRCEL!
+          </text>
         </g>
-      </svg>
-    </div>
+      </g>
+    </g>
   );
 }
