@@ -313,7 +313,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:where([data-quieto]) {
   .ficha,
   .personaje,
   .caminata,

@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useAnimado } from './movimiento';
 import { Caminata, CUERPOS, Personaje } from './piezas';
 
 /** Todo se mide en `cqw`: el ancho del dibujo de la fachada, que crece y se achica con ellos. */
@@ -206,7 +207,7 @@ function Paseo() {
 
 /** Los personajes pasean por la vereda del banco y charlan de a dos. Con menos movimiento, quedan parados en fila. */
 export function Vereda() {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return <Paseo />;
+  if (useAnimado()) return <Paseo />;
   return (
     <div className="absolute bottom-[3%] left-[5%] flex gap-2" aria-hidden>
       {TODOS.map((i) => (

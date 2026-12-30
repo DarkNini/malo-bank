@@ -93,3 +93,9 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** parado, el inicio tenía un alto mínimo de 952 px, más que casi cualquier celular; acostado, el formulario no entraba con la barra del navegador a la vista. Además, la pantalla completa y la aplicación instalada trababan el giro en horizontal.
 - **Arreglo:** PR 9: el formulario ocupa lo suyo y la fachada lo que sobra; con poco alto se achica (`corto` y `petiso`). Ya no se traba el giro.
 - **Para que no se repita:** se prueba también con poco alto (360×560 y 640×280), que es lo que deja la barra del navegador, no solo con la pantalla entera.
+
+### E-14 · Sin presentación y con los personajes quietos en una compu de oficina (2026-12-30)
+- **Qué pasó:** en la compu del trabajo de Dani no salía la presentación y los personajes del inicio estaban parados, igual en Chrome, Edge y Brave.
+- **Causa:** con `prefers-reduced-motion` (en Windows, "Efectos de animación" apagado) el juego apaga sus animaciones, pero no lo decía ni dejaba prenderlas.
+- **Arreglo:** PR 11: el inicio muestra "Ver animaciones" y el engranaje tiene su llave (`client/src/movimiento.ts`).
+- **Para que no se repita:** si el juego apaga algo por un ajuste del equipo, lo dice en pantalla y deja prenderlo. Se prueba también con `reducedMotion: 'reduce'`.

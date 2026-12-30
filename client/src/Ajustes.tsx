@@ -6,7 +6,7 @@ import { Icono } from './Iconos';
 /** El menú se guarda solo después de este tiempo sin uso, en milisegundos. */
 const ESPERA = 5_000;
 /** Lo que ocupa el menú entero, con su separación, en píxeles. */
-const ALTO = 250;
+const ALTO = 294;
 const RENGLON = 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-semibold hover:bg-humo';
 
 /** La ruedita: guarda lo que casi no se toca, para que no ocupe pantalla. */

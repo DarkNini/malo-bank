@@ -48,6 +48,8 @@
 @custom-variant petiso (@media (orientation: landscape) and (width >= 35rem) and (height < 22rem));
 /* Celular parado con poco alto. */
 @custom-variant corto (@media (orientation: portrait) and (width < 64rem) and (height < 46rem));
+/* Animaciones apagadas, por el equipo o en el juego (movimiento.ts). */
+@custom-variant quieto (:where([data-quieto]) &);
 
 @layer base {
   html,

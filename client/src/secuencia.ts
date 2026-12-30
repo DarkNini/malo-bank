@@ -1,6 +1,7 @@
 import { DURACION_DADOS, duracionPaso, type EstadoPublico, haceRetroceder, type Interrupcion, interrupcionActual, LECTURA_CARTA, POSICION_CARCEL, TABLERO } from '@malo-bank/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { Suceso } from './conexion';
+import { animado } from './movimiento';
 
 /**
  * El plazo de una subasta (15 s) o de un aviso de casas (10 s) ya corre en el servidor. Esto es lo máximo que
@@ -149,7 +150,7 @@ export class Director {
   }
 }
 
-const sinAnimaciones = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sinAnimaciones = () => document.hidden || !animado();
 
 /** `null` mientras no hay partida. */
 export function useSecuencia(partida: EstadoPublico | null, historia: Suceso[]): Secuencia | null {

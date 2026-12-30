@@ -3,6 +3,7 @@ import { interrupcionActual } from '@malo-bank/shared';
 import { AvisoGiro, AvisoIphone } from './Avisos';
 import { Carga } from './Carga';
 import { Controles } from './Controles';
+import { alternarAnimaciones, animado } from './movimiento';
 import { type Pista, pieza, ponerPista } from './musica';
 import { sonarEventos } from './sonidos';
 import { type Suceso, useMesa } from './conexion';
@@ -19,8 +20,13 @@ export function App() {
   const mesa = useMesa();
   const { sala, yo } = mesa;
   const pantalla = !sala || !yo ? 'inicio' : sala.partida ? 'juego' : 'espera';
-  const [cargando, setCargando] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [cargando, setCargando] = useState(animado);
   const terminarCarga = useCallback(() => setCargando(false), []);
+  /** Quien recién prende las animaciones no vio la presentación: se la muestra, y suena gracias a ese toque. */
+  const animar = () => {
+    alternarAnimaciones();
+    setCargando(true);
+  };
   // En el celular la pantalla anterior puede haber quedado desplazada.
   useEffect(() => {
     scrollTo(0, 0);
@@ -73,7 +79,7 @@ export function App() {
         <div className="flex min-h-full flex-col">
           <AvisoIphone />
           <div className="pantalla-inicio relative flex grow flex-col">
-            <Controles />
+            <Controles animar={animar} />
             <Inicio mesa={mesa} tapado={cargando} />
           </div>
         </div>

@@ -62,7 +62,7 @@ body:has(.pantalla-inicio) {
   animation: aviso-girar 2.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
+:where([data-quieto]) {
   .ruedita,
   .ajustes,
   .aviso-giro * {
