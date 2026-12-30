@@ -20,7 +20,7 @@ import { usePartida } from './contexto';
 import { EnCurso, JuegaOtro, Renglon } from './EnCurso';
 import { COLORES, Ficha } from './piezas';
 import { Subasta } from './Subasta';
-import { nombreCorto } from './textos';
+import { nombreCorto, textoFinal } from './textos';
 
 const Titular = ({ children }: { children: ReactNode }) => (
   <h2 className="font-rotulo text-2xl leading-tight">{children}</h2>
@@ -270,7 +270,7 @@ function Final({ ganadores, organizo, jugarOtra }: { ganadores: string[]; organi
     .sort((a, b) => b.fortuna - a.fortuna);
   return (
     <div className="flex flex-col gap-2 lg:gap-3">
-      <Titular>{ganadores.includes(yo) ? '¡Ganaste!' : `Ganó ${ganadores.map(nombre).join(' y ')}`}</Titular>
+      <Titular>{ganadores.length === 1 && ganadores[0] === yo ? '¡Ganaste!' : textoFinal(ganadores, nombre)}</Titular>
       <ol className="flex flex-col gap-1.5">
         {tabla.map((j) => (
           <li key={j.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${ganadores.includes(j.id) ? 'bg-menta' : 'bg-humo'}`}>

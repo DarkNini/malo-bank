@@ -104,6 +104,7 @@ export type FaseTurno =
   | { tipo: 'comprar'; titulo: number }
   | { tipo: 'elegirCarta'; monto: number }
   | { tipo: 'fin' }
+  /** Con más de un ganador es un empate: terminaron el tiempo con la misma fortuna. */
   | { tipo: 'terminada'; ganadores: string[] };
 
 /** Lo que interrumpe al turno hasta resolverse. Se atiende siempre la última. */

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { usePartida } from './contexto';
 import { Billete, letra } from './EscenasComun';
 import { CONTENTOS, CUERPOS } from './piezas';
+import { textoFinal } from './textos';
 
 const COLORES_BILLETE = ['#2bd98e', '#ffc83a', '#35a7e0', '#f07c1c', '#ff8fb8'];
 /** Lugar, demora y duración de cada billete que cae: parecen al azar, pero son siempre los mismos. */
@@ -50,12 +51,11 @@ function Lluvia({ adelante = false }: { adelante?: boolean }) {
   ));
 }
 
-/** Podio para quien ganó, o para todos los que empataron, con su fortuna y lluvia de guaraníes. */
+/** Podio para quien ganó, con su fortuna, corona y lluvia de guaraníes. Si empataron suben todos, sin corona. */
 export function Ganador({ ganadores }: { ganadores: string[] }) {
   const { e, nombre, indice } = usePartida();
   const varios = ganadores.length > 1;
-  const nombres = new Intl.ListFormat('es').format(ganadores.map(nombre));
-  const titular = varios ? `¡Empate! Ganan ${nombres}` : `¡Ganó ${nombres}!`;
+  const titular = `¡${textoFinal(ganadores, nombre)}!`;
   const fortuna = formatearGs(fortunaNeta(e, ganadores[0]!));
   // Si se terminó el tiempo, los que siguen acompañan. Quien quebró no sube al podio.
   const siguen = varios
@@ -109,11 +109,13 @@ export function Ganador({ ganadores }: { ganadores: string[] }) {
           <g key={id} className="campeon" style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
             <g className="festeja" style={{ animationDelay: `${1.2 + i * 0.2}s` }}>
               <Parado indice={indice(id)} x={x} y={308} ancho={ancho} festeja />
-              <g transform={`translate(${x - 1} ${319 - ancho * 1.42}) scale(${ancho / 160})`}>
-                <g className="corona">
-                  <Corona />
+              {!varios && (
+                <g transform={`translate(${x - 1} ${319 - ancho * 1.42}) scale(${ancho / 160})`}>
+                  <g className="corona">
+                    <Corona />
+                  </g>
                 </g>
-              </g>
+              )}
             </g>
           </g>
         );

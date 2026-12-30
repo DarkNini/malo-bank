@@ -93,6 +93,12 @@ export function textoEfecto(e: EfectoCarta): string {
   }
 }
 
+/** Cómo terminó la partida: con la misma fortuna es un empate, no gana nadie. */
+export function textoFinal(ganadores: string[], nombre: (id: string) => string): string {
+  const nombres = new Intl.ListFormat('es').format(ganadores.map(nombre));
+  return ganadores.length > 1 ? `Empate entre ${nombres}` : `Ganó ${nombres}`;
+}
+
 /** Una línea para la historia, o `null` si otro suceso ya lo cuenta. */
 export function textoEvento(e: Evento, nombre: (id: string) => string): string | null {
   switch (e.tipo) {
@@ -136,7 +142,7 @@ export function textoEvento(e: Evento, nombre: (id: string) => string): string |
     case 'quiebra':
       return `${nombre(e.jugador)} quebró`;
     case 'fin':
-      return `Ganó ${e.ganadores.map(nombre).join(' y ')}`;
+      return textoFinal(e.ganadores, nombre);
     case 'salida':
     case 'turno':
       return null;
