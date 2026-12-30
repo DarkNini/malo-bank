@@ -123,6 +123,18 @@
     opacity: 1;
   }
 }
+@keyframes carga-llamar {
+  50% {
+    transform: scale(1.07);
+  }
+}
+/* Mientras espera el toque que deja sonar. */
+.carga .espera {
+  cursor: pointer;
+  animation:
+    carga-ver 0.3s,
+    carga-llamar 1.4s ease-in-out infinite;
+}
 .carga.lista {
   animation: carga-irse 0.3s ease-in 4.85s forwards;
 }

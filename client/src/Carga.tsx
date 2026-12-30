@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import santini from './imagenes/fichas/1-cuerpo.webp';
 import { Nanduti } from './piezas';
 import { puedeSonar, sonarPresentacion, sonidoActivo } from './sonidos';
@@ -7,6 +7,8 @@ import { puedeSonar, sonarPresentacion, sonidoActivo } from './sonidos';
 const DURACION = 5_150;
 /** Con internet lenta se empieza igual, aunque el personaje no haya terminado de llegar. */
 const ESPERA_IMAGEN = 2_500;
+/** Lo que se le da al navegador para prender el sonido después del toque. */
+const ESPERA_PERMISO = 1_000;
 
 type Punto = readonly [number, number];
 const CENTRO: Punto = [206, 194];
@@ -55,6 +57,16 @@ function Cuadrado() {
     </>
   );
 }
+
+const Moneda = () => (
+  <>
+    <circle r="23" fill="#c98a12" />
+    <circle r="20.5" fill="#ffc83a" />
+    <circle r="15" fill="none" stroke="#c98a12" strokeWidth="2" />
+    <text y="6" textAnchor="middle" fontSize="17" fill="#8a5a06" className="font-rotulo">Gs</text>
+    <path d="M-14-9A17 17 0 0 1-3-16" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+  </>
+);
 
 const Estrella = ({ x, y, r, t }: { x: number; y: number; r: number; t: number }) => (
   <path
@@ -154,13 +166,12 @@ function Santini() {
  * Presentación al abrir la página: se arma el cuadrado con la "m", lo cruza una moneda como estrella
  * fugaz, se le rompe la tapa y se asoma Santini Peñini, que mira y se ríe. Se salta tocando la pantalla
  * o con una tecla.
- * Los navegadores suelen bloquear el sonido hasta el primer toque: ahí se ofrece verla de nuevo con sonido.
+ * Va siempre con sonido. Los navegadores lo bloquean hasta el primer toque: si pasa eso, espera con la moneda
+ * en el medio a que toquen la pantalla (o una tecla) y arranca ahí. Con los sonidos apagados empieza sola.
  */
 export function Carga({ cerrar }: { cerrar: () => void }) {
-  /** Cuántas veces empezó; 0 mientras se prepara. */
-  const [vuelta, setVuelta] = useState(0);
-  const [muda, setMuda] = useState(false);
-  const lista = vuelta > 0;
+  const [paso, setPaso] = useState<'preparando' | 'espera' | 'muda' | 'suena'>('preparando');
+  const lista = paso === 'muda' || paso === 'suena';
 
   useEffect(() => {
     let vigente = true;
@@ -169,43 +180,50 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
       if (empezada) return;
       empezada = true;
       const suena = await puedeSonar();
-      if (!vigente) return;
-      setMuda(!suena);
-      setVuelta(1);
-    };
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' && !(e.target instanceof HTMLButtonElement)) cerrar();
+      if (vigente) setPaso(suena ? 'suena' : sonidoActivo() ? 'espera' : 'muda');
     };
     const imagen = new Image();
     imagen.src = santini;
     imagen.decode().then(empezar, empezar);
     const tope = setTimeout(empezar, ESPERA_IMAGEN);
-    addEventListener('keydown', tecla);
     return () => {
       vigente = false;
       clearTimeout(tope);
-      removeEventListener('keydown', tecla);
     };
-  }, [cerrar]);
+  }, []);
+
+  /** El primer toque la empieza y el siguiente la salta. Mientras se prepara no la salta: arranca con sonido. */
+  const tocar = useCallback(async () => {
+    if (lista) return cerrar();
+    if (paso === 'preparando') return;
+    setPaso((await puedeSonar(ESPERA_PERMISO)) ? 'suena' : 'muda');
+  }, [paso, lista, cerrar]);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLButtonElement) return;
+      // Que no se escriba en el nombre, que está abajo.
+      e.preventDefault();
+      // Escape no le alcanza al navegador para dejar sonar.
+      if (e.key === 'Escape') cerrar();
+      else void tocar();
+    };
+    addEventListener('keydown', tecla);
+    return () => removeEventListener('keydown', tecla);
+  }, [tocar, cerrar]);
 
   useEffect(() => {
     if (!lista) return;
-    const callar = muda ? undefined : sonarPresentacion();
+    const callar = paso === 'suena' ? sonarPresentacion() : undefined;
     const fin = setTimeout(cerrar, DURACION);
     return () => {
       clearTimeout(fin);
       callar?.();
     };
-  }, [lista, vuelta, muda, cerrar]);
-
-  const repetirConSonido = async () => {
-    await puedeSonar();
-    setMuda(false);
-    setVuelta((v) => v + 1);
-  };
+  }, [lista, paso, cerrar]);
 
   return (
-    <div key={vuelta} className={`carga fixed inset-0 z-[60] grid grid-cols-[100%] grid-rows-[100%] place-items-center overflow-hidden bg-bosque ${lista ? 'lista' : ''}`} onClick={cerrar} onMouseDown={(e) => e.preventDefault()}>
+    <div className={`carga fixed inset-0 z-[60] grid grid-cols-[100%] grid-rows-[100%] place-items-center overflow-hidden bg-bosque ${lista ? 'lista' : ''}`} onClick={() => void tocar()} onMouseDown={(e) => e.preventDefault()}>
       <Nanduti className="absolute top-1/2 left-1/2 -translate-1/2 w-[max(100vw,100vh)] max-w-none text-menta opacity-10" />
       {lista && (
         <svg viewBox="0 0 400 400" className="relative w-[min(130vw,96vh,44rem)] max-w-none overflow-visible" aria-hidden>
@@ -300,11 +318,7 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
               <path d="M-110 0L0-6V6Z" fill="#fff" opacity=".8" />
             </g>
             <g className="gira">
-              <circle r="23" fill="#c98a12" />
-              <circle r="20.5" fill="#ffc83a" />
-              <circle r="15" fill="none" stroke="#c98a12" strokeWidth="2" />
-              <text y="6" textAnchor="middle" fontSize="17" fill="#8a5a06" className="font-rotulo">Gs</text>
-              <path d="M-14-9A17 17 0 0 1-3-16" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+              <Moneda />
             </g>
           </g>
           <Estrella x={136} y={164} r={11} t={1.36} />
@@ -314,18 +328,21 @@ export function Carga({ cerrar }: { cerrar: () => void }) {
           <Estrella x={304} y={304} r={34} t={1.84} />
         </svg>
       )}
-      {lista && muda && sonidoActivo() && (
-        <button
-          className="boton absolute bottom-[max(1.25rem,5vh)] bg-white/90 text-bosque"
-          onClick={(e) => {
-            e.stopPropagation();
-            void repetirConSonido();
-          }}
-        >
-          🔊 Ver con sonido
-        </button>
+      {paso === 'espera' && (
+        <div className="espera absolute grid justify-items-center gap-6 text-center">
+          <svg viewBox="-25 -25 50 50" className="w-32 bajo:w-24" aria-hidden>
+            <Moneda />
+          </svg>
+          <p className="font-rotulo text-3xl text-white bajo:text-2xl">Tocá para empezar</p>
+        </div>
       )}
-      <button className="sr-only" onClick={cerrar}>
+      <button
+        className="sr-only"
+        onClick={(e) => {
+          e.stopPropagation();
+          cerrar();
+        }}
+      >
         Saltar la presentación
       </button>
     </div>
