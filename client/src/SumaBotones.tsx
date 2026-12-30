@@ -17,7 +17,7 @@ export function SumaBotones({ suma, disponible, cambiar }: Props) {
           <button
             key={valor}
             type="button"
-            className="boton min-h-10 bg-bosque px-1 text-lg lg:min-h-12 bajo:@[26rem]:text-[15px] text-white tabular-nums hover:bg-bosque-claro"
+            className="boton min-h-11 bg-bosque px-1 text-lg lg:min-h-12 bajo:@[26rem]:text-sm text-white tabular-nums hover:bg-bosque-claro"
             disabled={valor > disponible}
             onClick={() => cambiar(suma + valor)}
           >

@@ -11,7 +11,8 @@ import {
 } from '@malo-bank/shared';
 import { useState } from 'react';
 import { usePartida } from './contexto';
-import { Construido } from './piezas';
+import { Construido } from './Construcciones';
+import { COLORES } from './piezas';
 import { nombreCorto } from './textos';
 
 /** Terrenos donde el jugador puede construir hoy: grupos completos y sin hipotecas. */
@@ -42,7 +43,7 @@ interface Props {
 }
 
 export function Construir({ confirmar, soloCasas = false, textoConfirmar }: Props) {
-  const { e, yo, mio } = usePartida();
+  const { e, yo, mio, indice } = usePartida();
   const [lista, setLista] = useState<number[]>([]);
   const plan = lista.length > 0 ? intentar(() => planificarConstruccion(e, yo, lista)) : null;
 
@@ -65,7 +66,7 @@ export function Construir({ confirmar, soloCasas = false, textoConfirmar }: Prop
             <li key={t.numero} className="flex items-center gap-3 rounded-lg bg-humo pr-1.5">
               <span className="h-12 w-3 rounded-l-lg" style={{ background: `var(--color-${t.grupo})` }} />
               <span className="min-w-0 flex-1 truncate font-semibold">{nombreCorto(t.numero)}</span>
-              <Construido nivel={nivel} className="h-5" />
+              <Construido nivel={nivel} color={COLORES[indice(yo)]!} className="[--casa:1.3rem]" />
               <button className="boton bg-white tabular-nums" disabled={!puede(t.numero)} onClick={() => setLista([...lista, t.numero])}>
                 {nivel === HOTEL ? 'Completo' : nivel === HOTEL - 1 ? '+ Hotel' : '+ Casa'}
               </button>

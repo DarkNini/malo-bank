@@ -1,0 +1,588 @@
+/* Escenas encima del tablero. Sin animación, cada una queda quieta en su cuadro final. */
+@keyframes escena-venir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes escena-irse {
+  to {
+    opacity: 0;
+  }
+}
+.escena {
+  animation: escena-venir 0.25s ease-out;
+}
+.escena.se-va {
+  animation: escena-irse 0.25s ease-in forwards;
+}
+
+/* Movimientos que usan varias. */
+@keyframes escena-caer {
+  0% {
+    transform: translateY(-420px);
+  }
+  62% {
+    transform: none;
+  }
+  76% {
+    transform: translateY(-13px);
+  }
+}
+@keyframes escena-temblar {
+  25% {
+    transform: translate(3px, 4px);
+  }
+  50% {
+    transform: translate(-3px, -2px);
+  }
+  75% {
+    transform: translate(2px, 1px);
+  }
+}
+@keyframes escena-sellar {
+  from {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes escena-aflorar {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes escena-subir {
+  from {
+    transform: translateY(290px);
+  }
+}
+.escena :is(.sello, .embargo, .encoge, .triangulo, .remate, .cartel-hotel, .casitas, .piso, .polvo, .festeja, .corona, .billetera, .foquito, .dueno) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Ida a la Cárcel: sube el personaje, foto, traje a rayas, caen las rejas y el sello. */
+@keyframes escena-flash {
+  from {
+    opacity: 0.95;
+  }
+}
+@keyframes escena-encoger {
+  0%,
+  100% {
+    transform: scale(0.95, 0.93);
+  }
+  50% {
+    transform: translateX(2px) scale(0.955, 0.925);
+  }
+}
+@keyframes escena-tapar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes escena-sudar {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+@keyframes escena-sacudir {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: translateX(-3px);
+  }
+  8%,
+  16% {
+    transform: translateX(3px);
+  }
+}
+.ida-carcel {
+  animation: escena-temblar 0.28s linear 1.78s;
+}
+.ida-carcel .preso {
+  animation: escena-subir 0.6s cubic-bezier(0.2, 1.3, 0.5, 1) 0.15s backwards;
+}
+.ida-carcel .rayas {
+  animation: escena-aflorar 0.01s linear 1s backwards;
+}
+.ida-carcel .encoge {
+  transform: scale(0.95, 0.93);
+  transform-origin: 50% 100%;
+  transition: transform 0.3s;
+  animation: escena-encoger 0.18s linear 1.78s infinite;
+}
+.ida-carcel .sudor path {
+  opacity: 0;
+  animation: escena-sudar 1.1s ease-in 1.9s infinite;
+}
+.ida-carcel .sudor path:last-child {
+  animation-delay: 2.4s;
+}
+.ida-carcel .flash {
+  opacity: 0;
+  animation: escena-flash 0.45s ease-out 1s;
+}
+.ida-carcel .frio {
+  mix-blend-mode: multiply;
+  animation: escena-aflorar 0.4s ease-out 1.75s backwards;
+}
+.ida-carcel .rejas {
+  animation: escena-caer 0.5s ease-in 1.45s backwards;
+}
+.ida-carcel .sacudida {
+  animation: escena-sacudir 1.3s linear 2.6s infinite;
+}
+.ida-carcel .cartel {
+  animation: escena-subir 0.6s cubic-bezier(0.2, 1.3, 0.5, 1) 0.15s backwards;
+}
+.ida-carcel .titulo {
+  opacity: 0;
+  animation: escena-tapar 2.2s linear;
+}
+.ida-carcel .sello {
+  animation: escena-sellar 0.22s ease-in 2.05s backwards;
+}
+
+/* Quiebra: se van los bienes, baja la persiana, cae el barril y salen las polillas. */
+@keyframes escena-bien-volar {
+  0% {
+    transform: translate(129px, 240px) scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(210px, var(--alto)) scale(1.15) rotate(var(--giro));
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(352px, 38px) scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+}
+@keyframes escena-embolsar {
+  50% {
+    transform: translate(352px, 38px) scale(1.14);
+  }
+}
+@keyframes escena-persiana-bajar {
+  0% {
+    transform: translateY(-256px);
+  }
+  75% {
+    transform: none;
+  }
+  86% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes escena-letrero-ceder {
+  0% {
+    transform: none;
+  }
+  55% {
+    transform: rotate(9deg);
+  }
+  78% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes escena-hundirse {
+  from {
+    transform: none;
+  }
+}
+@keyframes escena-barril-caer {
+  0% {
+    transform: translateY(-330px);
+  }
+  70% {
+    transform: none;
+  }
+  82% {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+}
+@keyframes escena-revolotear {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-8deg);
+  }
+  25% {
+    transform: translate(14px, -20px) rotate(12deg);
+  }
+  50% {
+    transform: translate(-8px, -30px) rotate(-14deg);
+  }
+  75% {
+    transform: translate(-16px, -10px) rotate(10deg);
+  }
+}
+@keyframes escena-aletear {
+  50% {
+    transform: scaleX(0.3);
+  }
+}
+.quiebra {
+  animation: escena-temblar 0.28s linear 1.75s;
+}
+.quiebra .bien {
+  opacity: 0;
+  animation: escena-bien-volar 0.85s ease-in-out;
+}
+.quiebra .acreedor {
+  animation: escena-embolsar 0.3s ease-in-out 1.05s 3;
+}
+.quiebra .persiana {
+  animation: escena-persiana-bajar 0.5s ease-in 1.4s backwards;
+}
+.quiebra .letrero {
+  transform: rotate(6deg);
+  transform-origin: 34px 20px;
+  animation: escena-letrero-ceder 0.5s ease-in 1.8s backwards;
+}
+.quiebra .quebrado {
+  transform: scale(0.97, 0.93);
+  transform-origin: 129px 340px;
+  animation: escena-hundirse 0.25s ease-out 2.2s backwards;
+}
+.quiebra .barril {
+  animation: escena-barril-caer 0.45s ease-in 1.85s backwards;
+}
+.quiebra .embargo {
+  animation: escena-sellar 0.22s ease-in 2.4s backwards;
+}
+.quiebra .billetera {
+  animation: escena-aflorar 0.25s ease-out 2.5s backwards;
+}
+.quiebra .polilla {
+  animation: escena-aflorar 0.3s ease-out 2.7s backwards;
+}
+.quiebra .revolotea {
+  animation: escena-revolotear 2.6s ease-in-out infinite;
+}
+.quiebra .ala {
+  animation: escena-aletear 0.16s linear infinite;
+}
+.quiebra .pie {
+  animation: escena-subir 0.35s ease-out 0.1s backwards;
+}
+
+/* Hotel nuevo: polvo, tapial, grúa, pisos de a uno y el cartel que se prende. */
+@keyframes escena-pasar-dias {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  38%,
+  56% {
+    opacity: 0;
+  }
+  64%,
+  84% {
+    opacity: 1;
+  }
+}
+@keyframes escena-girar-astros {
+  from {
+    transform: rotate(-540deg);
+  }
+}
+@keyframes escena-aplastar {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1, 0.05);
+    opacity: 0;
+  }
+}
+@keyframes escena-polvareda {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-16px) scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes escena-apilar {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: none;
+  }
+  75% {
+    transform: scale(1.07, 0.8);
+  }
+  88% {
+    transform: translateY(-4px) scale(0.98, 1.05);
+  }
+}
+@keyframes escena-obrar {
+  0% {
+    transform: translateY(330px);
+  }
+  14%,
+  78% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(330px);
+  }
+}
+@keyframes escena-acarrear {
+  50% {
+    transform: translateX(96px);
+  }
+}
+@keyframes escena-tapiar {
+  0% {
+    transform: translateY(70px);
+  }
+  14%,
+  80% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(70px);
+  }
+}
+@keyframes escena-prenderse {
+  0%,
+  30%,
+  60% {
+    opacity: 0;
+  }
+  15%,
+  45% {
+    opacity: 1;
+  }
+}
+.hotel-nuevo .dia {
+  opacity: 0;
+  animation: escena-pasar-dias 2.1s linear;
+}
+.hotel-nuevo .astros {
+  transform: rotate(-39deg);
+  transform-origin: 200px 334px;
+  animation: escena-girar-astros 2.1s linear;
+}
+.hotel-nuevo .casitas {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: escena-aplastar 0.65s ease-in;
+}
+.hotel-nuevo .polvo {
+  opacity: 0;
+  animation: escena-polvareda 0.5s ease-out;
+}
+.hotel-nuevo .piso {
+  transform-origin: 50% 100%;
+  animation: escena-apilar 0.3s ease-in backwards;
+}
+.hotel-nuevo .grua {
+  transform: translateY(330px);
+  animation: escena-obrar 1.9s ease-in-out 0.4s backwards;
+}
+.hotel-nuevo .carrito {
+  animation: escena-acarrear 0.4s ease-in-out 0.6s 4;
+}
+.hotel-nuevo .tapial {
+  transform: translateY(70px);
+  animation: escena-tapiar 1.75s ease-in-out 0.45s backwards;
+}
+.hotel-nuevo .cartel-hotel {
+  animation: escena-apilar 0.32s ease-in 1.75s backwards;
+}
+.hotel-nuevo .neon {
+  animation: escena-prenderse 0.5s linear 2.1s backwards;
+}
+.hotel-nuevo .luz {
+  animation: escena-aflorar 0.05s linear backwards;
+}
+.hotel-nuevo .dueno {
+  transform-origin: 50% 100%;
+  animation: escena-apilar 0.4s ease-in 2.15s backwards;
+}
+.hotel-nuevo .pie {
+  animation: escena-subir 0.35s ease-out 0.2s backwards;
+}
+
+/* Ganador: podio, salto a la gloria, corona y lluvia de guaraníes. */
+@keyframes escena-girar-rayos {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes escena-enfocar {
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes escena-festejar {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: scale(1.05, 0.94);
+  }
+  22% {
+    transform: translateY(-13px) scale(0.98, 1.03);
+  }
+  38% {
+    transform: scale(1.04, 0.96);
+  }
+}
+@keyframes escena-coronar {
+  0% {
+    transform: translateY(-190px) rotate(-40deg);
+  }
+  70% {
+    transform: none;
+  }
+  84% {
+    transform: translateY(-9px) rotate(6deg);
+  }
+}
+@keyframes escena-llover {
+  from {
+    transform: translate(var(--x), -30px) rotate(var(--giro));
+  }
+  to {
+    transform: translate(calc(var(--x) + 26px), 430px) rotate(calc(var(--giro) + 320deg));
+  }
+}
+@keyframes escena-titilar {
+  50% {
+    opacity: 0.3;
+  }
+}
+.ganador .rayos {
+  transform-origin: 200px 190px;
+  animation: escena-girar-rayos 24s linear infinite;
+}
+.ganador .foco {
+  transform-origin: 20px 40px;
+  animation: escena-enfocar 3.2s ease-in-out infinite;
+}
+.ganador .foco.otro {
+  transform-origin: 380px 40px;
+  animation-direction: reverse;
+  animation-duration: 3.8s;
+}
+.ganador .podio {
+  animation: escena-subir 0.5s cubic-bezier(0.2, 1.2, 0.5, 1) 0.1s backwards;
+}
+.ganador .campeon {
+  animation: escena-subir 0.6s cubic-bezier(0.2, 1.4, 0.5, 1) backwards;
+}
+.ganador .festeja {
+  transform-origin: 50% 100%;
+  animation: escena-festejar 1.5s ease-in-out infinite;
+}
+.ganador .corona {
+  animation: escena-coronar 0.5s ease-in 0.95s backwards;
+}
+.ganador .cae {
+  transform: translate(var(--x), var(--y)) rotate(var(--giro));
+  animation: escena-llover 3s linear infinite;
+}
+.ganador .foquito {
+  animation: escena-titilar 0.8s steps(2) infinite;
+}
+.ganador .titular {
+  animation: escena-venir 0.3s ease-out 0.2s backwards;
+}
+
+/* Señal de peligro: late sobre el tablero mientras alguien se acerca a un alquiler caro. */
+@keyframes escena-latir {
+  0%,
+  100% {
+    transform: translate(var(--x), var(--y));
+  }
+  50% {
+    transform: translate(var(--x), var(--y)) scale(1.28);
+  }
+}
+@keyframes escena-rematar {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(2.4);
+  }
+  30% {
+    transform: translate(var(--x), var(--y)) scale(1.35) rotate(-9deg);
+  }
+  45% {
+    transform: translate(var(--x), var(--y)) scale(1.35) rotate(8deg);
+  }
+  60% {
+    transform: translate(var(--x), var(--y)) scale(1.35) rotate(-5deg);
+  }
+}
+@keyframes escena-remate-salir {
+  from {
+    transform: translate(var(--x), var(--y)) scale(0.2);
+    opacity: 0;
+  }
+}
+.senal {
+  animation: escena-aflorar 0.1s ease-out;
+}
+.senal.pasada {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.senal .triangulo {
+  transform: translate(var(--x), var(--y));
+  animation: escena-latir 0.4s ease-in-out infinite;
+}
+.senal .marco {
+  animation: escena-titilar 0.4s linear infinite;
+}
+.senal.cayo .triangulo {
+  transform: translate(var(--x), var(--y)) scale(1.35);
+  animation: escena-rematar 0.45s ease-out;
+}
+.senal .remate {
+  transform: translate(var(--x), var(--y));
+  animation: escena-remate-salir 0.25s cubic-bezier(0.2, 1.4, 0.5, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena,
+  .escena *,
+  .peligro * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

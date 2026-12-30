@@ -1,4 +1,5 @@
 import {
+  DURACION_DADOS,
   formatearGs,
   HOTEL,
   MULTA_CARCEL,
@@ -10,8 +11,9 @@ import {
   valorHipoteca,
 } from '@malo-bank/shared';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
-import { Dados, DURACION_DADOS } from './Dados';
-import { COLORES, Construido, Icono, NOMBRES_FICHAS, Personaje } from './piezas';
+import { Dados } from './Dados';
+import { Construido } from './Construcciones';
+import { COLORES, Icono, NOMBRES_FICHAS, Personaje } from './piezas';
 import { SumaBotones } from './SumaBotones';
 import { nombreCasilla, nombreCorto } from './textos';
 
@@ -129,7 +131,8 @@ function Avanzar({ guia, lograr }: Props) {
         llego ? (
           <>
             Sacaste 5 y avanzaste 5 casillas. Como pasaste por la <b>Salida</b>, el banco te dio{' '}
-            <b>{formatearGs(PAGO_SALIDA)}</b>. Con un doble volvés a tirar, pero con tres seguidos vas preso.
+            <b>{formatearGs(PAGO_SALIDA)}</b>. Los botones para seguir aparecen cuando tu personaje
+            llega. Con un doble volvés a tirar, pero con tres seguidos vas preso.
           </>
         ) : (
           'En tu turno tirás dos dados y avanzás lo que suman. Probá:'
@@ -197,7 +200,8 @@ function Comprar({ guia, lograr }: Props) {
       mensaje={
         eleccion === 'compra' ? (
           <>
-            ¡Es tuya! El tablero la pinta de tu color, y desde ahora <b>quien caiga ahí te paga alquiler</b>.
+            ¡Es tuya! El tablero la pinta de tu color, y desde ahora <b>quien caiga ahí te paga alquiler</b>. Tocá cualquier
+            calle del tablero para ver cuánto cobra.
           </>
         ) : eleccion === 'pasa' ? (
           <>
@@ -219,7 +223,7 @@ function Comprar({ guia, lograr }: Props) {
       }
     >
       <div className="flex items-end gap-3">
-        <Personaje indice={guia} gesto={eleccion === 'compra' ? 'salta' : 'respira'} className="h-28" />
+        <Personaje indice={guia} gesto={eleccion === 'compra' ? 'salta' : 'respira'} className="h-24" />
         <Calle
           titulo={2}
           dueno={eleccion === 'compra' ? guia : undefined}
@@ -426,7 +430,7 @@ function Construir({ guia, lograr }: Props) {
         aviso ?? (
           <>
             Si juntás <b>todas las calles de un color</b>, cobrás el doble y podés construir. Tocá las calles para
-            ponerles casas: con 4 en cada una, lo que sigue es un hotel.
+            ponerles casas de tu color: con 4 en cada una, lo que sigue es un hotel.
           </>
         )
       }
@@ -448,7 +452,7 @@ function Construir({ guia, lograr }: Props) {
         {ROJOS.map((t, i) => (
           <button key={t.numero} className="flex justify-center transition-transform active:scale-95" onClick={() => tocar(i)}>
             <Calle titulo={t.numero} dueno={guia} pie={formatearGs(niveles[i] === 0 ? t.alquileres[0]! * 2 : t.alquileres[niveles[i]!]!)}>
-              <Construido nivel={niveles[i]!} className="h-5 max-w-full" />
+              <Construido nivel={niveles[i]!} color={COLORES[guia]!} className="[--casa:1.3rem]" />
             </Calle>
           </button>
         ))}
@@ -526,7 +530,7 @@ function Carcel({ guia, lograr }: Props) {
       }
     >
       <div className="relative grid h-32 w-44 place-items-center overflow-hidden rounded-lg bg-[#cddad5]">
-        <Personaje indice={guia} gesto={libre ? 'salta' : 'respira'} className="h-28" />
+        <Personaje indice={guia} gesto={libre ? 'festeja' : 'triste'} className="h-28" />
         <span
           className={`absolute inset-0 flex justify-between px-2 transition-transform duration-500 ${libre ? '-translate-y-full' : ''}`}
           aria-hidden

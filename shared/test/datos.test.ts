@@ -4,6 +4,7 @@ import {
   BOTONES_OFERTA,
   CARTAS,
   costoLevantarHipoteca,
+  crearPartida,
   DINERO_INICIAL,
   formatearGs,
   interesHipoteca,
@@ -11,7 +12,12 @@ import {
   terrenosDelGrupo,
   TITULOS,
 } from '../src/index';
-import type { Terreno } from '../src/index';
+import type { Mazo, Terreno } from '../src/index';
+import { semilla } from './ayuda';
+
+const DOS = ['x', 'y'].map((id) => ({ id, nombre: id }));
+/** Cuántas veces cayó cada carta (fila) en cada lugar del mazo (columna). */
+const contador = (mazo: Mazo) => CARTAS[mazo].map(() => CARTAS[mazo].map(() => 0));
 
 describe('dinero', () => {
   it('reparte Gs. 750.000 en 54 billetes', () => {
@@ -80,10 +86,30 @@ describe('tablero', () => {
 });
 
 describe('cartas', () => {
-  it('tiene 16 por mazo y una de salir de la cárcel en cada uno', () => {
+  it('tiene 17 por mazo y una de salir de la cárcel en cada uno', () => {
     for (const mazo of [CARTAS.caja, CARTAS.cuenta]) {
-      expect(mazo).toHaveLength(16);
+      expect(mazo).toHaveLength(17);
       expect(mazo.filter((c) => c.efecto.tipo === 'libreDeCarcel')).toHaveLength(1);
+    }
+  });
+
+  it('se mezclan: cada carta cae en cada lugar con la misma frecuencia', () => {
+    const PARTIDAS = 5_000;
+    const azar = semilla(1);
+    const ordenes = new Set<string>();
+    const veces = { caja: contador('caja'), cuenta: contador('cuenta') };
+    for (let n = 0; n < PARTIDAS; n++) {
+      const { mazos } = crearPartida(DOS, { ahora: 0, azar }).estado;
+      ordenes.add(mazos.caja.join()).add(mazos.cuenta.join());
+      for (const mazo of ['caja', 'cuenta'] as const) mazos[mazo].forEach((carta, lugar) => veces[mazo][carta]![lugar]!++);
+    }
+    // Ningún orden se repitió: ni de una partida a otra ni entre los dos mazos.
+    expect(ordenes.size).toBe(2 * PARTIDAS);
+    for (const mazo of ['caja', 'cuenta'] as const) {
+      const parejo = PARTIDAS / CARTAS[mazo].length;
+      const todas = veces[mazo].flat();
+      expect(Math.min(...todas), mazo).toBeGreaterThan(parejo * 0.75);
+      expect(Math.max(...todas), mazo).toBeLessThan(parejo * 1.25);
     }
   });
 });

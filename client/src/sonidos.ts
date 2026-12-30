@@ -1,4 +1,5 @@
-import type { Evento } from '@malo-bank/shared';
+import { type Evento, HOTEL } from '@malo-bank/shared';
+import { alPrimerGesto } from './gestos';
 
 /**
  * Sonidos sintetizados con Web Audio: no hay archivos que descargar ni derechos de autor.
@@ -32,14 +33,16 @@ function audio() {
     maestro.gain.value = 0.5;
     maestro.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') void ctx.resume();
   return ctx;
 }
 
-/** Los navegadores solo dejan sonar después de un toque o clic. */
 if (typeof window !== 'undefined') {
-  const despertar = () => void audio();
-  window.addEventListener('pointerdown', despertar, { once: true });
+  alPrimerGesto(async () => {
+    // Sin permiso, `resume` queda esperando: se sigue probando con los próximos gestos.
+    await audio()?.resume();
+    return true;
+  });
 }
 
 function tono(c: AudioContext, t: number, frec: number, dur: number, o: { tipo?: OscillatorType; vol?: number; hasta?: number } = {}) {
@@ -80,7 +83,8 @@ const notas = (c: AudioContext, t: number, frecs: number[], paso: number, dur: n
 
 export type Sonido =
   | 'dados' | 'paso' | 'salida' | 'carta' | 'preso' | 'libre' | 'cobro' | 'pago' | 'compra' | 'subasta'
-  | 'oferta' | 'sinOfertas' | 'alquiler' | 'construir' | 'hipoteca' | 'trato' | 'quiebra' | 'turno' | 'fin' | 'ding';
+  | 'oferta' | 'sinOfertas' | 'alquiler' | 'construir' | 'hipoteca' | 'trato' | 'quiebra' | 'turno' | 'fin' | 'ding'
+  | 'globo' | 'reja' | 'alarma' | 'martillo';
 
 const sintesis: Record<Sonido, (c: AudioContext, t: number) => void> = {
   dados(c, t) {
@@ -135,6 +139,27 @@ const sintesis: Record<Sonido, (c: AudioContext, t: number) => void> = {
     notas(c, t, [523, 523, 523, 659, 784, 1047], 0.15, 0.4, { tipo: 'triangle', vol: 0.25 });
   },
   ding: (c, t) => tono(c, t, 1047, 0.3, { vol: 0.25 }),
+  // Un «plop» de burbuja: la nota sube de golpe.
+  globo: (c, t) => tono(c, t, 260, 0.09, { vol: 0.22, hasta: 780 }),
+  reja(c, t) {
+    ruido(c, t, 0.05, { filtro: 2800, q: 0.7, vol: 0.6 });
+    tono(c, t, 130, 0.18, { tipo: 'triangle', vol: 0.4, hasta: 60 });
+    // El hierro suena con varias notas que no combinan entre sí; las graves quedan más tiempo.
+    [287, 463, 742, 1186, 1871, 2790].forEach((f, i) => tono(c, t, f, 0.9 - i * 0.13, { vol: 0.17 - i * 0.02 }));
+    // Rebota una vez contra el marco.
+    ruido(c, t + 0.13, 0.04, { filtro: 3200, q: 1, vol: 0.25 });
+    tono(c, t + 0.13, 463, 0.3, { vol: 0.07 });
+  },
+  alarma(c, t) {
+    for (let i = 0; i < 2; i++) notas(c, t + i * 0.24, [988, 740], 0.12, 0.13, { tipo: 'square', vol: 0.11 });
+  },
+  martillo(c, t) {
+    // Cada golpe sale un poco distinto, como a mano.
+    const f = 0.92 + Math.random() * 0.16;
+    ruido(c, t, 0.03, { filtro: 1900 * f, q: 0.8, vol: 0.6 });
+    tono(c, t, 420 * f, 0.07, { tipo: 'triangle', vol: 0.35, hasta: 170 });
+    tono(c, t, 2600 * f, 0.12, { vol: 0.05 });
+  },
 };
 
 export function reproducir(s: Sonido, retraso = 0) {
@@ -142,6 +167,52 @@ export function reproducir(s: Sonido, retraso = 0) {
   const c = audio();
   if (!c) return;
   sintesis[s](c, c.currentTime + retraso + 0.02);
+}
+
+/** Pide permiso para sonar. Da `false` si el navegador espera un toque o los efectos están apagados. */
+export async function puedeSonar(): Promise<boolean> {
+  const c = activo ? audio() : null;
+  if (!c) return false;
+  // Sin permiso, `resume` queda esperando y no contesta nunca.
+  return Promise.race([c.resume().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 200, false))]);
+}
+
+/** Los sonidos de Carga.tsx, con los mismos momentos que su animación en estilos/inicio.css. Devuelve cómo callarlos. */
+export function sonarPresentacion(): () => void {
+  const c = activo ? audio() : null;
+  if (!c || !maestro) return () => undefined;
+  const general = maestro;
+  const propio = c.createGain();
+  propio.connect(general);
+  maestro = propio;
+  const t = c.currentTime + 0.02;
+  // Se arma el cuadrado, pieza por pieza, y encaja.
+  for (let i = 0; i < 12; i++) {
+    ruido(c, t + 0.4 + i * 0.035, 0.05, { filtro: 1400 + i * 160, q: 3, vol: 0.4 });
+    tono(c, t + 0.4 + i * 0.035, 260 + i * 34, 0.06, { tipo: 'triangle', vol: 0.12 });
+  }
+  notas(c, t + 0.92, [392, 784], 0.03, 0.22, { tipo: 'triangle', vol: 0.3 });
+  // Pasa la moneda, con su brillo de estrella fugaz.
+  tono(c, t + 1.15, 700, 0.8, { vol: 0.12, hasta: 2600 });
+  ruido(c, t + 1.15, 0.75, { filtro: 5200, q: 0.8, vol: 0.2 });
+  [1.36, 1.46, 1.54, 1.64].forEach((m, i) => tono(c, t + m, [1568, 1976, 2349, 2637][i]!, 0.3, { vol: 0.13 }));
+  notas(c, t + 1.84, [2093, 3136], 0.05, 0.5, { vol: 0.18 });
+  // Dos golpes desde adentro, que rajan la tapa…
+  for (const m of [1.98, 2.2]) {
+    tono(c, t + m, 150, 0.12, { tipo: 'triangle', vol: 0.45, hasta: 70 });
+    for (let i = 0; i < 3; i++) ruido(c, t + m + 0.02 + i * 0.04, 0.035, { filtro: 2600 + Math.random() * 1600, q: 2, vol: 0.45 });
+  }
+  // …y se rompe: un crujido corto y los pedacitos que caen.
+  ruido(c, t + 2.42, 0.16, { filtro: 2400, q: 0.8, vol: 0.5 });
+  tono(c, t + 2.42, 190, 0.12, { tipo: 'triangle', vol: 0.3, hasta: 90 });
+  [2.56, 2.66, 2.73, 2.84, 2.9].forEach((m, i) => ruido(c, t + m, 0.03, { filtro: 3000 + i * 350, q: 4, vol: 0.35 }));
+  // Aparece el globo de la risa.
+  sintesis.globo(c, t + 3.25);
+  maestro = general;
+  return () => {
+    propio.gain.setTargetAtTime(0, c.currentTime, 0.03);
+    setTimeout(() => propio.disconnect(), 250);
+  };
 }
 
 /** Qué suena para cada cosa que pasa en la partida; `null` si no hace falta sonido. */
@@ -159,7 +230,8 @@ export function sonidoDe(e: Evento, yo: string | null): Sonido | null {
     case 'oferta': return 'oferta';
     case 'sinOfertas': return 'sinOfertas';
     case 'alquilerPendiente': return 'alquiler';
-    case 'construccion': return 'construir';
+    // El hotel tiene su escena, con sus martillazos.
+    case 'construccion': return e.nivel === HOTEL ? null : 'construir';
     case 'hipoteca': return 'hipoteca';
     case 'trato': return 'trato';
     case 'quiebra': return 'quiebra';

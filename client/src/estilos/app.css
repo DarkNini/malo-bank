@@ -1,0 +1,75 @@
+/* Controles, avisos de pantalla e instalación. */
+
+/* La página llega hasta los bordes del celular (`viewport-fit=cover`), pero nada queda bajo la cámara ni la barra de abajo. */
+#raiz {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+/* El alto que queda libre entre esos bordes: con él se mide el tablero. */
+:root {
+  --alto: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+dialog {
+  max-width: calc(100% - 1rem - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+}
+/* En el inicio, los costados libres siguen el color de la pantalla. */
+body:has(.pantalla-inicio) {
+  background: var(--color-bosque);
+}
+
+.ruedita {
+  transition: transform 0.25s ease-out;
+}
+.ruedita.abierta {
+  transform: rotate(45deg);
+}
+@keyframes ajustes-abrir {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.ajustes {
+  animation: ajustes-abrir 0.14s ease-out;
+}
+
+/* Mismo lugar y tamaño que el tablero con el celular parado. */
+.aviso-giro {
+  top: env(safe-area-inset-top, 0px);
+  height: min(100vw, 100svh - 16rem);
+}
+@keyframes aviso-aparecer {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes aviso-girar {
+  0%,
+  25% {
+    transform: none;
+  }
+  50%,
+  85% {
+    transform: rotate(-90deg);
+  }
+}
+.aviso-giro > * {
+  animation: aviso-aparecer 0.25s ease-out;
+}
+.aviso-giro .celular {
+  transform-origin: 32px 32px;
+  animation: aviso-girar 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruedita,
+  .ajustes,
+  .aviso-giro * {
+    transition: none;
+    animation: none !important;
+  }
+  .aviso-giro .celular {
+    transform: rotate(-90deg);
+  }
+}

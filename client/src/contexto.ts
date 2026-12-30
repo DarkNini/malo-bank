@@ -1,8 +1,14 @@
 import type { AccionCliente, EstadoPublico, Jugador } from '@malo-bank/shared';
-import { createContext, useContext, useEffect, useState } from 'react';
+import type { Suceso } from './conexion';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 export interface Partida {
+  /** Lo que se muestra: queda quieto mientras ruedan los dados, camina una ficha o se lee una carta. */
   e: EstadoPublico;
+  /** Casilla en la que se ve cada ficha ahora, por id de jugador. */
+  posiciones: ReadonlyMap<string, number>;
+  /** Lo que se está viendo (dados, caminata o carta), o `null` si ya se puede jugar. */
+  actual: Suceso | null;
   /** Id de quien mira. */
   yo: string;
   /** Jugador de quien mira. */
@@ -23,8 +29,8 @@ export function usePartida(): Partida {
   return p;
 }
 
-/** Segundos que faltan para un plazo, según el reloj del servidor. */
-export function useSegundos(vence: number | null, desfase: number): number {
+/** Segundos que faltan para un plazo, según el reloj del servidor. Con `quieto` se quedan en los últimos que mostró. */
+export function useSegundos(vence: number | null, desfase: number, quieto = false): number {
   const calcular = () =>
     vence === null ? 0 : Math.max(0, Math.ceil((vence - Date.now() - desfase) / 1_000));
   const [, repintar] = useState(0);
@@ -32,5 +38,7 @@ export function useSegundos(vence: number | null, desfase: number): number {
     const t = setInterval(() => repintar((n) => n + 1), 250);
     return () => clearInterval(t);
   }, []);
-  return calcular();
+  const ultimos = useRef(0);
+  if (!quieto) ultimos.current = calcular();
+  return ultimos.current;
 }

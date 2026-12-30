@@ -59,24 +59,23 @@ export function Subasta({ subasta }: { subasta: EnSubasta }) {
         !voyGanando && (
           <>
             <SumaBotones suma={suma} disponible={mio.efectivo - total} cambiar={setSuma} />
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-lg">
-                Tu oferta: <b className="font-rotulo text-2xl font-normal whitespace-nowrap">{formatearGs(total)}</b>
+            {/* Acostado va todo en un renglón; parado, cada botón grande tiene el suyo. */}
+            <div className="flex flex-wrap items-center gap-1.5 lg:gap-3 bajo:flex-nowrap">
+              <p className="min-w-0 flex-1 text-lg bajo:flex-none bajo:text-sm bajo:leading-tight">
+                Tu oferta: <b className="font-rotulo text-2xl font-normal whitespace-nowrap bajo:block bajo:text-xl">{formatearGs(total)}</b>
               </p>
-              <button className="boton-suave" disabled={suma === 0} onClick={() => setSuma(0)}>
+              <button className="boton-suave bajo:px-3" disabled={suma === 0} onClick={() => setSuma(0)}>
                 Borrar
               </button>
-            </div>
-            <div className="flex flex-col gap-1.5 bajo:flex-row lg:gap-3">
               <button
-                className="boton-principal min-h-14 font-rotulo text-2xl font-normal lg:min-h-16 bajo:flex-1"
+                className="boton-principal min-h-14 basis-full font-rotulo text-2xl font-normal lg:min-h-16 bajo:flex-1 bajo:basis-0 bajo:px-2"
                 disabled={!valida}
                 onClick={() => void ofertar()}
               >
                 Ofertar
               </button>
               <button
-                className="boton border-2 border-alerta text-alerta hover:bg-alerta hover:text-white bajo:flex-1"
+                className="boton basis-full border-2 border-alerta text-alerta hover:bg-alerta hover:text-white bajo:min-h-14 bajo:flex-1 bajo:basis-0 bajo:px-1 bajo:text-sm"
                 onClick={() => void jugar({ tipo: 'salirDeSubasta' })}
               >
                 Quedar fuera de la subasta

@@ -1,0 +1,167 @@
+@keyframes vaciar {
+  to {
+    transform: scaleX(0);
+  }
+}
+.cuenta {
+  transform-origin: left;
+  animation: vaciar linear forwards;
+}
+
+/* Lo último que pasó, debajo de la barra del tiempo. */
+@keyframes asomar-novedad {
+  from {
+    transform: translateY(0.4rem);
+    opacity: 0;
+  }
+}
+.novedad {
+  animation: asomar-novedad 0.25s ease-out;
+}
+
+/* Ventana que entra desde un borde: abajo con el celular parado, a la derecha en lo demás. */
+@keyframes entrar-hoja {
+  from {
+    transform: var(--afuera);
+  }
+}
+@keyframes salir-hoja {
+  to {
+    transform: var(--afuera);
+  }
+}
+.hoja {
+  --afuera: translateY(100%);
+  width: 100%;
+  max-width: none;
+  height: 78dvh;
+  max-height: none;
+  margin: auto 0 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  overscroll-behavior: contain;
+  animation: entrar-hoja 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  @variant lado {
+    --afuera: translateX(100%);
+    width: min(88vw, 25rem);
+    height: 100dvh;
+    margin: 0 0 0 auto;
+    border-radius: 1.25rem 0 0 1.25rem;
+  }
+}
+.hoja.yendose {
+  animation: salir-hoja 0.18s ease-in forwards;
+}
+
+/* Tu turno: el borde de la pantalla toma tu color, con un resplandor que late despacio. */
+.borde-turno,
+.me-toca dialog::backdrop {
+  box-shadow:
+    inset 0 0 0 4px var(--turno),
+    inset 0 0 16px 1px var(--turno);
+}
+.borde-turno {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: latir-borde 2.4s ease-in-out infinite;
+}
+@keyframes latir-borde {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* El cartel cruza el tablero y se va solo. Mide contra el ancho del tablero. */
+.cartel-turno {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  container-type: inline-size;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 1.2%;
+}
+.cartel-turno p {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-rotulo);
+  color: white;
+  background: var(--turno);
+}
+.cartel-turno .faja {
+  inset: 34cqw -6cqw auto;
+  height: 27cqw;
+  justify-content: center;
+  gap: 3cqw;
+  font-size: 14.5cqw;
+  line-height: 1;
+  text-shadow: 0 0.6cqw 0 rgb(1 30 27 / 0.55);
+  border-block: 1.1cqw solid white;
+  box-shadow: 0 1.4cqw 5cqw rgb(1 30 27 / 0.55);
+  rotate: -5deg;
+  animation: cruzar-faja 1.4s both;
+}
+.cartel-turno .faja .cara {
+  width: 25cqw;
+  height: 25cqw;
+  animation: brincar-cara 0.5s ease-out 0.2s 2;
+}
+.cartel-turno .otra-vez {
+  top: 21cqw;
+  left: 50%;
+  gap: 1.6cqw;
+  padding: 1cqw 3.4cqw 1cqw 1.2cqw;
+  font-size: 5.6cqw;
+  white-space: nowrap;
+  border: 0.6cqw solid white;
+  border-radius: 99cqw;
+  translate: -50%;
+  animation: asomar-otra 1.4s both;
+}
+.cartel-turno .otra-vez .cara {
+  width: 8.4cqw;
+  height: 8.4cqw;
+}
+@keyframes cruzar-faja {
+  0% {
+    transform: translateX(-110%);
+    animation-timing-function: cubic-bezier(0.1, 0.9, 0.3, 1);
+  }
+  22%,
+  80% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+@keyframes brincar-cara {
+  50% {
+    transform: translateY(-9%) rotate(-6deg);
+  }
+}
+@keyframes asomar-otra {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  14%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novedad,
+  .hoja,
+  .borde-turno,
+  .cartel-turno p,
+  .cartel-turno .cara {
+    animation: none !important;
+  }
+}

@@ -1,27 +1,50 @@
 import type { ReactNode, SVGProps } from 'react';
 import cara1 from './imagenes/fichas/1-cara.webp';
+import camina1 from './imagenes/fichas/1-camina.webp';
 import cuerpo1 from './imagenes/fichas/1-cuerpo.webp';
+import festeja1 from './imagenes/fichas/1-festeja.webp';
+import triste1 from './imagenes/fichas/1-triste.webp';
 import cara2 from './imagenes/fichas/2-cara.webp';
+import camina2 from './imagenes/fichas/2-camina.webp';
 import cuerpo2 from './imagenes/fichas/2-cuerpo.webp';
+import festeja2 from './imagenes/fichas/2-festeja.webp';
+import triste2 from './imagenes/fichas/2-triste.webp';
 import cara3 from './imagenes/fichas/3-cara.webp';
+import camina3 from './imagenes/fichas/3-camina.webp';
 import cuerpo3 from './imagenes/fichas/3-cuerpo.webp';
+import festeja3 from './imagenes/fichas/3-festeja.webp';
+import triste3 from './imagenes/fichas/3-triste.webp';
 import cara4 from './imagenes/fichas/4-cara.webp';
+import camina4 from './imagenes/fichas/4-camina.webp';
 import cuerpo4 from './imagenes/fichas/4-cuerpo.webp';
+import festeja4 from './imagenes/fichas/4-festeja.webp';
+import triste4 from './imagenes/fichas/4-triste.webp';
 import cara5 from './imagenes/fichas/5-cara.webp';
+import camina5 from './imagenes/fichas/5-camina.webp';
 import cuerpo5 from './imagenes/fichas/5-cuerpo.webp';
+import festeja5 from './imagenes/fichas/5-festeja.webp';
+import triste5 from './imagenes/fichas/5-triste.webp';
 import cara6 from './imagenes/fichas/6-cara.webp';
+import camina6 from './imagenes/fichas/6-camina.webp';
 import cuerpo6 from './imagenes/fichas/6-cuerpo.webp';
+import festeja6 from './imagenes/fichas/6-festeja.webp';
+import triste6 from './imagenes/fichas/6-triste.webp';
 
 /** Los personajes, por su número de ficha. Sus imágenes van en `imagenes/fichas`. */
 const PERSONAJES = [
-  { nombre: 'Presi Corrupto', color: '#d6247a', cara: cara1, cuerpo: cuerpo1 },
-  { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2 },
-  { nombre: 'Memecho', color: '#c9560a', cara: cara3, cuerpo: cuerpo3 },
-  { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4 },
-  { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5 },
-  { nombre: 'El Sobrino', color: '#3b3b3b', cara: cara6, cuerpo: cuerpo6 },
+  { nombre: 'Santini Peñini', color: '#d6247a', cara: cara1, cuerpo: cuerpo1, camina: camina1, festeja: festeja1, triste: triste1 },
+  { nombre: 'Tio HC', color: '#1766c2', cara: cara2, cuerpo: cuerpo2, camina: camina2, festeja: festeja2, triste: triste2 },
+  { nombre: 'Memecho', color: '#00a6b4', cara: cara3, cuerpo: cuerpo3, camina: camina3, festeja: festeja3, triste: triste3 },
+  { nombre: 'Don Pintos', color: '#2b7a3d', cara: cara4, cuerpo: cuerpo4, camina: camina4, festeja: festeja4, triste: triste4 },
+  { nombre: 'Horse Jimenez', color: '#6d35b8', cara: cara5, cuerpo: cuerpo5, camina: camina5, festeja: festeja5, triste: triste5 },
+  { nombre: 'El Sobrino', color: '#dc2626', cara: cara6, cuerpo: cuerpo6, camina: camina6, festeja: festeja6, triste: triste6 },
 ] as const;
 export const COLORES = PERSONAJES.map((p) => p.color);
+/** Imagen de cuerpo entero (264 × 382) de cada personaje, para usar dentro de un SVG. */
+export const CUERPOS = PERSONAJES.map((p) => p.cuerpo);
+/** Contentos y tristes. Son más anchos (320 × 382), con el personaje en el mismo lugar. */
+export const CONTENTOS = PERSONAJES.map((p) => p.festeja);
+export const TRISTES = PERSONAJES.map((p) => p.triste);
 export const NOMBRES_FICHAS = PERSONAJES.map((p) => p.nombre);
 
 /** La cara del personaje en un círculo de su color. */
@@ -36,25 +59,103 @@ export function Ficha({ indice, className = 'size-6', ...svg }: { indice: number
   );
 }
 
-/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilo.css. */
+type Gesto = 'respira' | 'salta' | 'camina' | 'habla' | 'festeja' | 'triste' | 'preso';
+
+/** El personaje de cuerpo entero, parado sobre una base de su color. Los gestos están en estilos/fichas.css. */
 export function Personaje({
   indice,
   gesto = 'respira',
+  haciaIzquierda = false,
   className = '',
 }: {
   indice: number;
-  gesto?: 'respira' | 'salta' | 'camina';
+  gesto?: Gesto;
+  /** Solo cambia algo al caminar: parados miran al frente. */
+  haciaIzquierda?: boolean;
   className?: string;
 }) {
-  const { color, cuerpo } = PERSONAJES[indice]!;
+  const { color, cuerpo, festeja, triste } = PERSONAJES[indice]!;
+  const animo = gesto === 'festeja' ? festeja : gesto === 'triste' || gesto === 'preso' ? triste : null;
   return (
     <span className={`relative inline-block aspect-[264/420] shrink-0 ${className}`} aria-hidden>
+      {gesto === 'preso' && <span className="absolute inset-0 rounded-[6%] bg-[#93aaa4]" />}
       <svg viewBox="0 0 264 420" className="absolute inset-0 size-full">
         <ellipse cx="132" cy="370" rx="130" ry="50" fill="#0d2624" opacity=".35" />
         <ellipse cx="132" cy="364" rx="124" ry="50" fill="#fff" />
         <ellipse cx="132" cy="361" rx="113" ry="42" fill={color} />
       </svg>
-      <img src={cuerpo} alt="" draggable={false} className={`personaje ${gesto}`} style={{ animationDelay: `${indice * -0.7}s` }} />
+      {gesto === 'camina' ? (
+        <Caminata indice={indice} haciaIzquierda={haciaIzquierda} className="absolute top-0 left-1/2 w-[121.2%] -translate-x-1/2" />
+      ) : (
+        <img
+          src={animo ?? cuerpo}
+          alt=""
+          draggable={false}
+          className={`personaje ${gesto} ${animo ? 'con-animo' : ''}`}
+          // Al respirar y al saltar, cada uno va a su ritmo.
+          style={gesto === 'festeja' ? undefined : { animationDelay: `${indice * -0.7}s` }}
+        />
+      )}
+      {gesto === 'festeja' && <Brillo />}
+      {gesto === 'triste' && <Nube />}
+      {gesto === 'preso' && <Rejas />}
+    </span>
+  );
+}
+
+/** Destellos y un corazón de billete, para quien festeja. */
+function Brillo() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible">
+      {[[8, 96, 1], [262, 150, 0.8], [238, 20, 1.1], [-6, 236, 0.75]].map(([x, y, t], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${t})`}>
+          <path className="ficha-destello" style={{ animationDelay: `${i * 0.16}s` }} d="M0-34 8-8 34 0 8 8 0 34-8 8-34 0-8-8Z" fill="#ffc83a" stroke="#fff" strokeWidth="6" paintOrder="stroke" />
+        </g>
+      ))}
+      <g transform="translate(26 26)">
+        <g className="ficha-corazon">
+          <path d="M0 40C-58 0-40-40-16-34-6-32 0-20 0-20S6-32 16-34C40-40 58 0 0 40Z" fill="#22ce83" stroke="#fff" strokeWidth="12" paintOrder="stroke" strokeLinejoin="round" />
+          <text y="11" textAnchor="middle" fontSize="28" fill="#024f48" className="font-rotulo">Gs</text>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** Una nube con lluvia, para quien está triste. */
+function Nube() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible">
+      <g className="ficha-nube">
+        <path d="M62 14a30 30 0 0 1 8-58 44 44 0 0 1 82-14 36 36 0 0 1 48 28 23 23 0 0 1-2 44Z" fill="#c3d2d6" stroke="#0d2624" strokeWidth="7" strokeLinejoin="round" />
+        {[84, 130, 176].map((x, i) => (
+          <path key={x} className="ficha-gota" style={{ animationDelay: `${i * -0.35}s` }} d={`M${x} 26l-8 24`} stroke="#35a7e0" strokeWidth="11" strokeLinecap="round" />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** La celda de quien está preso. Los barrotes le dejan libre la cara. */
+function Rejas() {
+  return (
+    <svg viewBox="0 0 264 420" className="absolute inset-0 size-full overflow-visible" fill="#5c7470" stroke="#0d2624" strokeWidth="6">
+      {[0, 66, 198, 264].map((x) => (
+        <rect key={x} x={x - 7} y="0" width="14" height="410" />
+      ))}
+      <rect x="-10" y="-14" width="284" height="24" rx="6" />
+      <rect x="-10" y="400" width="284" height="24" rx="6" />
+    </svg>
+  );
+}
+
+/** El personaje de costado, dando pasos en el lugar: una tira de 4 dibujos de 320 × 382. */
+export function Caminata({ indice, haciaIzquierda = false, className = '' }: { indice: number; haciaIzquierda?: boolean; className?: string }) {
+  return (
+    <span className={`block aspect-[320/382] ${className}`} aria-hidden>
+      <span className={`block size-full ${haciaIzquierda ? '-scale-x-100' : ''}`}>
+        <span className="caminata block size-full" style={{ backgroundImage: `url(${PERSONAJES[indice]!.camina})` }} />
+      </span>
     </span>
   );
 }
@@ -86,25 +187,6 @@ export function Nanduti({ className }: { className?: string }) {
         </g>
       ))}
     </svg>
-  );
-}
-
-export function Construido({ nivel, className = '' }: { nivel: number; className?: string }) {
-  if (nivel === 0) return null;
-  const hotel = nivel === 5;
-  return (
-    <span className={`flex items-end justify-center gap-px ${className}`} aria-label={hotel ? 'Hotel' : `${nivel} casas`}>
-      {Array.from({ length: hotel ? 1 : nivel }, (_, i) => (
-        <svg key={i} viewBox={hotel ? '0 0 20 12' : '0 0 12 12'} className="h-full" aria-hidden>
-          <path
-            d={hotel ? 'M1 12V5l9-4.5L19 5v7Z' : 'M1 12V5.5l5-5 5 5V12Z'}
-            fill={hotel ? '#d3281e' : '#1f8a45'}
-            stroke="#fff"
-            strokeWidth="1.2"
-          />
-        </svg>
-      ))}
-    </span>
   );
 }
 

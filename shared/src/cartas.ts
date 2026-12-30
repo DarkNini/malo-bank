@@ -3,7 +3,7 @@ import type { Carta, Mazo } from './tipos';
 export const CARTAS: Readonly<Record<Mazo, readonly Carta[]>> = {
   caja: [
     { texto: 'Gotea el techo y hay que llamar al albañil.', efecto: { tipo: 'reparar', casa: 20_000, hotel: 55_000 } },
-    { texto: 'Te invitan a un tereré en Tacuary.', efecto: { tipo: 'irATitulo', titulo: 7 } },
+    { texto: 'Surgió tefri con Santo Tomás.', efecto: { tipo: 'irATitulo', titulo: 7 }, imagen: 'santoTomas' },
     { texto: 'Te agarró la barrera sin documentos.', efecto: { tipo: 'irACarcel' } },
     { texto: 'La cooperativa repartió excedentes.', efecto: { tipo: 'cobrar', monto: 75_000 } },
     { texto: 'Vendiste rifas y te quedó una comisión.', efecto: { tipo: 'cobrar', monto: 25_000 } },
@@ -18,6 +18,7 @@ export const CARTAS: Readonly<Record<Mazo, readonly Carta[]>> = {
     { texto: 'La raíz de un lapacho levantó tu vereda.', efecto: { tipo: 'reparar', casa: 12_500, hotel: 50_000 } },
     { texto: 'Empezás de nuevo con buena suerte.', efecto: { tipo: 'irASalida' } },
     { texto: 'Recibiste una llamada de estafa.', efecto: { tipo: 'pagar', monto: 100_000 }, imagen: 'estafa' },
+    { texto: 'Se te cruzó San Alfaro y ganaste en Apostala.', efecto: { tipo: 'cobrar', monto: 100_000 }, imagen: 'apostala' },
   ],
   cuenta: [
     { texto: 'Cuota extra para la comisión vecinal.', efecto: { tipo: 'pagar', monto: 25_000 } },
@@ -36,5 +37,6 @@ export const CARTAS: Readonly<Record<Mazo, readonly Carta[]>> = {
     { texto: 'Ganaste la canasta navideña y la vendiste.', efecto: { tipo: 'cobrar', monto: 50_000 } },
     { texto: 'Subió la soja y habías invertido a tiempo.', efecto: { tipo: 'cobrar', monto: 50_000 } },
     { texto: 'Te devolvieron impuestos pagados de más.', efecto: { tipo: 'cobrar', monto: 100_000 } },
+    { texto: 'Caíste en un bache pequeño. Pagás la reparación.', efecto: { tipo: 'pagar', monto: 100_000 }, imagen: 'bache' },
   ],
 };

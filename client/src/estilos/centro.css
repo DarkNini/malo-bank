@@ -1,0 +1,245 @@
+/* Dados: cubos de verdad que entran rodando, rebotan y quedan con su cara al frente. */
+.dados {
+  --dado: var(--lado-dado, 10.5cqw);
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--dado) * 0.5);
+}
+.dado {
+  position: relative;
+  width: var(--dado);
+  height: var(--dado);
+}
+.dado::before {
+  content: '';
+  position: absolute;
+  inset: 88% -8% -22%;
+  border-radius: 50%;
+  background: rgb(1 30 27 / 0.6);
+  animation: asentar 1.05s ease-out backwards;
+}
+.dado .salto,
+.dado .pose,
+.dado .cubo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dado .salto {
+  --desde: calc(var(--dado) * -2.8);
+  animation: rebotar 1.05s backwards;
+}
+.dado .pose {
+  transform: perspective(calc(var(--dado) * 5)) rotateX(-20deg) rotateY(20deg);
+  transform-style: preserve-3d;
+}
+.dado .cubo {
+  position: relative;
+  transform: rotateX(var(--x)) rotateY(var(--y));
+  transform-style: preserve-3d;
+  animation: rodar 1.05s cubic-bezier(0.2, 0.55, 0.35, 1) backwards;
+}
+.dado:nth-child(2) .salto {
+  --desde: calc(var(--dado) * 2.8);
+}
+.dado:nth-child(2) .pose {
+  transform: perspective(calc(var(--dado) * 5)) rotateX(-20deg) rotateY(-20deg);
+}
+.dado:nth-child(2) :is(.salto, .cubo),
+.dado:nth-child(2)::before {
+  animation-duration: 1.2s;
+}
+.dado svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14%;
+  background: linear-gradient(140deg, #fff 35%, #d5e8df);
+  box-shadow: inset 0 0 0 calc(var(--dado) * 0.025) #b9d3c8;
+  fill: var(--color-bosque-hondo);
+}
+
+@keyframes rodar {
+  from {
+    transform: rotateX(calc(var(--x) + 900deg)) rotateY(calc(var(--y) - 630deg));
+  }
+}
+@keyframes rebotar {
+  0% {
+    transform: translate(var(--desde), calc(var(--dado) * -1.2)) scale(1.5);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  10% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(calc(var(--desde) * 0.45), calc(var(--dado) * 0.1)) scale(1.12);
+    animation-timing-function: ease-out;
+  }
+  58% {
+    transform: translate(calc(var(--desde) * 0.18), calc(var(--dado) * -0.7)) scale(1.2);
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  88% {
+    transform: translateY(calc(var(--dado) * -0.18));
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes asentar {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes estampar {
+  from {
+    transform: translateX(-50%) rotate(-4deg) scale(2.2);
+    opacity: 0;
+  }
+}
+.doble {
+  transform: translateX(-50%) rotate(-4deg);
+  animation: estampar 0.25s ease-in 1.15s backwards;
+}
+
+/* Mazos: pilas en diagonal. `--mazo-x` y `--mazo-y` van desde el medio del tablero. */
+.de-cuenta {
+  --mazo-x: -20.5cqw;
+  --mazo-y: -20.5cqw;
+}
+.de-caja {
+  --mazo-x: 20.5cqw;
+  --mazo-y: 20.5cqw;
+}
+.mazo {
+  position: absolute;
+  top: calc(50% + var(--mazo-y));
+  left: calc(50% + var(--mazo-x));
+  width: 19cqw;
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.mazo > svg {
+  position: relative;
+}
+/* El canto de la pila: la carta `--n` se corre `n` veces hacia abajo (en diagonal, porque la pila está girada). */
+.mazo > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 6% / 9%;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.15cqw #a9c4ba;
+  transform: translate(calc(var(--n) * -0.32cqw), calc(var(--n) * 0.32cqw));
+}
+.mazo > span:first-child {
+  box-shadow:
+    inset 0 0 0 0.15cqw #a9c4ba,
+    -0.6cqw 0.6cqw 1.6cqw 0.2cqw rgb(1 30 27 / 0.6);
+}
+
+/* La carta que se saca. `--chica` la achica al tamaño del mazo; `--alto` es su alto dividido su ancho. */
+.carta {
+  --ancho-carta: 46cqw;
+  --chica: calc(19 / 46);
+  --chica-alto: calc(var(--chica) * 2 / 3 / var(--alto));
+  position: relative;
+  width: var(--ancho-carta);
+  font-size: 2.5cqw;
+  line-height: 1.25;
+  text-align: center;
+  transform-style: preserve-3d;
+  animation: sacar-carta 0.95s ease-out;
+}
+@container (max-width: 560px) {
+  .carta {
+    --ancho-carta: 68cqw;
+    --chica: calc(19 / 68);
+    font-size: 3.9cqw;
+  }
+}
+.carta .frente,
+.carta .dorso {
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  background: var(--color-papel);
+  box-shadow: 0 0 0 0.35cqw var(--tinta), 0 1.2cqw 3cqw rgb(1 30 27 / 0.55);
+  backface-visibility: hidden;
+}
+.carta .frente {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--ancho-carta) * 0.6);
+}
+.carta .dorso {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.carta.vuelve {
+  animation: guardar-carta 0.8s ease-in-out forwards;
+}
+.carta.se-la-lleva {
+  animation: llevar-carta 0.8s ease-in forwards;
+}
+@keyframes sacar-carta {
+  0% {
+    transform: perspective(150cqw) translate(var(--mazo-x), var(--mazo-y)) rotate(-45deg)
+      scale(var(--chica), var(--chica-alto)) rotateY(180deg);
+  }
+  22% {
+    transform: perspective(150cqw) translate(calc(var(--mazo-x) * 0.9), calc(var(--mazo-y) * 0.9 - 3cqw)) rotate(-38deg)
+      scale(calc(var(--chica) * 1.15), calc(var(--chica-alto) * 1.15)) rotateY(180deg);
+    animation-timing-function: ease-in-out;
+  }
+  80% {
+    transform: perspective(150cqw) translate(0, -1.5cqw) rotate(3deg) scale(1.06) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(150cqw) translate(0, 0) rotate(0deg) scale(1) rotateY(0deg);
+  }
+}
+/* Se da vuelta, baja al lado del mazo y se mete por debajo. */
+@keyframes guardar-carta {
+  0% {
+    transform: perspective(150cqw) translate(0, 0) rotate(0deg) scale(1) rotateY(0deg);
+  }
+  58% {
+    z-index: 5;
+    transform: perspective(150cqw) translate(calc(var(--mazo-x) * 0.5), calc(var(--mazo-y) * 0.5)) rotate(-45deg)
+      scale(var(--chica), var(--chica-alto)) rotateY(180deg);
+  }
+  58.1% {
+    z-index: 0;
+  }
+  100% {
+    z-index: 0;
+    transform: perspective(150cqw) translate(var(--mazo-x), var(--mazo-y)) rotate(-45deg)
+      scale(var(--chica), var(--chica-alto)) rotateY(180deg);
+  }
+}
+@keyframes llevar-carta {
+  25% {
+    transform: scale(1.05) rotate(-3deg);
+  }
+  100% {
+    transform: translate(var(--jugador-x), var(--jugador-y)) scale(0.05) rotate(20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dado::before,
+  .dado *,
+  .doble,
+  .carta {
+    animation: none !important;
+  }
+  .carta:is(.vuelve, .se-la-lleva) {
+    visibility: hidden;
+  }
+}
