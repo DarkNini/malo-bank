@@ -1,4 +1,4 @@
-import { CARTAS, type EstadoPublico, POSICION_CARCEL, TABLERO } from '@malo-bank/shared';
+import { CARTAS, type EstadoPublico, type Interrupcion, interrupcionActual, POSICION_CARCEL, TABLERO } from '@malo-bank/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { Suceso } from './conexion';
 import { DURACION_DADOS } from './Dados';
@@ -9,6 +9,11 @@ export const PASO = 200;
 const PASO_RAPIDO = 70;
 /** Lo que queda la carta a la vista antes de que se cumpla lo que dice. */
 export const LECTURA_CARTA = 2_200;
+/**
+ * El plazo de una subasta (15 s) o de un aviso de casas (10 s) ya corre en el servidor. Esto es lo máximo que
+ * tardan en aparecer: alcanza para ver los dados y la caminata de una tirada, y lo que falte se saltea.
+ */
+const ESPERA_MAXIMA: Partial<Record<Interrupcion['tipo'], number>> = { subasta: 4_000, subastaCasa: 4_000, avisoCasas: 0 };
 
 /**
  * Lo que se muestra de la partida. El servidor manda todo junto (dados, caminata, carta y cobros), pero acá
@@ -25,9 +30,12 @@ export interface Secuencia {
   actual: Suceso | null;
 }
 
+/** Un envío del servidor: lo que pasó y cómo quedó todo. */
 interface Lote {
   e: EstadoPublico;
   sucesos: Suceso[];
+  /** Momento en que tiene que estar a la vista, cueste lo que cueste. */
+  limite: number;
 }
 
 const LARGO = TABLERO.length;
@@ -39,15 +47,21 @@ const inicial = (e: EstadoPublico, historia: Suceso[]): Secuencia => ({
   actual: null,
 });
 
-/** Muestra los lotes que llegan del servidor, de a un suceso por vez. */
-class Director {
+/** Muestra los envíos del servidor, de a un suceso por vez. No usa el navegador, así se puede probar solo. */
+export class Director {
   private vista: Secuencia;
   private cola: Lote[] = [];
   private recibido: number;
   private historia: Suceso[];
   private espera: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(e: EstadoPublico, historia: Suceso[], private readonly mostrar: (v: Secuencia) => void) {
+  constructor(
+    e: EstadoPublico,
+    historia: Suceso[],
+    private readonly mostrar: (v: Secuencia) => void,
+    /** Si no hay que animar nada: pestaña oculta o animaciones apagadas. */
+    private readonly sinPausas: () => boolean,
+  ) {
     this.vista = inicial(e, historia);
     this.historia = historia;
     this.recibido = historia.at(-1)?.id ?? -1;
@@ -57,9 +71,9 @@ class Director {
     const sucesos = historia.filter((s) => s.id > this.recibido);
     this.historia = historia;
     this.recibido = historia.at(-1)?.id ?? this.recibido;
-    this.cola.push({ e, sucesos });
-    // Si ya hay otra tirada esperando, lo anterior se muestra sin pausas para no quedar atrasados.
-    if (this.apurado()) this.detener();
+    const interrupcion = interrupcionActual(e)?.tipo;
+    this.cola.push({ e, sucesos, limite: Date.now() + ((interrupcion && ESPERA_MAXIMA[interrupcion]) ?? Infinity) });
+    if (this.margen() <= 0) this.detener();
     if (this.espera === undefined) this.seguir();
   }
 
@@ -68,12 +82,14 @@ class Director {
     this.espera = undefined;
   }
 
-  private apurado(): boolean {
-    return (
-      document.hidden ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      this.cola.slice(1).some((l) => l.sucesos.some((s) => s.evento.tipo === 'dados'))
-    );
+  /** Cuánto se puede esperar todavía, en milisegundos. Con 0 o menos, lo que falta se muestra de golpe. */
+  private margen(): number {
+    // Si la partida ya siguió (otra tirada u otro turno), se la alcanza: nunca se queda atrás.
+    const siguio =
+      this.cola.flatMap((l) => l.sucesos).slice(1).some((s) => s.evento.tipo === 'dados') ||
+      this.cola.slice(1).some((l) => l.sucesos.some((s) => s.evento.tipo === 'turno'));
+    if (siguio || this.sinPausas()) return 0;
+    return Math.min(...this.cola.map((l) => l.limite)) - Date.now();
   }
 
   private seguir(): void {
@@ -86,12 +102,17 @@ class Director {
         this.vista = { ...this.vista, e: lote.e, posiciones: posicionesDe(lote.e) };
         continue;
       }
-      const pausa = this.apurado() ? 0 : this.avanzar(suceso, lote);
+      const margen = this.margen();
+      const pausa = margen > 0 ? Math.min(margen, this.avanzar(suceso)) : 0;
       if (pausa > 0) {
         this.publicar(suceso);
         this.espera = setTimeout(() => this.seguir(), pausa);
         return;
       }
+      // Haya caminado o no, termina en su lugar.
+      const { evento } = suceso;
+      if (evento.tipo === 'movimiento') this.mover(evento.jugador, evento.posicion);
+      if (evento.tipo === 'preso') this.mover(evento.jugador, POSICION_CARCEL);
       lote.sucesos.shift();
       this.vista = { ...this.vista, historia: this.historia.filter((s) => s.id <= suceso.id) };
     }
@@ -104,17 +125,13 @@ class Director {
   }
 
   /** Da un paso del suceso y dice cuánto esperar; 0 si ya terminó. */
-  private avanzar({ id, evento }: Suceso, lote: Lote): number {
+  private avanzar({ id, evento }: Suceso): number {
     const empezo = this.vista.actual?.id === id;
     switch (evento.tipo) {
       case 'dados':
-        // El sorteo de quién empieza trae varias tiradas juntas: no se muestran de a una.
-        return empezo || lote.sucesos[1]?.evento.tipo === 'dados' ? 0 : DURACION_DADOS;
+        return empezo ? 0 : DURACION_DADOS;
       case 'carta':
         return empezo ? 0 : LECTURA_CARTA;
-      case 'preso':
-        this.mover(evento.jugador, POSICION_CARCEL);
-        return 0;
       case 'movimiento': {
         const desde = this.vista.posiciones.get(evento.jugador) ?? evento.posicion;
         if (desde === evento.posicion) return 0;
@@ -140,6 +157,8 @@ class Director {
   }
 }
 
+const sinAnimaciones = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** `null` mientras no hay partida. */
 export function useSecuencia(partida: EstadoPublico | null, historia: Suceso[]): Secuencia | null {
   const [vista, setVista] = useState<Secuencia | null>(null);
@@ -153,7 +172,7 @@ export function useSecuencia(partida: EstadoPublico | null, historia: Suceso[]):
       director.current.recibir(partida, historia);
     } else {
       // Al empezar o al volver a entrar se muestra directamente cómo está todo.
-      director.current = new Director(partida, historia, setVista);
+      director.current = new Director(partida, historia, setVista, sinAnimaciones);
       setVista(inicial(partida, historia));
     }
   }, [partida, historia]);

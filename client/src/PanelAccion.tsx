@@ -12,9 +12,11 @@ import {
   tituloDe,
   titulosDe,
 } from '@malo-bank/shared';
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import type { Suceso } from './conexion';
 import { Construir } from './Construir';
 import { usePartida } from './contexto';
+import { EnCurso, JuegaOtro, Renglon } from './EnCurso';
 import { Ficha } from './piezas';
 import { Subasta } from './Subasta';
 import { nombreCorto } from './textos';
@@ -23,17 +25,37 @@ const Titular = ({ children }: { children: ReactNode }) => (
   <h2 className="font-rotulo text-2xl leading-tight">{children}</h2>
 );
 
-export function PanelAccion({ organizo, jugarOtra }: { organizo: boolean; jugarOtra: () => void }) {
-  const { e, yo, mio, nombre, actual: enCurso } = usePartida();
-  const actual = interrupcionActual(e);
+interface Props {
+  historia: Suceso[];
+  organizo: boolean;
+  jugarOtra: () => void;
+}
+
+export function PanelAccion(props: Props) {
+  const { actual } = usePartida();
+  const caja = useRef<HTMLDivElement>(null);
+  const alto = useRef(0);
+  // Mientras hay algo en curso conserva el alto que tenía, así no salta lo que está abajo.
+  useLayoutEffect(() => {
+    if (!actual) alto.current = caja.current!.offsetHeight;
+  });
+  return (
+    <div ref={caja} className="flex flex-col justify-center" style={{ minHeight: actual ? alto.current : undefined }}>
+      <Contenido {...props} />
+    </div>
+  );
+}
+
+function Contenido({ historia, organizo, jugarOtra }: Props) {
+  const { e, yo, mio, actual: enCurso } = usePartida();
   if (e.fase.tipo === 'terminada') {
     return <Final ganadores={e.fase.ganadores} organizo={organizo} jugarOtra={jugarOtra} />;
   }
   // Los botones salen recién cuando la ficha llegó.
-  if (enCurso) return <Titular>{'jugador' in enCurso.evento ? `Juega ${nombre(enCurso.evento.jugador)}` : 'Esperá…'}</Titular>;
-  if (actual) return <Interrumpido actual={actual} />;
-  if (mio.quebrado) return <Titular>Quedaste fuera. Podés seguir mirando.</Titular>;
-  if (enTurno(e).id !== yo) return <Titular>Juega {nombre(enTurno(e).id)}</Titular>;
+  if (enCurso) return <EnCurso key={enCurso.id} suceso={enCurso} historia={historia} />;
+  const interrupcion = interrupcionActual(e);
+  if (interrupcion) return <Interrumpido actual={interrupcion} />;
+  if (mio.quebrado || enTurno(e).id !== yo) return <JuegaOtro />;
   return <MiTurno />;
 }
 
@@ -132,7 +154,11 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
     case 'deuda': {
       const acreedor = actual.acreedor ? `a ${nombre(actual.acreedor)}` : 'al banco';
       if (actual.deudor !== yo) {
-        return <Titular>{nombre(actual.deudor)} tiene que juntar {formatearGs(actual.monto)}</Titular>;
+        return (
+          <Renglon de={actual.deudor} titulo={`Debe ${formatearGs(actual.monto)}`}>
+            {nombre(actual.deudor)} tiene que juntar la plata
+          </Renglon>
+        );
       }
       const alcanza = maximoReunible(e, yo) >= actual.monto;
       return (
@@ -157,7 +183,11 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
     }
     case 'herencia':
       if (actual.jugador !== yo) {
-        return <Titular>{nombre(actual.jugador)} decide qué hacer con las hipotecas que recibió</Titular>;
+        return (
+          <Renglon de={actual.jugador} titulo="Recibió hipotecas">
+            {nombre(actual.jugador)} decide qué hacer con ellas
+          </Renglon>
+        );
       }
       return (
         <div className="flex flex-col gap-2 lg:gap-3">
@@ -187,13 +217,18 @@ function Interrumpido({ actual }: { actual: Interrupcion }) {
         </div>
       );
     case 'avisoCasas': {
-      const quien = nombre(actual.pedidos[0]?.jugador ?? '');
+      // Puede no quedar ninguno si quien las pidió se fue de la partida.
+      const pide = actual.pedidos[0]?.jugador;
       if (!actual.esperando.includes(yo)) {
-        return <Titular>Quedan pocas casas. Esperando si alguien más quiere.</Titular>;
+        return (
+          <Renglon de={pide ?? enTurno(e).id} titulo="Quedan pocas casas">
+            Esperando si alguien más quiere
+          </Renglon>
+        );
       }
       return (
         <div className="flex flex-col gap-2 lg:gap-3">
-          <Titular>{quien} compra casas y quedan pocas. ¿Vos también querés?</Titular>
+          <Titular>{pide ? nombre(pide) : 'Alguien'} compra casas y quedan pocas. ¿Vos también querés?</Titular>
           <Construir soloCasas textoConfirmar="Pedir" confirmar={(titulos) => void jugar({ tipo: 'pedirCasas', titulos })} />
           <button className="boton-suave" onClick={() => void jugar({ tipo: 'noPedirCasas' })}>
             No quiero
