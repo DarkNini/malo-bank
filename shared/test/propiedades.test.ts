@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alquilerDe, fortunaNeta, TITULOS } from '../src/index';
+import { alquilerDe, DURACION_DADOS, fortunaNeta, PASO, TITULOS } from '../src/index';
 import type { Accion, ParteTrato } from '../src/index';
 import { Partida } from './ayuda';
 
@@ -363,7 +363,7 @@ describe('quiebra', () => {
 
   it('si se acaba el tiempo, vende e hipoteca lo necesario', () => {
     const p = endeudado(200_000).dar('a', 17, 4, 5, 6);
-    p.nivel(4, 1).tirar('a', 1, 2).pasar(60_000);
+    p.nivel(4, 1).tirar('a', 1, 2).pasar(DURACION_DADOS + 3 * PASO + 60_000);
     expect(p.j('a')).toMatchObject({ quebrado: false, efectivo: 35_000 });
     expect(p.e.titulos[4]!.nivel).toBe(1);
   });

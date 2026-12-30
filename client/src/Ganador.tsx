@@ -2,7 +2,7 @@ import { formatearGs, fortunaNeta, vivos } from '@malo-bank/shared';
 import type { CSSProperties } from 'react';
 import { usePartida } from './contexto';
 import { Billete, letra } from './EscenasComun';
-import { CUERPOS } from './piezas';
+import { CONTENTOS, CUERPOS } from './piezas';
 
 const COLORES_BILLETE = ['#2bd98e', '#ffc83a', '#35a7e0', '#f07c1c', '#ff8fb8'];
 /** Lugar, demora y duración de cada billete que cae: parecen al azar, pero son siempre los mismos. */
@@ -21,10 +21,11 @@ const LLUVIA = Array.from({ length: 24 }, (_, i) => {
   };
 });
 
-/** Personaje parado con los pies en (x, y). */
-function Parado({ indice, x, y, ancho, className }: { indice: number; x: number; y: number; ancho: number; className?: string }) {
+/** Personaje con los pies en (x, y). `ancho` es el del dibujo parado: festejando, los brazos sobresalen. */
+function Parado({ indice, x, y, ancho, festeja = false }: { indice: number; x: number; y: number; ancho: number; festeja?: boolean }) {
   const alto = (ancho * 382) / 264;
-  return <image className={className} href={CUERPOS[indice]} x={x - ancho / 2} y={y - alto * 0.97} width={ancho} height={alto} />;
+  const real = festeja ? (ancho * 320) / 264 : ancho;
+  return <image href={(festeja ? CONTENTOS : CUERPOS)[indice]} x={x - real / 2} y={y - alto * 0.97} width={real} height={alto} />;
 }
 
 /** Corona con la base centrada en el origen, para una cabeza de 60 de ancho. */
@@ -107,7 +108,7 @@ export function Ganador({ ganadores }: { ganadores: string[] }) {
         return (
           <g key={id} className="campeon" style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
             <g className="festeja" style={{ animationDelay: `${1.2 + i * 0.2}s` }}>
-              <Parado indice={indice(id)} x={x} y={308} ancho={ancho} />
+              <Parado indice={indice(id)} x={x} y={308} ancho={ancho} festeja />
               <g transform={`translate(${x - 1} ${319 - ancho * 1.42}) scale(${ancho / 160})`}>
                 <g className="corona">
                   <Corona />

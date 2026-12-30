@@ -1,4 +1,5 @@
 import {
+  DURACION_DADOS,
   formatearGs,
   HOTEL,
   MULTA_CARCEL,
@@ -10,7 +11,7 @@ import {
   valorHipoteca,
 } from '@malo-bank/shared';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
-import { Dados, DURACION_DADOS } from './Dados';
+import { Dados } from './Dados';
 import { Construido } from './Construcciones';
 import { COLORES, Icono, NOMBRES_FICHAS, Personaje } from './piezas';
 import { SumaBotones } from './SumaBotones';

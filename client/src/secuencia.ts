@@ -1,14 +1,7 @@
-import { CARTAS, type EstadoPublico, type Interrupcion, interrupcionActual, POSICION_CARCEL, TABLERO } from '@malo-bank/shared';
+import { DURACION_DADOS, duracionPaso, type EstadoPublico, haceRetroceder, type Interrupcion, interrupcionActual, LECTURA_CARTA, POSICION_CARCEL, TABLERO } from '@malo-bank/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { Suceso } from './conexion';
-import { DURACION_DADOS } from './Dados';
 
-/** Cuánto tarda la ficha en pasar a la casilla siguiente, en milisegundos. */
-export const PASO = 200;
-/** Lo mismo mientras falten más casillas que las que dan los dados: los traslados de las cartas van más rápido. */
-const PASO_RAPIDO = 70;
-/** Lo que queda la carta a la vista antes de que se cumpla lo que dice. */
-export const LECTURA_CARTA = 3_000;
 /**
  * El plazo de una subasta (15 s) o de un aviso de casas (10 s) ya corre en el servidor. Esto es lo máximo que
  * tardan en aparecer: alcanza para ver los dados y la caminata de una tirada, y lo que falte se saltea.
@@ -139,7 +132,7 @@ export class Director {
         const atras = this.retrocede(evento.jugador);
         const pasos = atras ? LARGO - faltan : faltan;
         this.mover(evento.jugador, (desde + (atras ? LARGO - 1 : 1)) % LARGO);
-        return pasos > 12 ? PASO_RAPIDO : PASO;
+        return duracionPaso(pasos);
       }
       default:
         return 0;
@@ -152,8 +145,7 @@ export class Director {
 
   /** Si lo último que le pasó fue sacar la carta que hace volver casillas. */
   private retrocede(jugador: string): boolean {
-    const ultimo = this.vista.historia.at(-1)?.evento;
-    return ultimo?.tipo === 'carta' && ultimo.jugador === jugador && CARTAS[ultimo.mazo][ultimo.carta]!.efecto.tipo === 'retroceder';
+    return haceRetroceder(this.vista.historia.at(-1)?.evento, jugador);
   }
 }
 

@@ -37,6 +37,7 @@ import {
   valorHipoteca,
 } from './dinero';
 import { POSICION_CARCEL, TABLERO, TITULOS } from './tablero';
+import { tiempoDeVer } from './tiempos';
 import type {
   Accion,
   Config,
@@ -126,6 +127,7 @@ export function aplicar(estado: Estado, accion: Accion, ctx: Contexto): Resultad
   const m: Mesa = { e: structuredClone(estado), eventos: [], ahora: ctx.ahora, azar: ctx.azar };
   if (accion.tipo === 'reloj') {
     correrReloj(m);
+    esperarPantalla(m, estado);
     return { estado: m.e, eventos: m.eventos };
   }
 
@@ -143,7 +145,19 @@ export function aplicar(estado: Estado, accion: Accion, ctx: Contexto): Resultad
     ejecutar(m, jugador, accion);
   }
   normalizar(m);
+  esperarPantalla(m, estado);
   return { estado: m.e, eventos: m.eventos };
+}
+
+/**
+ * El minuto de quien juega (o de quien quedó debiendo) no corre mientras ruedan los dados, camina la ficha y
+ * se lee la carta. Las subastas y el aviso de casas sí corren: la pantalla los muestra antes.
+ */
+function esperarPantalla(m: Mesa, antes: Estado): void {
+  const demora = tiempoDeVer(m.eventos, antes.jugadores);
+  const actual = interrupcionActual(m.e);
+  if (!actual) m.e.turnoVence += demora;
+  else if (actual.tipo === 'deuda') actual.vence += demora;
 }
 
 type AccionDeJuego = Exclude<Accion, { tipo: 'reloj' | 'desconectar' | 'reconectar' }>;

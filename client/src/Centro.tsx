@@ -1,7 +1,7 @@
-import { Billete } from './Billete';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
 import { Dados } from './Dados';
+import fondo from './imagenes/centro.webp';
 import { CartaEnMesa, Mazos, useCartas } from './Mazos';
 
 /** El medio del tablero: el nombre del juego, los dados y los dos mazos, con la carta que se está leyendo. */
@@ -14,7 +14,7 @@ export function Centro({ historia }: { historia: Suceso[] }) {
   const { afuera, enMedio, leer, guardar } = useCartas(vistos);
   return (
     <div className="relative overflow-hidden rounded-[.6cqw] bg-bosque" style={{ gridArea: '2 / 2 / 11 / 11' }}>
-      <Billete />
+      <img src={fondo} alt="" className="absolute inset-0 size-full" />
       <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] transition-opacity duration-300 motion-reduce:transition-none ${enMedio === null ? '' : 'opacity-0'}`}>
         <p className="font-rotulo text-center text-[7.4cqw] leading-[.86] text-white drop-shadow-[0_.6cqw_0_#0f9a60]">
           Malo

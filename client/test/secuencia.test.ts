@@ -1,8 +1,7 @@
-import { aplicar, CARTAS, crearPartida, type Estado, type Evento, POSICION_CARCEL, vistaPublica } from '@malo-bank/shared';
+import { aplicar, CARTAS, crearPartida, DURACION_DADOS, type Estado, type Evento, LECTURA_CARTA, PASO, POSICION_CARCEL, vistaPublica } from '@malo-bank/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Suceso } from '../src/conexion';
-import { DURACION_DADOS } from '../src/Dados';
-import { Director, LECTURA_CARTA, PASO, type Secuencia } from '../src/secuencia';
+import { Director, type Secuencia } from '../src/secuencia';
 
 /** Números que parecen al azar, pero salen siempre iguales. */
 function alAzar(semilla: number): () => number {

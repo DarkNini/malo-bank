@@ -2,7 +2,7 @@ import { tituloDe } from '@malo-bank/shared';
 import type { CSSProperties } from 'react';
 import { usePartida } from './contexto';
 import { Billete, FUENTE_TEXTO, letra, useSonido } from './EscenasComun';
-import { CUERPOS, Ficha } from './piezas';
+import { Ficha, TRISTES } from './piezas';
 
 /** Cuando la persiana toca el piso, según `.persiana` en escenas.css. */
 const GOLPE = [1.77];
@@ -128,7 +128,7 @@ export function Quiebra({ jugador, acreedor, titulos }: { jugador: string; acree
 
       <ellipse cx="129" cy="340" rx="72" ry="12" fill="#0d2624" opacity=".35" />
       <g className="quebrado">
-        <image href={CUERPOS[indice(jugador)]} x="45" y="96" width="170" height="246" />
+        <image href={TRISTES[indice(jugador)]} x="27" y="96" width="206" height="246" />
         <Barril />
       </g>
       <Billetera />

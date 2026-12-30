@@ -42,7 +42,7 @@ Usá este formato, con el número siguiente y la fecha:
 
 ### E-05 · Sonidos antes de que terminaran de rodar los dados (2026-12-27)
 - **Qué pasó:** al revisar los PR 4 y 5 juntos se vio que los sonidos de pasos y carta podían sonar antes de que la ficha caminara o apareciera la carta.
-- **Causa:** el PR 4 hizo que los dados rueden 1,2 s (`DURACION_DADOS` en `client/src/Dados.tsx`) y los sonidos del PR 5 no lo sabían.
+- **Causa:** el PR 4 hizo que los dados rueden 1,2 s (`DURACION_DADOS` hoy en `shared/src/tiempos.ts`) y los sonidos del PR 5 no lo sabían.
 - **Arreglo:** commit `8b4e130`: los sonidos esperan a que terminen de rodar.
 - **Para que no se repita:** todo lo que aparece o suena por una tirada se retrasa con `DURACION_DADOS`, no con un número suelto.
 
@@ -75,3 +75,9 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** al volver a la primera subasta no se controlaba que la oferta todavía se pudiera pagar.
 - **Arreglo:** PR 6: la oferta se anula (`anularOferta` en `shared/src/motor.ts`) y la subasta sigue.
 - **Para que no se repita:** todo pago que queda pendiente se vuelve a comprobar en el momento de cobrarlo.
+
+### E-11 · El minuto del turno corría mientras caminaba el personaje (2026-12-29)
+- **Qué pasó:** los dados, la caminata y la lectura de la carta gastaban el tiempo de quien jugaba.
+- **Causa:** el motor ponía el vencimiento al momento de tirar, sin contar lo que tarda la pantalla en mostrar la jugada.
+- **Arreglo:** PR 6: `esperarPantalla` (`shared/src/motor.ts`) suma ese tiempo, calculado en `shared/src/tiempos.ts`. Dani decidió que el reloj corra recién cuando el personaje llega.
+- **Para que no se repita:** las duraciones que afectan al reloj se cambian solo en `shared/src/tiempos.ts`, de donde las toman la pantalla y el motor.

@@ -3,7 +3,12 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
 import { centro, lugar } from './geometria';
+import apostala from './imagenes/apostala.webp';
+import bache from './imagenes/bache.webp';
 import estafa from './imagenes/estafa.webp';
+import reversoCaja from './imagenes/reverso-caja.webp';
+import reversoCuenta from './imagenes/reverso-cuenta.webp';
+import santoTomas from './imagenes/santo-tomas.webp';
 import { NOMBRE_MAZO, textoEfecto } from './textos';
 
 /** Lo que queda la carta en el medio, contando el salto. Si antes alguien tira, se guarda ahí. */
@@ -11,11 +16,9 @@ const EN_MESA = 6_500;
 /** Lo que tarda en volver (ver `guardar-carta` en centro.css). */
 const GUARDAR = 800;
 
-const IMAGENES: Record<NonNullable<Carta['imagen']>, string> = { estafa };
+const IMAGENES: Record<NonNullable<Carta['imagen']>, string> = { estafa, apostala, bache, santoTomas };
+const REVERSOS: Record<Mazo, string> = { caja: reversoCaja, cuenta: reversoCuenta };
 const TINTA: Record<Mazo, string> = { caja: '#1c7f4b', cuenta: '#1b5a9e' };
-
-/** Rayitas en diagonal del dorso. */
-const RAYAS = Array.from({ length: 13 }, (_, i) => `M${i * 20 - 90} 120l120-120`).join('');
 
 type CartaVista = Extract<Suceso['evento'], { tipo: 'carta' }> & { id: number };
 
@@ -24,29 +27,7 @@ function Dorso({ mazo }: { mazo: Mazo }) {
   const [arriba, abajo] = mazo === 'caja' ? ['CAJA DE', 'AHORRO'] : ['CUENTA', 'CORRIENTE'];
   return (
     <svg viewBox="0 0 180 120" preserveAspectRatio="none" className="block size-full" aria-hidden>
-      <rect x="3" y="3" width="174" height="114" rx="9" fill={TINTA[mazo]} />
-      <path d={RAYAS} stroke="#fff" strokeWidth="5" opacity=".07" />
-      <rect x="11" y="11" width="158" height="98" rx="5" fill="none" stroke="#fff" strokeWidth="1.2" opacity=".55" />
-      {mazo === 'caja' ? (
-        <g stroke="#0c4a2b" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-          <circle cx="88" cy="16.5" r="8" fill="#ffc83a" />
-          <path d="M88 12.5v8" />
-          <path d="M72 53v8h8v-6m16 0v6h8v-8" fill="#f2a3b4" />
-          <path d="M61 41c0-10 11-16 25-16 7 0 13 1.5 17 4l8-4-1.5 8c2 2 3.5 4 4 6h5v9h-6c-4 6-13 9.5-24 9.5-15 0-27.5-6-27.5-16.5Z" fill="#f7b9c6" />
-          <path d="M61.5 38c-5 1-8-2-6-5s5 0 3 3" fill="none" />
-          <path d="M81 28.5h13" strokeWidth="3" />
-          <circle cx="106" cy="37" r="1.6" fill="#0c4a2b" stroke="none" />
-          <path d="M116 42v2" />
-        </g>
-      ) : (
-        <g transform="rotate(-6 90 37)" stroke="#0f3766" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-          <rect x="56" y="18" width="68" height="38" rx="3" fill="#fff" />
-          <path d="M56 27h68" strokeWidth="6" stroke="#ffc83a" strokeLinecap="butt" />
-          <rect x="56" y="18" width="68" height="38" rx="3" fill="none" />
-          <path d="M63 37h26M63 43h18" />
-          <path d="M94 48c4-9 7-9 6-3s3 5 5 0 4-3 4 1 4 2 7-1" fill="none" stroke="#c8321f" />
-        </g>
-      )}
+      <image href={REVERSOS[mazo]} width="180" height="120" preserveAspectRatio="none" />
       <g className="font-rotulo" fill="#fff" textAnchor="middle" fontSize="23">
         <text x="90" y="82">{arriba}</text>
         <text x="90" y="102">{abajo}</text>

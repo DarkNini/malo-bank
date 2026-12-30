@@ -1,7 +1,7 @@
 import { formatearGs, MULTA_CARCEL } from '@malo-bank/shared';
 import { usePartida } from './contexto';
 import { letra, useSonido } from './EscenasComun';
-import { CUERPOS } from './piezas';
+import { TRISTES } from './piezas';
 
 function Escudo({ x, y, sol }: { x: number; y: number; sol: boolean }) {
   return (
@@ -25,7 +25,7 @@ function Escudo({ x, y, sol }: { x: number; y: number; sol: boolean }) {
 
 /** El personaje, de la cintura para arriba. Con el flash le aparece el traje a rayas. */
 function Preso({ indice }: { indice: number }) {
-  const imagen = { href: CUERPOS[indice], x: 57, y: 62, width: 288, height: 417 };
+  const imagen = { href: TRISTES[indice], x: 26, y: 62, width: 349, height: 417 };
   return (
     <g className="preso">
       <defs>

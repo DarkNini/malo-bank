@@ -58,7 +58,7 @@ export interface Carta {
   texto: string;
   efecto: EfectoCarta;
   /** Ilustración que muestra el cliente. */
-  imagen?: 'estafa';
+  imagen?: 'estafa' | 'apostala' | 'bache' | 'santoTomas';
 }
 
 export interface Config {

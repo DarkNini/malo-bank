@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crearPartida, vistaPublica } from '../src/index';
+import { CARTAS, crearPartida, DURACION_DADOS, LECTURA_CARTA, PASO, vistaPublica } from '../src/index';
 import { dados, Partida } from './ayuda';
 
 describe('inicio', () => {
@@ -108,14 +108,39 @@ describe('plazos', () => {
     p.ahora = 20_000;
     p.tirar('a', 1, 2).hacer({ tipo: 'rechazarCompra', jugador: 'a' });
     p.pasar(15_000).pasar(15_000).pasar(15_000);
-    expect(p.e.turnoVence - p.ahora).toBe(40_000);
+    // Lo que tardaba en verse la tirada no se le descuenta.
+    expect(p.e.turnoVence - p.ahora).toBe(40_000 + DURACION_DADOS + 3 * PASO);
   });
 
   it('un doble renueva el tiempo', () => {
     const p = new Partida().dar('a', 4);
     p.ahora = 50_000;
     p.tirar('a', 3, 3);
-    expect(p.e.turnoVence).toBe(110_000);
+    // El minuto entero, más lo que tardan los dados y las 6 casillas.
+    expect(p.e.turnoVence).toBe(110_000 + DURACION_DADOS + 6 * PASO);
+  });
+
+  it('el minuto no corre mientras ruedan los dados y camina la ficha', () => {
+    const p = new Partida();
+    p.ahora = 20_000;
+    p.tirar('a', 1, 2);
+    expect(p.e.turnoVence).toBe(60_000 + DURACION_DADOS + 3 * PASO);
+  });
+
+  it('tampoco mientras se lee la carta, y al volver casillas cuenta los pasos para atrás', () => {
+    const p = new Partida();
+    p.e.mazos.caja = [CARTAS.caja.findIndex((c) => c.efecto.tipo === 'retroceder'), ...p.e.mazos.caja];
+    p.j('a').posicion = 5;
+    p.tirar('a', 1, 2);
+    expect(p.eventos.map((e) => e.tipo)).toContain('carta');
+    expect(p.e.turnoVence).toBe(60_000 + DURACION_DADOS + 3 * PASO + LECTURA_CARTA + 4 * PASO);
+  });
+
+  it('una deuda también espera a que llegue la ficha', () => {
+    const p = new Partida();
+    p.j('a').efectivo = 0;
+    p.tirar('a', 1, 3);
+    expect(p.e.interrupciones[0]).toMatchObject({ tipo: 'deuda', vence: 60_000 + DURACION_DADOS + 4 * PASO });
   });
 
   it('rechaza acciones fuera de tiempo', () => {

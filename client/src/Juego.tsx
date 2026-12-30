@@ -153,11 +153,11 @@ const PLAZOS: Record<Interrupcion['tipo'], [total: number, para: string]> = {
 function Plazo({ historia }: { historia: Suceso[] }) {
   const { e, actual: enCurso, desfase } = usePartida();
   const actual = interrupcionActual(e);
-  const segundos = useSegundos(actual?.vence ?? e.turnoVence, desfase);
+  const segundos = useSegundos(actual?.vence ?? e.turnoVence, desfase, enCurso !== null);
   const minutos = Math.ceil(useSegundos(e.partidaVence, desfase) / 60);
   const [total, para] = actual ? PLAZOS[actual.tipo] : [60, 'Tiempo del turno'];
   if (e.fase.tipo === 'terminada') return <p className="flex-1 font-semibold text-gris">Terminó la partida</p>;
-  // Con algo en curso no hay nada que decidir: el tiempo sigue corriendo, pero sin alarma.
+  // Con algo en curso no hay nada que decidir: el reloj está parado y sin alarma.
   const apura = !enCurso && segundos <= Math.min(10, total / 3);
   return (
     <div className="min-w-0 flex-1">

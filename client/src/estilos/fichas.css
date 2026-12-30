@@ -13,7 +13,7 @@
   transition: 0.3s ease-out;
   transition-property: left, top, width;
 }
-/* Dura un poco más que PASO (secuencia.ts) y arranca un cuadro adelantada: así enlaza las casillas sin frenarse. */
+/* Dura un poco más que PASO (shared/src/tiempos.ts) y arranca un cuadro adelantada: así enlaza las casillas sin frenarse. */
 .ficha.camina {
   transition-duration: 0.24s;
   transition-delay: -0.017s;
@@ -30,6 +30,12 @@
   left: 0;
   width: 100%;
   transform-origin: 50% 96%;
+}
+/* Los dibujos contentos y tristes son de 320 de ancho en vez de 264. */
+.personaje.con-animo {
+  left: -10.6%;
+  width: 121.2%;
+  max-width: none;
 }
 @keyframes respirar {
   50% {
@@ -81,19 +87,19 @@
     transform: scale(1.05, 0.94);
   }
 }
-/* Encogido, inclinado y con un sollozo cada tanto. */
+/* Suspira y solloza cada tanto. */
 @keyframes ficha-sollozar {
   0%,
   50%,
   100% {
-    transform: rotate(-5deg) scale(0.97, 0.89);
+    transform: none;
   }
   10%,
   30% {
-    transform: rotate(-5deg) scale(0.99, 0.86);
+    transform: scale(1.02, 0.96);
   }
   20% {
-    transform: rotate(-5deg) scale(0.96, 0.91);
+    transform: scale(0.99, 1.01);
   }
 }
 .personaje.respira {
@@ -109,12 +115,10 @@
   animation: ficha-festejar 1s ease-in-out infinite;
 }
 .personaje:is(.triste, .preso) {
-  filter: saturate(0.65) brightness(0.9);
-  transform: rotate(-5deg) scale(0.97, 0.89);
   animation: ficha-sollozar 2.2s ease-in-out infinite;
 }
 
-/* Tira de 4 dibujos: va mostrando de a uno. Da un paso (dos dibujos) por casilla, ver PASO en secuencia.ts. */
+/* Tira de 4 dibujos: va mostrando de a uno. Da un paso (dos dibujos) por casilla, ver PASO en shared/src/tiempos.ts. */
 @keyframes dar-pasos {
   to {
     background-position-x: 133.333%;
@@ -187,24 +191,6 @@
     opacity: 0;
   }
 }
-@keyframes ficha-lagrimear {
-  0%,
-  30% {
-    transform: scale(0);
-    opacity: 1;
-  }
-  45% {
-    transform: none;
-  }
-  85% {
-    transform: translateY(70px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(86px);
-    opacity: 0;
-  }
-}
 .ficha-destello {
   animation: ficha-destellar 0.7s ease-in-out infinite backwards;
 }
@@ -217,12 +203,6 @@
 .ficha-gota {
   animation: ficha-gotear 1.05s linear infinite;
 }
-.ficha-lagrima {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: ficha-lagrimear 2.2s ease-in infinite;
-}
-
 /* Cuánto se cobra o se paga. Dura lo que DURACION en Cobros.tsx. */
 @keyframes ficha-mostrar-cobro {
   0% {
