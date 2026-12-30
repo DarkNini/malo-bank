@@ -3,6 +3,7 @@ import { Centro } from './Centro';
 import type { Suceso } from './conexion';
 import { Escenas } from './Escenas';
 import { Fichas } from './Fichas';
+import { Lupa } from './Lupa';
 
 /** `historia` son los sucesos que ya se vieron. Todo se mide contra el ancho del tablero (`cqw`). */
 export function Tablero({ historia }: { historia: Suceso[] }) {
@@ -11,6 +12,7 @@ export function Tablero({ historia }: { historia: Suceso[] }) {
       <div className="casillas">
         <Centro historia={historia} />
         <Casillas />
+        <Lupa historia={historia} />
       </div>
       <div className="pointer-events-none absolute inset-[.6cqw]">
         <Fichas historia={historia} />

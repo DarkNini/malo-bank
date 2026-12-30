@@ -19,8 +19,102 @@
 .casilla .detalle {
   display: flex;
 }
+.casilla .chico,
+.lupa,
+.marco {
+  display: none;
+}
+
+/* Tablero de celular: el nombre va solo, abreviado y en la letra más angosta. La lupa muestra el resto. */
 @container (max-width: 560px) {
   .casilla .detalle {
     display: none;
+  }
+  .casilla .chico {
+    display: block;
+    font-stretch: 62%;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .casilla .chico.font-rotulo {
+    font-weight: 400;
+  }
+  .marco {
+    display: block;
+    border-radius: 0.4cqw;
+    box-shadow:
+      0 0 0 0.6cqw var(--color-sol),
+      0 0 0 0.9cqw var(--color-tinta);
+    pointer-events: none;
+  }
+  /* Un título en miniatura arriba del cartel: queda libre entre las fichas, los mazos y los dados. */
+  .lupa {
+    position: absolute;
+    bottom: 63.7cqw;
+    left: 39.5cqw;
+    display: flex;
+    width: 23cqw;
+    flex-direction: column;
+    align-items: center;
+    border-top: 6px solid var(--color-bosque-claro);
+    border-radius: 5px;
+    background: var(--color-papel);
+    box-shadow: 0 1px 5px rgb(1 30 27 / 0.6);
+    padding: 1px 3px 3px;
+    font-size: 13px;
+    font-stretch: 70%;
+    line-height: 1.08;
+    text-align: center;
+  }
+  .lupa b {
+    font-size: 14px;
+    text-wrap: balance;
+  }
+}
+.lupa-grupo {
+  display: none;
+}
+
+/* Acá la letra ya no puede ser más chica: los nombres más largos se aprietan. */
+@container (max-width: 330px) {
+  .casilla .chico {
+    letter-spacing: -0.02em;
+  }
+}
+/* Más chico no se lee nada en las casillas. */
+@container (max-width: 290px) {
+  .casilla .chico {
+    display: none;
+  }
+  .lupa {
+    font-stretch: 62%;
+  }
+}
+/* En las subastas de un celular parado, el tablero deja lugar a los costados y la lupa va ahí, con todo el grupo. */
+@media (orientation: portrait) {
+  @container (max-width: 270px) {
+    .lupa {
+      top: 0;
+      bottom: auto;
+      right: calc(100% + 6px);
+      left: auto;
+      width: calc((100vw - 100cqw) / 2 - 14px);
+      min-width: 56px;
+      align-items: start;
+      border-top-width: 10px;
+      box-shadow: none;
+      padding: 4px 3px 6px 4px;
+      line-height: 1.2;
+      text-align: left;
+      overflow-wrap: break-word;
+    }
+    .lupa-grupo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 5px;
+      border-top: 1px solid var(--color-gris);
+      padding-top: 5px;
+    }
   }
 }
