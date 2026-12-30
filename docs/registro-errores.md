@@ -57,3 +57,21 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** el diseño actual (salas solo en memoria, plan gratuito de Render con redeploy automático).
 - **Arreglo:** no hay; es una limitación conocida.
 - **Para que no se repita:** nunca se fusiona sin avisar a Dani, y solo cuando nadie esté jugando. Esto lo decide Dani, no la sesión.
+
+### E-08 · La música del inicio necesitaba dos toques en el celular (2026-12-29)
+- **Qué pasó:** en el celular había que tocar dos veces para que empezara la música (lo notó Dani).
+- **Causa:** `musica.ts` y `sonidos.ts` pedían permiso en `pointerdown`, que en pantallas táctiles no cuenta como toque para el navegador.
+- **Arreglo:** PR 6: los dos usan `alPrimerGesto` (`client/src/gestos.ts`).
+- **Para que no se repita:** todo lo que necesite permiso de sonido pasa por `alPrimerGesto`.
+
+### E-09 · El resultado aparecía antes de que llegara el personaje (2026-12-29)
+- **Qué pasó:** el botón de comprar, el dinero nuevo y el historial se veían mientras el personaje todavía caminaba (lo notó Dani).
+- **Causa:** el servidor manda todo junto y cada parte de la pantalla usaba el último estado recibido, con esperas sueltas.
+- **Arreglo:** PR 6: `client/src/secuencia.ts` muestra las cosas en orden, con tests en `client/test`.
+- **Para que no se repita:** los componentes de la partida toman el estado de `usePartida()`.
+
+### E-10 · Un jugador podía quedar con dinero negativo (2026-12-29)
+- **Qué pasó:** si una subasta por quiebra interrumpía otra, quien iba ganando la primera podía gastar ese dinero y pagarla igual, con efectivo negativo. Se encontró al revisar el motor, no en una partida.
+- **Causa:** al volver a la primera subasta no se controlaba que la oferta todavía se pudiera pagar.
+- **Arreglo:** PR 6: la oferta se anula (`anularOferta` en `shared/src/motor.ts`) y la subasta sigue.
+- **Para que no se repita:** todo pago que queda pendiente se vuelve a comprobar en el momento de cobrarlo.
