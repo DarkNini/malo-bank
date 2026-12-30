@@ -81,3 +81,15 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** el motor ponía el vencimiento al momento de tirar, sin contar lo que tarda la pantalla en mostrar la jugada.
 - **Arreglo:** PR 6: `esperarPantalla` (`shared/src/motor.ts`) suma ese tiempo, calculado en `shared/src/tiempos.ts`. Dani decidió que el reloj corra recién cuando el personaje llega.
 - **Para que no se repita:** las duraciones que afectan al reloj se cambian solo en `shared/src/tiempos.ts`, de donde las toman la pantalla y el motor.
+
+### E-12 · Los diálogos del inicio tapaban la presentación (2026-12-29)
+- **Qué pasó:** mientras se veía la presentación aparecían encima los globos de los personajes de la vereda (lo notó Dani).
+- **Causa:** los globos usaban `z-index: 70` y la presentación 60, y los personajes ya paseaban detrás. Desde que la presentación espera el primer toque (PR 8) se notaba más, porque había tiempo de sobra para que charlaran.
+- **Arreglo:** la vereda tiene su propio contexto (`isolation: isolate`) y sale recién cuando termina la presentación.
+- **Para que no se repita:** un componente que usa `z-index` adentro lleva `isolation: isolate`, y al cambiar cuánto dura la presentación se mira qué pasa detrás.
+
+### E-13 · El menú no entraba en la pantalla del celular (2026-12-29)
+- **Qué pasó:** en el celular del hermano de Dani el inicio se podía deslizar hacia abajo, y a pantalla completa el juego solo se veía acostado.
+- **Causa:** parado, el inicio tenía un alto mínimo de 952 px, más que casi cualquier celular; acostado, el formulario no entraba con la barra del navegador a la vista. Además, la pantalla completa y la aplicación instalada trababan el giro en horizontal.
+- **Arreglo:** el formulario ocupa lo suyo y la fachada lo que sobra; con poco alto se achica (`corto` y `petiso`). Ya no se traba el giro.
+- **Para que no se repita:** se prueba también con poco alto (360×560 y 640×280), que es lo que deja la barra del navegador, no solo con la pantalla entera.

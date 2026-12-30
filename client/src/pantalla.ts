@@ -24,11 +24,10 @@ export const useCompleta = () => useSyncExternalStore(suscribirCompleta, enCompl
 export async function alternarCompleta(): Promise<void> {
   try {
     if (enCompleta()) return await document.exitFullscreen();
+    // No se traba el giro: cada uno juega parado o acostado, como tenga el celular.
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    // Solo Android deja trabar el giro, y solo en pantalla completa. Al salir se destraba.
-    await (screen.orientation as { lock?: (giro: string) => Promise<void> }).lock?.('landscape');
   } catch {
-    // En computadoras `lock` siempre falla.
+    // Nada que hacer.
   }
 }
 

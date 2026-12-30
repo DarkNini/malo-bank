@@ -44,6 +44,10 @@
 }
 /* Celular acostado: sobra ancho y falta alto. */
 @custom-variant bajo (@media (orientation: landscape) and (width >= 35rem) and (height <= 30rem));
+/* Y todavía menos: con la barra del navegador a la vista. */
+@custom-variant petiso (@media (orientation: landscape) and (width >= 35rem) and (height < 22rem));
+/* Celular parado con poco alto. */
+@custom-variant corto (@media (orientation: portrait) and (width < 64rem) and (height < 46rem));
 
 @layer base {
   html,
