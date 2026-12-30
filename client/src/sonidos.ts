@@ -170,11 +170,11 @@ export function reproducir(s: Sonido, retraso = 0) {
 }
 
 /** Pide permiso para sonar. Da `false` si el navegador espera un toque o los efectos están apagados. */
-export async function puedeSonar(): Promise<boolean> {
+export async function puedeSonar(espera = 200): Promise<boolean> {
   const c = activo ? audio() : null;
   if (!c) return false;
   // Sin permiso, `resume` queda esperando y no contesta nunca.
-  return Promise.race([c.resume().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 200, false))]);
+  return Promise.race([c.resume().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, espera, false))]);
 }
 
 /** Los sonidos de Carga.tsx, con los mismos momentos que su animación en estilos/inicio.css. Devuelve cómo callarlos. */
