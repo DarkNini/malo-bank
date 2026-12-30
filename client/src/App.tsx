@@ -70,13 +70,13 @@ export function App() {
     <>
       {cargando && pantalla === 'inicio' && <Carga cerrar={terminarCarga} />}
       {!sala || !yo ? (
-        <>
+        <div className="flex min-h-full flex-col">
           <AvisoIphone />
-          <div className="pantalla-inicio relative h-full">
+          <div className="pantalla-inicio relative flex grow flex-col">
             <Controles />
             <Inicio mesa={mesa} tapado={cargando} />
           </div>
-        </>
+        </div>
       ) : secuencia ? (
         <>
           <Juego mesa={mesa} sala={sala} secuencia={secuencia} yo={yo} />
