@@ -99,3 +99,9 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** con `prefers-reduced-motion` (en Windows, "Efectos de animación" apagado) el juego apaga sus animaciones, pero no lo decía ni dejaba prenderlas.
 - **Arreglo:** PR 11: el inicio muestra "Ver animaciones" y el engranaje tiene su llave (`client/src/movimiento.ts`).
 - **Para que no se repita:** si el juego apaga algo por un ajuste del equipo, lo dice en pantalla y deja prenderlo. Se prueba también con `reducedMotion: 'reduce'`.
+
+### E-15 · El dueño perdía el cobro del alquiler sin llegar a ver el botón (2026-12-31)
+- **Qué pasó:** con tres o más jugadores, el dueño de una calle no alcanzaba a reclamar: el que seguía tiraba los dados mientras la pantalla del dueño todavía mostraba la caminata anterior. El botón aparecía una fracción de segundo, quedaba apagado y desaparecía sin aviso. Le pasó a Dani con Joel y, según Julio, a otros. Con dos jugadores no ocurre, porque el siguiente es el mismo dueño y no puede tirar hasta ver todo.
+- **Causa:** el manual dice que el cobro se pierde cuando el siguiente tira, pero el servidor no esperaba a que la pantalla del dueño mostrara el botón (las jugadas se ven una tras otra, ver `secuencia.ts`). Las pruebas de dos jugadores no lo mostraban.
+- **Arreglo:** el siguiente no puede tirar hasta 5 s después de que las pantallas terminen de mostrar la jugada (`VENTANA_COBRO`, `cobroEnEspera`, `pantallaHasta`); ve "Esperando a…" con la cuenta. Pruebas en `shared/test/propiedades.test.ts` y simulación con tres celulares.
+- **Para que no se repita:** una regla de "antes de que el siguiente haga X" se prueba con tres jugadores y con la pantalla de quien tiene que actuar todavía animando, no solo con la lógica.

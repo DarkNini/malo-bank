@@ -1,6 +1,7 @@
 import { CARTAS } from './cartas';
 import {
   casasPosibles,
+  cobroEnEspera,
   DURACION_AVISO_CASAS,
   DURACION_SUBASTA,
   DURACION_TURNO,
@@ -23,6 +24,7 @@ import {
   terrenosDelGrupo,
   tituloDe,
   titulosDe,
+  VENTANA_COBRO,
   vivos,
 } from './consultas';
 import {
@@ -114,6 +116,7 @@ export function crearPartida(
     partidaVence:
       completa.limiteMinutos === null ? null : ctx.ahora + completa.limiteMinutos * 60_000,
     alquileres: [],
+    pantallaHasta: ctx.ahora,
     tratos: [],
     comercioAbierto: false,
     proximoId: 1,
@@ -155,6 +158,11 @@ export function aplicar(estado: Estado, accion: Accion, ctx: Contexto): Resultad
  */
 function esperarPantalla(m: Mesa, antes: Estado): void {
   const demora = tiempoDeVer(m.eventos, antes.jugadores);
+  // Las pantallas muestran las jugadas una tras otra: el dueño ve su botón recién cuando terminó todo lo anterior.
+  m.e.pantallaHasta = Math.max(m.e.pantallaHasta, m.ahora) + demora;
+  for (const evento of m.eventos) {
+    if (evento.tipo === 'alquilerPendiente') evento.alquiler.vence = m.e.pantallaHasta + VENTANA_COBRO;
+  }
   const actual = interrupcionActual(m.e);
   if (!actual) m.e.turnoVence += demora;
   else if (actual.tipo === 'deuda') actual.vence += demora;
@@ -166,6 +174,7 @@ function ejecutar(m: Mesa, j: Jugador, a: AccionDeJuego): void {
   switch (a.tipo) {
     case 'tirar':
       exigirTurno(m, j, 'tirar');
+      exigir(!cobroEnEspera(m.e, j.id, m.ahora), 'Esperá un momento: el dueño de la propiedad todavía puede cobrar');
       return tirar(m, j);
     case 'pagarMulta':
       exigirTurno(m, j, 'tirar');
@@ -518,7 +527,7 @@ function caerEnTitulo(m: Mesa, j: Jugador, titulo: number): void {
   if (e.config.cobroAlquiler === 'automatico') {
     return cobrar(m, j.id, dueno, monto, 'alquiler');
   }
-  const alquiler = { id: e.proximoId++, titulo, dueno, deudor: j.id, monto };
+  const alquiler = { id: e.proximoId++, titulo, dueno, deudor: j.id, monto, vence: 0 };
   e.alquileres.push(alquiler);
   m.eventos.push({ tipo: 'alquilerPendiente', alquiler });
 }
