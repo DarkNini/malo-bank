@@ -132,7 +132,7 @@
 .mazo > span {
   position: absolute;
   inset: 0;
-  border-radius: 6% / 9%;
+  border-radius: 6.7% / 10%;
   background: #fff;
   box-shadow: inset 0 0 0 0.15cqw #a9c4ba;
   transform: translate(calc(var(--n) * -0.32cqw), calc(var(--n) * 0.32cqw));

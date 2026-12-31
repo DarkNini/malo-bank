@@ -99,3 +99,15 @@ Usá este formato, con el número siguiente y la fecha:
 - **Causa:** con `prefers-reduced-motion` (en Windows, "Efectos de animación" apagado) el juego apaga sus animaciones, pero no lo decía ni dejaba prenderlas.
 - **Arreglo:** PR 11: el inicio muestra "Ver animaciones" y el engranaje tiene su llave (`client/src/movimiento.ts`).
 - **Para que no se repita:** si el juego apaga algo por un ajuste del equipo, lo dice en pantalla y deja prenderlo. Se prueba también con `reducedMotion: 'reduce'`.
+
+### E-16 · El modo oscuro del navegador cambiaba los colores del juego (2026-12-31)
+- **Qué pasó:** con el modo oscuro prendido, las casillas, las cartas y los paneles quedaban negros y los personajes se veían apagados (lo notó Dani).
+- **Causa:** el juego no decía que tiene un solo modo, y los navegadores que oscurecen páginas por su cuenta (el tema oscuro automático de Chrome, por ejemplo) lo hacían con todo.
+- **Arreglo:** PR 13: `color-scheme: only light` en `client/index.html` y `client/src/estilo.css`, y `darkreader-lock` para la extensión Dark Reader.
+- **Para que no se repita:** el juego tiene solo modo claro. Se prueba también con `--blink-settings=forceDarkModeEnabled=true` en Chromium. En Samsung Internet, que tiene su propio modo oscuro, todavía no se probó.
+
+### E-17 · Asomaba color por fuera de las esquinas de los mazos (2026-12-31)
+- **Qué pasó:** en la carta de arriba de cada mazo se veía una punta azul o verde por fuera del borde blanco redondeado (lo notó Dani).
+- **Causa:** el borde blanco era redondeado, pero el dibujo de abajo seguía siendo un rectángulo con las esquinas rectas.
+- **Arreglo:** PR 13: el dibujo se recorta por debajo del borde (`Dorso` en `client/src/Mazos.tsx`).
+- **Para que no se repita:** si un borde redondeado se dibuja encima de una imagen, la imagen se recorta con la misma forma, y se mira la esquina ampliada.
