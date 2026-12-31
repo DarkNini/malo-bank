@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alquilerDe, DURACION_DADOS, fortunaNeta, PASO, TITULOS } from '../src/index';
+import { alquilerDe, DURACION_DADOS, fortunaNeta, PASO, TITULOS, VENTANA_COBRO } from '../src/index';
 import type { Accion, ParteTrato } from '../src/index';
 import { Partida } from './ayuda';
 
@@ -161,8 +161,59 @@ describe('alquiler', () => {
     expect([p.j('a').efectivo, p.j('c').efectivo]).toEqual([748_000, 752_000]);
     p.falla({ tipo: 'reclamarAlquiler', jugador: 'c', alquiler }, /ya no se puede/);
 
-    const q = caer().fin('a').tirar('b', 1, 3);
+    // Pasada la ventana, el que sigue tira y el cobro se pierde.
+    const q = caer().fin('a');
+    q.ahora += VENTANA_COBRO + 5_000;
+    q.tirar('b', 1, 3);
     q.falla({ tipo: 'reclamarAlquiler', jugador: 'c', alquiler }, /ya no se puede/);
+  });
+
+  describe('ventana para cobrar', () => {
+    const caer = (cantidad = 3) => new Partida(cantidad, {}).dar(cantidad === 3 ? 'c' : 'b', 2).tirar('a', 1, 2);
+
+    it('el que sigue espera 5 s desde que se terminó de ver la jugada', () => {
+      const p = caer().fin('a');
+      const alquiler = p.e.alquileres[0]!;
+      expect(alquiler.vence).toBe(p.e.pantallaHasta + VENTANA_COBRO);
+      expect(alquiler.vence).toBeGreaterThan(p.ahora + VENTANA_COBRO);
+      p.falla({ tipo: 'tirar', jugador: 'b' }, /Esperá/);
+      p.ahora = alquiler.vence - 1;
+      p.falla({ tipo: 'tirar', jugador: 'b' }, /Esperá/);
+      p.ahora = alquiler.vence;
+      p.tirar('b', 1, 3);
+      expect(p.e.alquileres).toEqual([]);
+    });
+
+    it('el dueño puede reclamar dentro de la ventana y entonces el que sigue tira', () => {
+      const p = caer().fin('a');
+      p.hacer({ tipo: 'reclamarAlquiler', jugador: 'c', alquiler: p.e.alquileres[0]!.id });
+      p.falla({ tipo: 'reclamarAlquiler', jugador: 'c', alquiler: 1 }, /ya no se puede/);
+      p.tirar('b', 1, 3);
+    });
+
+    it('si el dueño es el que sigue, tira enseguida y pierde el cobro por su cuenta', () => {
+      const p = caer(2).fin('a').tirar('b', 1, 3);
+      expect(p.e.alquileres).toEqual([]);
+    });
+
+    it('quien debe puede seguir tirando con dobles sin esperar y los cobros se acumulan', () => {
+      const p = new Partida(3, {}).dar('c', 4, 7).tirar('a', 3, 3).tirar('a', 2, 3);
+      expect(p.e.alquileres.map((a) => a.titulo)).toEqual([4, 7]);
+    });
+
+    it('la ventana cuenta desde que la pantalla termina de mostrar las tiradas anteriores', () => {
+      const p = new Partida(3, {}).dar('c', 4, 7).tirar('a', 3, 3);
+      const primera = p.e.alquileres[0]!;
+      p.tirar('a', 2, 3);
+      const segunda = p.e.alquileres[1]!;
+      expect(segunda.vence).toBeGreaterThan(primera.vence);
+      expect(segunda.vence - p.e.pantallaHasta).toBe(VENTANA_COBRO);
+    });
+
+    it('con el cobro automático nadie espera', () => {
+      const p = new Partida(3, { cobroAlquiler: 'automatico' }).dar('c', 2).tirar('a', 1, 2).fin('a');
+      p.tirar('b', 1, 3);
+    });
   });
 });
 

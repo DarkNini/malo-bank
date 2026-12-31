@@ -2,6 +2,7 @@ import { CARTAS } from './cartas';
 import { redondearArriba, valorHipoteca } from './dinero';
 import { TITULOS } from './tablero';
 import {
+  type AlquilerPendiente,
   ErrorRegla,
   type Estado,
   type EstadoTitulo,
@@ -165,9 +166,16 @@ export function proximoVencimiento(e: EstadoPublico): number | null {
   return Math.min(interrupcionActual(e)?.vence ?? e.turnoVence, ...plazos);
 }
 
+/** Si a `jugador` todavía no le toca tirar porque alguien tiene que poder reclamar un alquiler. Devuelve a ese dueño. */
+export function cobroEnEspera(e: EstadoPublico, jugador: string, ahora: number): AlquilerPendiente | undefined {
+  return e.alquileres.find((a) => a.deudor !== jugador && a.dueno !== jugador && a.vence > ahora);
+}
+
 export const DURACION_TURNO = 60_000;
 export const DURACION_SUBASTA = 15_000;
 export const DURACION_AVISO_CASAS = 10_000;
+/** Lo que espera quien sigue en el turno para tirar, contado desde que el dueño ve el botón de reclamar. */
+export const VENTANA_COBRO = 5_000;
 export const ESPERA_DESCONEXION = 180_000;
 export const RONDAS_SUBASTA = 3;
 

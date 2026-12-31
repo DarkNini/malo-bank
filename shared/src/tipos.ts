@@ -146,6 +146,8 @@ export interface AlquilerPendiente {
   dueno: string;
   deudor: string;
   monto: number;
+  /** Hasta cuándo no puede tirar otro jugador: el dueño tiene que verlo y reclamarlo. Pasada la hora, sigue vigente hasta que tire otro. */
+  vence: number;
 }
 
 export interface ParteTrato {
@@ -181,6 +183,8 @@ export interface Estado {
   turnoRestante: number;
   partidaVence: number | null;
   alquileres: AlquilerPendiente[];
+  /** Hasta cuándo calcula el servidor que las pantallas siguen mostrando lo que ya pasó. */
+  pantallaHasta: number;
   tratos: Trato[];
   /** Queda en `true` desde que el banco vende el último título. */
   comercioAbierto: boolean;
