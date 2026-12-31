@@ -341,7 +341,7 @@ function Subastar({ guia, lograr }: Props) {
   );
 }
 
-const TIEMPO_RECLAMO = 6_000;
+const TIEMPO_RECLAMO = 5_000;
 
 function Cobrar({ guia, lograr }: Props) {
   const rival = rivalDe(guia);
@@ -362,11 +362,11 @@ function Cobrar({ guia, lograr }: Props) {
         ) : estado === 'tarde' ? (
           <>Se te pasó: el siguiente ya tiró los dados y ese alquiler se perdió. Probá de nuevo.</>
         ) : estado === 'cayo' ? (
-          <>¡Cayó en tu calle! Apurate, antes de que juegue el siguiente.</>
+          <>¡Cayó en tu calle! Apurate: el siguiente espera 5 segundos y después tira.</>
         ) : (
           <>
             {calle.nombre} es tuya. Cuando otro cae ahí, <b>tenés que reclamarle el alquiler</b> antes de que se tiren los
-            dados de nuevo.
+            dados de nuevo: el siguiente espera 5 segundos para dártelo.
           </>
         )
       }

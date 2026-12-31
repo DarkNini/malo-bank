@@ -1,5 +1,5 @@
 import { type Carta, CARTAS, type Mazo } from '@malo-bank/shared';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useState } from 'react';
 import type { Suceso } from './conexion';
 import { usePartida } from './contexto';
 import { centro, lugar } from './geometria';
@@ -24,10 +24,15 @@ type CartaVista = Extract<Suceso['evento'], { tipo: 'carta' }> & { id: number };
 
 /** El dorso de cada mazo: un chanchito para la Caja de Ahorro y un cheque para la Cuenta Corriente. */
 function Dorso({ mazo }: { mazo: Mazo }) {
+  const recorte = useId();
   const [arriba, abajo] = mazo === 'caja' ? ['CAJA DE', 'AHORRO'] : ['CUENTA', 'CORRIENTE'];
   return (
     <svg viewBox="0 0 180 120" preserveAspectRatio="none" className="block size-full" aria-hidden>
-      <image href={REVERSOS[mazo]} width="180" height="120" preserveAspectRatio="none" />
+      {/* El dibujo termina debajo del borde blanco, para que no asome por fuera de las esquinas redondeadas. */}
+      <clipPath id={recorte}>
+        <rect x="2" y="2" width="176" height="116" rx="10" />
+      </clipPath>
+      <image href={REVERSOS[mazo]} width="180" height="120" preserveAspectRatio="none" clipPath={`url(#${recorte})`} />
       <g className="font-rotulo" fill="#fff" textAnchor="middle" fontSize="23">
         <text x="90" y="82">{arriba}</text>
         <text x="90" y="102">{abajo}</text>

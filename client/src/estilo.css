@@ -52,6 +52,10 @@
 @custom-variant quieto (:where([data-quieto]) &);
 
 @layer base {
+  /* Siempre en modo claro (ver también index.html). */
+  :root {
+    color-scheme: only light;
+  }
   html,
   body,
   #raiz {

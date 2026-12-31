@@ -16,7 +16,7 @@ import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import type { Suceso } from './conexion';
 import { Construido } from './Construcciones';
 import { Construir } from './Construir';
-import { usePartida } from './contexto';
+import { usePartida, useSegundos } from './contexto';
 import { EnCurso, JuegaOtro, Renglon } from './EnCurso';
 import { COLORES, Ficha } from './piezas';
 import { Subasta } from './Subasta';
@@ -60,6 +60,26 @@ function Contenido({ historia, organizo, jugarOtra }: Props) {
   return <MiTurno />;
 }
 
+/** El dueño de una propiedad en la que se cayó tiene hasta 5 s (desde que ve su botón) para reclamar antes de que tire el que sigue. */
+function Tirar() {
+  const { e, yo, jugar, nombre, desfase } = usePartida();
+  const espera = e.alquileres.find((a) => a.deudor !== yo && a.dueno !== yo);
+  const segundos = useSegundos(espera?.vence ?? null, desfase);
+  if (espera && segundos > 0) {
+    return (
+      <button className="boton-principal min-h-14 lg:min-h-16 text-lg" disabled>
+        <span className="truncate">Esperando a {nombre(espera.dueno)}…</span>
+        <span className="tabular-nums">{segundos} s</span>
+      </button>
+    );
+  }
+  return (
+    <button className="boton-principal min-h-14 lg:min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'tirar' })}>
+      Tirar los dados
+    </button>
+  );
+}
+
 function MiTurno() {
   const { e, mio, jugar, verTitulo } = usePartida();
   const { fase } = e;
@@ -71,9 +91,7 @@ function MiTurno() {
             {mio.preso ? 'Estás en la Cárcel' : e.dobles > 0 ? '¡Doble! Tirás de nuevo' : 'Es tu turno'}
           </Titular>
           {mio.preso && <p>Intento {mio.intentosCarcel + 1} de 3. Con un doble salís gratis.</p>}
-          <button className="boton-principal min-h-14 lg:min-h-16 font-rotulo text-2xl font-normal" onClick={() => void jugar({ tipo: 'tirar' })}>
-            Tirar los dados
-          </button>
+          <Tirar />
           {mio.preso && (
             <div className="flex flex-wrap gap-2">
               <button
